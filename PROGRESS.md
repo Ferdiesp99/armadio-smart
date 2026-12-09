@@ -23,13 +23,13 @@
 
 ## Checklist finale
 
-- [ ] M1–M10 completate
-- [ ] lint, test, test:e2e e build senza errori
-- [ ] Copertura logica pura ≥ 80%
-- [ ] Nessun `any` implicito; nessun TODO non tracciato
-- [ ] Interfaccia interamente in italiano
-- [ ] Commit per ogni milestone
-- [ ] Riepilogo finale
+- [x] M1–M10 completate, più i 5 miglioramenti extra
+- [x] lint, test (249), test:e2e (120: 60 flussi × iPhone + Android) e build senza errori
+- [x] Copertura logica pura ≥ 80%: `src/lib` 99,3% istruzioni, 95,6% rami, 99,6% righe
+- [x] Nessun `any` implicito (TypeScript `strict` + `noUncheckedIndexedAccess`, nessun `any` esplicito); nessun TODO nel codice
+- [x] Interfaccia interamente in italiano (codice, nomi e commenti in inglese)
+- [x] Un commit per milestone e uno per ogni miglioramento extra
+- [x] Riepilogo finale (sotto)
 
 ## Note per milestone
 
@@ -98,3 +98,63 @@
 - Chrome non segnala errori di installabilità (`Page.getInstallabilityErrors` vuoto);
 - il manifest e le icone 192/512 sono validi;
 - l'app funziona offline dopo la prima visita.
+
+## Riepilogo finale
+
+### Cosa è stato fatto
+
+Armadio Smart è una PWA installabile, interamente offline, che inventaria il contenuto delle box
+dell'armadio e dice in un attimo dove si trova una cosa e quante box vanno spostate per prenderla.
+
+- **Mappa** del vano a tunnel (davanti → fondo) con spostamenti e scambi via drag & drop o tocco,
+  avvisi ergonomici e suggerimenti di stagione.
+- **Box**: foto del contenuto, capi con quantità a un tocco, aggiunta rapida «maglie ×3» o a voce,
+  stato «da verificare».
+- **Ricerca** istantanea che tollera accenti, maiuscole e un errore di battitura.
+- **QR**: etichette A4 stampabili 9 × 6 cm; la scansione apre la box, anche dalla fotocamera nativa.
+- **Backup** JSON (foto incluse) con unione o sostituzione; gestione di vani e armadi;
+  statistiche.
+- **Extra**:
+  - «Prepara borsa»;
+  - dettatura vocale;
+  - annulla l'ultima azione;
+  - tema scuro automatico;
+  - più armadi.
+
+### Decisioni principali (dettagli in `DECISIONS.md`)
+
+- Nessun backend: IndexedDB tramite Dexie, schema versionato. Si esce dal dispositivo solo con il
+  backup.
+- Hash router: il QR contiene `<indirizzo>/#/box/<id>`, con un ID corto e fisso. Funziona con
+  qualunque hosting statico e offline.
+- Tutta la logica di dominio in `src/lib` come funzioni pure (posizioni, ergonomia, ricerca,
+  rotazione, borsa, backup, armadi), testate al 99%.
+- Spostamenti atomici con scambio confermato e storico (`MoveLog`). `updatedAt` misura solo le
+  verifiche del contenuto.
+- Accessibilità verificata automaticamente:
+  - axe su ogni pagina, sia in tema chiaro sia in scuro;
+  - target touch ≥ 44 px.
+
+### Limiti noti
+
+- Niente sincronizzazione tra dispositivi.
+- Safari può cancellare i dati dei siti poco usati: va fatto un backup periodico.
+- Il certificato HTTPS locale va accettato su ogni telefono. Se l'IP del computer cambia, i QR
+  stampati puntano al vecchio indirizzo; la pagina Scansiona però li riconosce comunque.
+- Gli e2e «iPhone» emulano l'iPhone su Chromium: Safari reale, dettatura e fotocamera vanno
+  provati a mano.
+- La dettatura dipende dal browser: su Chrome per Android usa un servizio di riconoscimento del
+  sistema, che può richiedere la rete. Dove manca, il pulsante non compare.
+- Si annulla solo l'ultima azione, per 6 secondi.
+- Con più armadi, la zona «fuori» è in comune: per cambiare armadio a una box si passa da lì.
+
+### Prossimi passi consigliati
+
+1. Provare l'app su un iPhone e un Android reali: installazione, fotocamera, dettatura, stampa.
+2. Sostituire i dati di esempio con i propri (Impostazioni → Ripristina, poi rinominare) e
+   stampare le etichette.
+3. Se serve usarla da più dispositivi, valutare una sincronizzazione. Va però detto che
+   richiederebbe un servizio esterno, escluso da questo progetto.
+4. Pubblicarla su un hosting statico HTTPS (non fatto, come richiesto) per avere QR con un
+   indirizzo stabile.
+5. Design definitivo: i colori sono centralizzati in `index.css` (`@theme` e tema scuro).

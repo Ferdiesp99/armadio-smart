@@ -142,6 +142,9 @@ secondo.
   l'app sulla schermata Home riduce il rischio; fai comunque backup periodici.
 - **Parser «nome ×N»**: un numero finale fino a 3 cifre è sempre letto come quantità
   («jeans 501» → 501 jeans). Scrivi «jeans 501 ×1» se il numero fa parte del nome.
+- **Dettatura vocale**: dipende dal browser e su alcuni telefoni usa il riconoscimento vocale del
+  sistema, che può richiedere la connessione. Dove non è disponibile il microfono non compare.
+- **Annulla**: vale solo per l'ultima azione e per pochi secondi.
 - **Test «iPhone»**: gli e2e emulano viewport, tocco e user agent di iPhone su Chromium; Safari
   reale va provato a mano.
 

@@ -192,7 +192,8 @@ export function countBackup(d: BackupData): BackupCounts {
 export function parseBackupText(text: string): ValidationResult {
   let raw: unknown;
   try {
-    raw = JSON.parse(text);
+    // Files passed through other apps may start with a byte-order mark.
+    raw = JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch {
     return { ok: false, errors: ['Il file non è un JSON valido.'] };
   }

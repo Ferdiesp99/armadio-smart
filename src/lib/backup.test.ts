@@ -119,3 +119,11 @@ describe('helpers', () => {
     expect(resolveMergeConflicts(existing, incoming, seed.compartments)).toEqual(['B', 'D', 'E']);
   });
 });
+
+describe('parseBackupText and byte-order marks', () => {
+  it('accepts a file starting with a BOM', async () => {
+    const { parseBackupText: parse } = await import('./backup');
+    expect(parse('﻿{').ok).toBe(false);
+    expect(parse('﻿null')).toMatchObject({ ok: false });
+  });
+});

@@ -1,12 +1,12 @@
 import { useState, type ChangeEvent } from 'react';
 import { db } from '../../db/schema';
-import { exportBackup, importBackup, type ImportMode } from '../../db/backup';
-import {
-  backupFileName,
-  parseBackupText,
-  type BackupCounts,
-  type BackupFile,
-} from '../../lib/backup';
+import { importBackup, type ImportMode } from '../../db/backup';
+import { useBackupStatus } from '../../db/backupStatus';
+import { EXPORT_MESSAGE, exportBackupFile } from '../../pwa/exportBackupFile';
+import { isIos } from '../../pwa/install';
+import { formatRelative } from '../../lib/time';
+import { useNow } from '../../components/useNow';
+import { parseBackupText, type BackupCounts, type BackupFile } from '../../lib/backup';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 
 const COUNT_LABELS: [keyof BackupCounts, string][] = [
@@ -17,7 +17,13 @@ const COUNT_LABELS: [keyof BackupCounts, string][] = [
   ['moveLogs', 'spostamenti'],
 ];
 
-export function BackupSection() {
+/**
+ * iOS greys out files whose type it does not recognise as JSON (e.g. received through a chat
+ * app): there the picker accepts any file, and the content is validated anyway.
+ */
+const ACCEPT = isIos() ? undefined : 'application/json,.json';
+
+export function BackupSection({ defaultMode = 'merge' }: { defaultMode?: ImportMode }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -26,23 +32,15 @@ export function BackupSection() {
     counts: BackupCounts;
     name: string;
   } | null>(null);
-  const [mode, setMode] = useState<ImportMode>('merge');
+  const [mode, setMode] = useState<ImportMode>(defaultMode);
+  const backup = useBackupStatus();
+  const now = useNow();
   const [confirm, setConfirm] = useState(false);
 
   async function onExport() {
     setBusy(true);
     try {
-      const data = await exportBackup(db);
-      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = backupFileName(new Date());
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus('Backup esportato.');
+      setStatus(EXPORT_MESSAGE[await exportBackupFile(db)]);
     } finally {
       setBusy(false);
     }
@@ -83,22 +81,35 @@ export function BackupSection() {
     <div className="mb-4 rounded-xl bg-white p-4 shadow-sm">
       <h2 className="mb-1 font-semibold">Backup</h2>
       <p className="mb-3 text-sm text-slate-600">
-        I dati restano solo su questo dispositivo: esporta un backup ogni tanto (foto incluse).
+        I dati restano solo su questo dispositivo: esporta un backup ogni tanto (foto incluse). Dal
+        telefono puoi salvarlo su iCloud Drive o Google Drive, o mandarlo via email.
       </p>
+      {backup && (
+        <p className="mb-3 text-sm" data-testid="last-backup">
+          Ultimo backup:{' '}
+          <strong>
+            {backup.lastBackupAt === null
+              ? 'mai'
+              : `${formatRelative(backup.lastBackupAt, now)} (${new Date(
+                  backup.lastBackupAt,
+                ).toLocaleDateString('it-IT')})`}
+          </strong>
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => void onExport()}
           disabled={busy}
-          className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
+          className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
         >
           Esporta backup
         </button>
-        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-slate-300 px-4 font-medium">
+        <label className="inline-flex min-h-12 cursor-pointer items-center rounded-lg border border-slate-300 px-4 font-medium">
           Importa backup
           <input
             type="file"
-            accept="application/json,.json"
+            accept={ACCEPT}
             className="sr-only"
             onChange={(e) => void onFile(e)}
             data-testid="import-input"
@@ -129,7 +140,7 @@ export function BackupSection() {
           </p>
           <fieldset className="mb-2">
             <legend className="sr-only">Modalità di importazione</legend>
-            <label className="flex min-h-11 items-center gap-2">
+            <label className="flex min-h-12 items-center gap-2">
               <input
                 type="radio"
                 name="mode"
@@ -141,7 +152,7 @@ export function BackupSection() {
                 <strong>Unisci</strong>: aggiunge i dati del file a quelli attuali
               </span>
             </label>
-            <label className="flex min-h-11 items-center gap-2">
+            <label className="flex min-h-12 items-center gap-2">
               <input
                 type="radio"
                 name="mode"
@@ -159,11 +170,11 @@ export function BackupSection() {
               type="button"
               disabled={busy}
               onClick={() => (mode === 'replace' ? setConfirm(true) : void doImport())}
-              className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
+              className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
             >
               Importa
             </button>
-            <button type="button" onClick={() => setPending(null)} className="min-h-11 px-4">
+            <button type="button" onClick={() => setPending(null)} className="min-h-12 px-4">
               Annulla
             </button>
           </div>

@@ -12,6 +12,7 @@ import { CompartmentsPage } from './features/compartments/CompartmentsPage';
 import { StatsPage } from './features/stats/StatsPage';
 import { BagPage } from './features/bag/BagPage';
 import { WardrobesPage } from './features/wardrobes/WardrobesPage';
+import { TransferPage } from './features/settings/TransferPage';
 
 export const routes: RouteObject[] = [
   {
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
       { path: 'vani', element: <CompartmentsPage /> },
       { path: 'statistiche', element: <StatsPage /> },
       { path: 'armadi', element: <WardrobesPage /> },
+      { path: 'trasferisci', element: <TransferPage /> },
       { path: 'borsa', element: <BagPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

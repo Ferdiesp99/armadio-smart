@@ -40,6 +40,12 @@ export function SettingsPage() {
         <Link to="/stampa" className="flex min-h-11 items-center font-medium text-link underline">
           Stampa etichette
         </Link>
+        <Link
+          to="/trasferisci"
+          className="flex min-h-11 items-center font-medium text-link underline"
+        >
+          Trasferisci i dati
+        </Link>
       </nav>
 
       <div className={card}>

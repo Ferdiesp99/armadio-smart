@@ -348,11 +348,16 @@ export async function deleteCompartment(db: ArmadioDB, id: string): Promise<void
 /** Moves a compartment up (-1) or down (+1) in the list, renumbering orders. */
 export async function reorderCompartment(db: ArmadioDB, id: string, dir: -1 | 1): Promise<void> {
   await db.transaction('rw', [db.compartments], async () => {
-    const list = await db.compartments.orderBy('order').toArray();
+    const target = await db.compartments.get(id);
+    if (!target) return;
+    // Only compartments of the same wardrobe are reordered: swap the two order values.
+    const list = (await db.compartments.orderBy('order').toArray()).filter(
+      (c) => c.wardrobeId === target.wardrobeId,
+    );
     const i = list.findIndex((c) => c.id === id);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j]!, list[i]!];
-    await Promise.all(list.map((c, order) => db.compartments.update(c.id, { order })));
+    const other = list[i + dir];
+    if (!other) return;
+    await db.compartments.update(target.id, { order: other.order });
+    await db.compartments.update(other.id, { order: target.order });
   });
 }

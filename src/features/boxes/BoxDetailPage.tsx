@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '../../components/PageHeader';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { db } from '../../db/schema';
-import { useCompartments } from '../../db/hooks';
+import { useDisplayCompartments } from '../../db/wardrobes';
 import { useSettings } from '../../db/settings';
 import { deleteBox, markVerified } from '../../db/actions';
 import { describePosition } from '../../lib/positions';
@@ -21,7 +21,7 @@ export function BoxDetailPage() {
   const navigate = useNavigate();
   const box = useLiveQuery(() => db.boxes.get(boxId).then((b) => b ?? null), [boxId]);
   const items = useLiveQuery(() => db.items.where('boxId').equals(boxId).sortBy('name'), [boxId]);
-  const compartments = useCompartments();
+  const compartments = useDisplayCompartments();
   const settings = useSettings();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);

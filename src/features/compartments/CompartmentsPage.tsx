@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '../../components/PageHeader';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { db } from '../../db/schema';
-import { useBoxes, useCompartments } from '../../db/hooks';
+import { useBoxes } from '../../db/hooks';
+import { useActiveWardrobe } from '../../db/wardrobes';
 import type { Compartment } from '../../db/types';
 import {
   addCompartment,
@@ -23,9 +23,11 @@ const DEFAULT_INPUT: CompartmentInput = {
 };
 
 export function CompartmentsPage() {
-  const compartments = useCompartments();
+  const activeState = useActiveWardrobe();
+  const compartments = activeState?.compartments;
   const boxes = useBoxes();
-  const wardrobe = useLiveQuery(() => db.wardrobes.toCollection().first(), []);
+  const wardrobe = activeState?.active;
+  const many = (activeState?.wardrobes.length ?? 0) > 1;
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Compartment | null>(null);
@@ -36,6 +38,7 @@ export function CompartmentsPage() {
   return (
     <section>
       <PageHeader title="Vani" />
+      {many && wardrobe && <p className="mb-1 font-medium">Armadio: {wardrobe.name}</p>}
       <p className="mb-3 text-sm text-slate-600">
         Ordine dall’alto verso il basso, come appaiono sulla mappa.
       </p>
@@ -128,7 +131,8 @@ export function CompartmentsPage() {
               initial={DEFAULT_INPUT}
               onCancel={() => setEditing(null)}
               onSave={async (input) => {
-                await addCompartment(db, wardrobe?.id ?? 'W1', input);
+                if (!wardrobe) return;
+                await addCompartment(db, wardrobe.id, input);
                 setEditing(null);
                 setStatus(`${input.name} aggiunto.`);
               }}

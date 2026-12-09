@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { withWardrobeNames } from '../../lib/wardrobes';
 import { PageHeader } from '../../components/PageHeader';
 import { db } from '../../db/schema';
 import { search, type SearchResult } from '../../lib/search';
@@ -11,12 +12,13 @@ export function SearchPage() {
   const query = params.get('q') ?? '';
   const deferred = useDeferredValue(query);
   const data = useLiveQuery(async () => {
-    const [boxes, items, compartments] = await Promise.all([
+    const [boxes, items, compartments, wardrobes] = await Promise.all([
       db.boxes.toArray(),
       db.items.toArray(),
       db.compartments.toArray(),
+      db.wardrobes.toArray(),
     ]);
-    return { boxes, items, compartments };
+    return { boxes, items, compartments: withWardrobeNames(compartments, wardrobes) };
   }, []);
   const results = useMemo(() => (data ? search(deferred, data) : []), [data, deferred]);
 

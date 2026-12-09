@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
-import { useBoxes, useCompartments } from '../../db/hooks';
+import { useBoxes } from '../../db/hooks';
+import { useDisplayCompartments } from '../../db/wardrobes';
 import { describeStep, planBag } from '../../lib/bag';
 import { boxesToMoveText } from '../../lib/positions';
 
@@ -14,7 +15,7 @@ const STEP_STYLE = {
 /** "Prepara borsa": pick the kits you need; the app says which boxes to open and in which order. */
 export function BagPage() {
   const boxes = useBoxes();
-  const compartments = useCompartments();
+  const compartments = useDisplayCompartments();
   const [params, setParams] = useSearchParams();
   const selected = useMemo(() => (params.get('box') ?? '').split(',').filter(Boolean), [params]);
   const plan = useMemo(

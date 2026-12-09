@@ -14,6 +14,7 @@ const PAGES: [string, string][] = [
   ['/#/vani', 'Vani'],
   ['/#/statistiche', 'Statistiche'],
   ['/#/borsa?box=CA3M,UI8W', 'Prepara borsa'],
+  ['/#/armadi', 'Armadi'],
 ];
 
 async function axe(page: Page) {

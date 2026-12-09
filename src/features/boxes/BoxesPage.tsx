@@ -3,9 +3,10 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '../../components/PageHeader';
-import { useBoxes, useCompartments } from '../../db/hooks';
+import { useBoxes } from '../../db/hooks';
 import { useSettings } from '../../db/settings';
 import { db } from '../../db/schema';
+import { useDisplayCompartments } from '../../db/wardrobes';
 import { createBox, nextLabel } from '../../db/actions';
 import { describePosition } from '../../lib/positions';
 import { isStale } from '../../lib/time';
@@ -13,7 +14,7 @@ import { readableTextColor } from '../../lib/color';
 
 export function BoxesPage() {
   const boxes = useBoxes();
-  const compartments = useCompartments();
+  const compartments = useDisplayCompartments();
   const settings = useSettings();
   const counts = useLiveQuery(async () => {
     const map = new Map<string, number>();

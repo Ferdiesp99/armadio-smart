@@ -106,6 +106,10 @@ Dopo l'installazione l'app si apre a schermo intero e funziona anche senza rete.
    maglie» o «calzini per sei». Il pulsante compare solo nei browser che supportano la dettatura
    (Chrome su Android, Safari su iPhone) e richiede il permesso del microfono.
 
+Hai più di un armadio? Impostazioni → «Gestisci gli armadi» → «Nuovo armadio». Da quel momento in alto
+compare il selettore «Armadio». Per portare una box da un armadio all'altro spostala «Fuori», cambia
+armadio e mettila al suo posto.
+
 Il tema scuro si attiva da solo se il telefono è impostato in modalità scura.
 
 ## Backup

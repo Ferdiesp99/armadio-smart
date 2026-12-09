@@ -26,6 +26,9 @@ export function SettingsPage() {
         <Link to="/vani" className="flex min-h-11 items-center font-medium text-link underline">
           Gestisci i vani
         </Link>
+        <Link to="/armadi" className="flex min-h-11 items-center font-medium text-link underline">
+          Gestisci gli armadi
+        </Link>
         <Link
           to="/statistiche"
           className="flex min-h-11 items-center font-medium text-link underline"

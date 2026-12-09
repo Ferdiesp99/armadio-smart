@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useBoxes, useCompartments } from '../../db/hooks';
+import { setActiveWardrobe, useActiveWardrobe } from '../../db/wardrobes';
+import { boxesIn } from '../../lib/wardrobes';
 import { db } from '../../db/schema';
 import { moveBox, undoMove } from '../../db/actions';
 import { useUndo } from '../../components/undoContext';
@@ -20,8 +22,15 @@ interface PendingSwap {
 }
 
 export function MapPage() {
-  const compartments = useCompartments();
-  const boxes = useBoxes();
+  const active = useActiveWardrobe();
+  const compartments = active?.compartments;
+  const allCompartments = useCompartments();
+  const allBoxes = useBoxes();
+  // The map shows the active wardrobe, plus the boxes outside every wardrobe.
+  const boxes = useMemo(
+    () => (allBoxes && compartments ? boxesIn(allBoxes, compartments) : undefined),
+    [allBoxes, compartments],
+  );
   const [params] = useSearchParams();
   const highlightId = params.get('evidenzia');
   const [movingBoxId, setMovingBoxId] = useState<string | null>(null);
@@ -34,6 +43,17 @@ export function MapPage() {
     () => warningsByBox(boxes && compartments ? ergonomicWarnings(boxes, compartments) : []),
     [boxes, compartments],
   );
+
+  // "Vedi sulla mappa" for a box in another wardrobe: switch to that wardrobe.
+  const highlightWardrobe = useMemo(() => {
+    const box = allBoxes?.find((b) => b.id === highlightId);
+    return allCompartments?.find((c) => c.id === box?.compartmentId)?.wardrobeId;
+  }, [allBoxes, allCompartments, highlightId]);
+  useEffect(() => {
+    if (highlightWardrobe && active?.active && highlightWardrobe !== active.active.id) {
+      void setActiveWardrobe(db, highlightWardrobe);
+    }
+  }, [highlightWardrobe, active?.active]);
 
   useEffect(() => {
     if (!highlightId || !boxes) return;
@@ -127,6 +147,14 @@ export function MapPage() {
           now={now}
           onApplied={(message, plan) => showUndo({ message, undo: () => undoMove(db, plan) })}
         />
+      )}
+      {compartments.length === 0 && (
+        <p className="mb-3 rounded-xl bg-white p-4 shadow-sm">
+          Questo armadio non ha ancora vani.{' '}
+          <Link to="/vani" className="font-medium text-link underline">
+            Aggiungi i vani
+          </Link>
+        </p>
       )}
       <WardrobeMap
         compartments={compartments}

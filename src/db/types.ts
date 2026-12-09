@@ -4,6 +4,8 @@ export type Season = 'all' | 'winter' | 'summer';
 export interface Wardrobe {
   id: string;
   name: string;
+  /** Used to list wardrobes in creation order (absent for the first, seeded one). */
+  createdAt?: number;
 }
 
 /** A "vano": a tunnel-shaped compartment holding boxes in a row, front to back. */

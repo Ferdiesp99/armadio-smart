@@ -11,6 +11,7 @@ import { PrintPage } from './features/print/PrintPage';
 import { CompartmentsPage } from './features/compartments/CompartmentsPage';
 import { StatsPage } from './features/stats/StatsPage';
 import { BagPage } from './features/bag/BagPage';
+import { WardrobesPage } from './features/wardrobes/WardrobesPage';
 
 export const routes: RouteObject[] = [
   {
@@ -27,6 +28,7 @@ export const routes: RouteObject[] = [
       { path: 'stampa', element: <PrintPage /> },
       { path: 'vani', element: <CompartmentsPage /> },
       { path: 'statistiche', element: <StatsPage /> },
+      { path: 'armadi', element: <WardrobesPage /> },
       { path: 'borsa', element: <BagPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

@@ -12,6 +12,7 @@ const PAGES: [string, string][] = [
   ['/#/vani', 'Vani'],
   ['/#/statistiche', 'Statistiche'],
   ['/#/borsa?box=CA3M,UI8W', 'Prepara borsa'],
+  ['/#/armadi', 'Armadi'],
 ];
 
 async function open(page: Page, path: string, heading: string) {

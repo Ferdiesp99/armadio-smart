@@ -30,28 +30,22 @@ describe('PrintPage', () => {
     expect(screen.getAllByTestId('label-qr')).toHaveLength(9);
   });
 
-  it('encodes the box URL and warns about localhost', async () => {
+  it('encodes the public URL and warns when opened from a local address', async () => {
     renderApp('/stampa');
     const qr = (await screen.findAllByTestId('label-qr'))[0]!;
-    expect(qr.getAttribute('data-qr-text')).toMatch(/^http:\/\/localhost(:\d+)?\/#\/box\/PA7K$/);
-    expect(screen.getByRole('note')).toHaveTextContent('funziona solo su questo computer');
+    expect(qr.getAttribute('data-qr-text')).toBe('https://armadio-smart.pages.dev/#/box/PA7K');
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'Le etichette puntano a https://armadio-smart.pages.dev/',
+    );
   });
 
-  it('uses a custom base address', async () => {
-    const user = userEvent.setup();
+  it('uses the address saved in the settings', async () => {
+    await saveSettings(db, { qrBaseUrl: 'https://armadio.example.it/' });
     renderApp('/stampa');
-    const input = await screen.findByLabelText('Indirizzo nei QR');
-    await user.type(input, 'nonvalido');
-    await user.click(screen.getByRole('button', { name: 'Salva' }));
-    expect(await screen.findByText(/Indirizzo non valido/)).toBeInTheDocument();
-    await user.clear(input);
-    await user.type(input, 'https://192.168.1.10:5173/');
-    await user.click(screen.getByRole('button', { name: 'Salva' }));
     await waitFor(() =>
       expect(screen.getAllByTestId('label-qr')[0]!.getAttribute('data-qr-text')).toBe(
-        'https://192.168.1.10:5173/#/box/PA7K',
+        'https://armadio.example.it/#/box/PA7K',
       ),
     );
-    expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 });

@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import type { ArmadioDB } from './schema';
 import { db } from './schema';
 import { DEFAULT_SETTINGS, normalizeSettings, type AppSettings } from '../lib/settings';
+import { resolvePublicUrl } from '../lib/qr';
+import { BUILD_PUBLIC_URL } from '../config';
 
 export const SETTINGS_KEY = 'settings';
 
@@ -23,4 +25,10 @@ export async function saveSettings(
 /** Live settings; defaults while loading. */
 export function useSettings(): AppSettings {
   return useLiveQuery(() => getSettings(db), []) ?? DEFAULT_SETTINGS;
+}
+
+/** Public address printed in the QR codes (undefined while loading). */
+export function usePublicUrl(): string | undefined {
+  const settings = useLiveQuery(() => getSettings(db), []);
+  return settings ? resolvePublicUrl(settings.qrBaseUrl, BUILD_PUBLIC_URL) : undefined;
 }

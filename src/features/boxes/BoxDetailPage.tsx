@@ -6,12 +6,14 @@ import { PageHeader } from '../../components/PageHeader';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { db } from '../../db/schema';
 import { useDisplayCompartments } from '../../db/wardrobes';
-import { useSettings } from '../../db/settings';
 import { deleteBox, markVerified } from '../../db/actions';
 import { describePosition } from '../../lib/positions';
 import { FREQUENCY_LABEL, SEASON_LABEL } from '../../lib/labels';
 import { formatRelative, isStale } from '../../lib/time';
 import { ItemRow } from './ItemRow';
+import { QrCode } from '../../components/QrCode';
+import { usePublicUrl, useSettings } from '../../db/settings';
+import { boxUrl } from '../../lib/qr';
 import { QuickAdd } from './QuickAdd';
 import { PhotoSection } from './PhotoSection';
 import { BoxEditForm } from './BoxEditForm';
@@ -23,6 +25,7 @@ export function BoxDetailPage() {
   const items = useLiveQuery(() => db.items.where('boxId').equals(boxId).sortBy('name'), [boxId]);
   const compartments = useDisplayCompartments();
   const settings = useSettings();
+  const publicUrl = usePublicUrl();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const now = useNow();
@@ -110,6 +113,22 @@ export function BoxDetailPage() {
           <span className="font-medium">Note: </span>
           {box.notes}
         </p>
+      )}
+
+      {publicUrl && (
+        <details className="mt-4 rounded-xl bg-white p-3 shadow-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+            QR della box
+          </summary>
+          <QrCode
+            text={boxUrl(publicUrl, box.id)}
+            title={`QR della box ${box.label}`}
+            className="mx-auto my-2 h-48 w-48"
+          />
+          <p className="text-center text-sm break-all text-slate-600">
+            {boxUrl(publicUrl, box.id)}
+          </p>
+        </details>
       )}
 
       <div className="mt-6">

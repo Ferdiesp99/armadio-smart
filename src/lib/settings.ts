@@ -4,7 +4,7 @@ export interface AppSettings {
   /** Months (1-12) considered winter / summer. */
   winterMonths: number[];
   summerMonths: number[];
-  /** Base URL printed in QR codes; empty = the address the app is opened from. */
+  /** Public address printed in the QR codes; empty = the build value `VITE_PUBLIC_URL`. */
   qrBaseUrl: string;
 }
 

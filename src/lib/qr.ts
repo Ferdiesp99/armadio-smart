@@ -1,8 +1,19 @@
 import type { Box } from '../db/types';
 
-/** Base URL of the app (origin + path, no hash), e.g. "https://192.168.1.5:5173/". */
-export function appBaseUrl(location: Pick<Location, 'origin' | 'pathname'>): string {
-  return `${location.origin}${location.pathname}`;
+/** Public address used when neither the settings nor the build define one. */
+export const DEFAULT_PUBLIC_URL = 'https://armadio-smart.pages.dev/';
+
+/**
+ * Base URL printed in every QR: the address saved in the settings, else the build variable
+ * `VITE_PUBLIC_URL`, else the default. Never the address the app happens to be opened from,
+ * so printed labels keep working for ever.
+ */
+export function resolvePublicUrl(saved: string, buildUrl?: string): string {
+  return (
+    (saved ? normalizeBaseUrl(saved) : null) ??
+    (buildUrl ? normalizeBaseUrl(buildUrl) : null) ??
+    DEFAULT_PUBLIC_URL
+  );
 }
 
 /** URL encoded in a box QR: `<base>#/box/<id>`. It never changes when the box moves. */
@@ -28,10 +39,24 @@ export function findBox(input: string, boxes: readonly Box[]): Box | undefined {
  */
 export function parseScannedText(text: string, boxes: readonly Box[]): ScanResult {
   const trimmed = text.trim();
-  const m = /#\/box\/([^/?#\s]+)/.exec(trimmed);
-  const candidate = m?.[1] ? decodeURIComponent(m[1]) : trimmed;
-  const box = findBox(candidate, boxes);
+  const box = findBox(boxIdFromText(trimmed), boxes);
   return box ? { kind: 'box', boxId: box.id } : { kind: 'unknown', text: trimmed };
+}
+
+/**
+ * The box id inside a scanned text: from `…#/box/<id>` (any origin, port or path, also
+ * `…/box/<id>` without the hash), otherwise the text itself (a typed id or label).
+ * Broken percent-encoding never throws.
+ */
+export function boxIdFromText(text: string): string {
+  const trimmed = text.trim();
+  const m = /(?:#\/?|\/)box\/([^/?#&\s]+)/i.exec(trimmed);
+  if (!m?.[1]) return trimmed;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return m[1];
+  }
 }
 
 export type CameraErrorKind = 'permission' | 'no-camera' | 'insecure' | 'in-use' | 'other';
@@ -59,13 +84,36 @@ export function classifyCameraError(err: unknown): CameraErrorKind {
   }
 }
 
-/** True for addresses a phone on the network cannot reach. */
-export function isLocalOnlyUrl(url: string): boolean {
-  try {
-    const host = new URL(url).hostname;
-    return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1';
-  } catch {
+/** True for hosts that exist only on this computer or on the home network. */
+export function isLocalOrPrivateHost(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h === '0.0.0.0') {
     return true;
+  }
+  if (h === '::1' || /^f[cd][0-9a-f]{2}:/.test(h) || h.startsWith('fe80:')) return true;
+  const ip = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(h);
+  if (!ip) return false;
+  const a = Number(ip[1]);
+  const b = Number(ip[2]);
+  return (
+    a === 127 ||
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254)
+  );
+}
+
+/**
+ * True when the app is opened from a local or private address that is not the public one:
+ * the printed labels will open the public address, not this one.
+ */
+export function labelsPointElsewhere(currentOrigin: string, publicUrl: string): boolean {
+  try {
+    const current = new URL(currentOrigin);
+    return isLocalOrPrivateHost(current.hostname) && new URL(publicUrl).origin !== current.origin;
+  } catch {
+    return false;
   }
 }
 

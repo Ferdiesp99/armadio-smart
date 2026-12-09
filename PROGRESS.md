@@ -21,6 +21,14 @@
 - [x] Tema scuro automatico: segue l'impostazione del sistema (`prefers-color-scheme`). In `index.css` le scale di colore usate per superfici e testi vengono rispecchiate; link, pulsante di pericolo e toast hanno token semantici. In stampa le etichette restano nero su bianco. Verificato con axe su tutte le pagine e sugli stati interattivi in modalità scura (`e2e/dark.spec.ts`).
 - [x] Più armadi: pagina «Armadi» (Impostazioni → Gestisci gli armadi) per crearli, rinominarli ed eliminarli (solo se senza box; l'ultimo resta). Con due o più armadi compare in alto il selettore «Armadio»: mappa, vani, ergonomia e suggerimenti di stagione riguardano l'armadio scelto; ricerca, elenco box, dettaglio e «Prepara borsa» riportano il nome dell'armadio nella posizione. Le box «fuori» sono in comune. «Vedi sulla mappa» passa da solo all'armadio della box. Nessuna migrazione: lo schema prevedeva già gli armadi. Funzioni pure in `lib/wardrobes.ts`, azioni in `db/wardrobes.ts`, test unitari, di componente ed e2e.
 
+## Uso da smartphone (Cloudflare Pages)
+
+- [x] **M1 – URL pubblico stabile per i QR**: variabile di build `VITE_PUBLIC_URL` (default `https://armadio-smart.pages.dev/`) e campo «Indirizzo pubblico per le etichette» in Impostazioni (salvato nel DB, ha la precedenza). Etichette e nuovo «QR della box» nel dettaglio usano sempre l'indirizzo pubblico, mai l'origin corrente. La pagina di stampa avvisa «Le etichette puntano a …» se l'app è aperta da `localhost` o da un IP privato. Lo scanner ricava l'ID da `#/box/<id>` con qualunque origin, porta o percorso (anche `/box/<id>` e codifiche rotte). 30 nuovi test unitari.
+- [ ] M2 – Deploy-ready per Cloudflare Pages
+- [ ] M3 – PWA solida su iPhone e Android
+- [ ] M4 – Backup e migrazione facili da telefono
+- [ ] M5 – Rifinitura dell'uso con una mano
+
 ## Checklist finale
 
 - [x] M1–M10 completate, più i 5 miglioramenti extra

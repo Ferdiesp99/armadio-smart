@@ -1,11 +1,13 @@
+import { Link } from 'react-router-dom';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '../../components/PageHeader';
 import { QrCode } from '../../components/QrCode';
 import { db } from '../../db/schema';
-import { getSettings, saveSettings } from '../../db/settings';
+import { getSettings } from '../../db/settings';
 import type { Box } from '../../db/types';
-import { appBaseUrl, boxUrl, isLocalOnlyUrl, normalizeBaseUrl } from '../../lib/qr';
+import { boxUrl, labelsPointElsewhere, resolvePublicUrl } from '../../lib/qr';
+import { BUILD_PUBLIC_URL } from '../../config';
 import { chunk, LABELS_PER_SHEET } from '../../lib/qrSvg';
 
 const MM_TO_PX = 96 / 25.4;
@@ -42,7 +44,7 @@ export function PrintPage() {
   );
   if (!boxes || !settings) return <p>Caricamento…</p>;
 
-  const base = settings.qrBaseUrl || appBaseUrl(window.location);
+  const base = resolvePublicUrl(settings.qrBaseUrl, BUILD_PUBLIC_URL);
   const selected = sorted.filter((b) => !excluded.has(b.id));
   const sheets = chunk(selected, LABELS_PER_SHEET);
 
@@ -67,7 +69,7 @@ export function PrintPage() {
             Stampa
           </button>
         </PageHeader>
-        <BaseUrlField key={settings.qrBaseUrl} current={settings.qrBaseUrl} effective={base} />
+        <PublicUrlInfo publicUrl={base} />
         <fieldset className="mb-4 rounded-xl bg-white p-4 shadow-sm">
           <legend className="sr-only">Box da stampare</legend>
           <div className="mb-2 flex items-center justify-between">
@@ -181,56 +183,26 @@ function Label({ box, url }: { box: Box; url: string }) {
   );
 }
 
-function BaseUrlField({ current, effective }: { current: string; effective: string }) {
-  const [value, setValue] = useState(current);
-  const [error, setError] = useState<string | null>(null);
+function PublicUrlInfo({ publicUrl }: { publicUrl: string }) {
+  const elsewhere = labelsPointElsewhere(window.location.origin, publicUrl);
   return (
-    <div className="mb-4 rounded-xl bg-white p-4 shadow-sm">
-      <label htmlFor="qr-base" className="mb-1 block font-semibold">
-        Indirizzo nei QR
-      </label>
-      <div className="flex gap-2">
-        <input
-          id="qr-base"
-          value={value}
-          placeholder={effective}
-          onChange={(e) => {
-            setValue(e.target.value);
-            setError(null);
-          }}
-          inputMode="url"
-          autoComplete="off"
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3"
-        />
-        <button
-          type="button"
-          className="min-h-11 rounded-lg border border-slate-300 px-3 font-medium"
-          onClick={() => {
-            if (!value.trim()) {
-              void saveSettings(db, { qrBaseUrl: '' });
-              return;
-            }
-            const n = normalizeBaseUrl(value);
-            if (n) void saveSettings(db, { qrBaseUrl: n });
-            else setError('Indirizzo non valido: deve iniziare con https:// o http://');
-          }}
-        >
-          Salva
-        </button>
-      </div>
-      <p className="mt-1 text-sm text-slate-600">Vuoto = indirizzo con cui hai aperto l’app.</p>
-      {error && (
-        <p role="alert" className="mt-1 text-sm text-red-700">
-          {error}
+    <div className="mb-4 rounded-xl bg-white p-4 text-sm shadow-sm">
+      {elsewhere ? (
+        <p role="note" className="rounded-lg bg-amber-50 p-2 text-amber-900">
+          Le etichette puntano a <strong className="break-all">{publicUrl}</strong>. Stai usando
+          l’app da {window.location.origin}: i QR apriranno l’indirizzo pubblico, che non cambia.
+        </p>
+      ) : (
+        <p>
+          I QR puntano a <strong className="break-all">{publicUrl}</strong>.
         </p>
       )}
-      {isLocalOnlyUrl(effective) && (
-        <p role="note" className="mt-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
-          Attenzione: «{effective}» funziona solo su questo computer. Per leggere i QR dal telefono
-          apri l’app dall’indirizzo di rete (es. https://192.168.1.10:5173/) oppure scrivilo qui
-          sopra.
-        </p>
-      )}
+      <Link
+        to="/impostazioni"
+        className="mt-1 inline-flex min-h-11 items-center text-link underline"
+      >
+        Cambia l’indirizzo nelle Impostazioni
+      </Link>
     </div>
   );
 }

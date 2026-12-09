@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { BackupSection } from './BackupSection';
 import { InstallSection } from './InstallSection';
+import { PublicUrlField } from './PublicUrlField';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { db } from '../../db/schema';
 import { resetToSampleData } from '../../db/seed';
@@ -46,6 +47,11 @@ export function SettingsPage() {
       </div>
 
       {settings && <SeasonMonthsField settings={settings} />}
+
+      <div className={card}>
+        <h2 className="mb-2 font-semibold">Etichette</h2>
+        {settings && <PublicUrlField key={settings.qrBaseUrl} saved={settings.qrBaseUrl} />}
+      </div>
 
       <BackupSection />
 

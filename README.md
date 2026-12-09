@@ -97,6 +97,12 @@ Dopo l'installazione l'app si apre a schermo intero e funziona anche senza rete.
    «Verificata». Le box non aggiornate da 60 giorni (modificabile) vengono segnate «da verificare».
 7. **Cambio di stagione**: in home compaiono suggerimenti come «Inverno: porta «Uscita invernale»
    più avanti»; un tocco applica lo scambio, con conferma.
+8. **Prepara la borsa**: dalla mappa («Prepara borsa») o dal dettaglio di una box («Come
+   prenderla») scegli cosa ti serve; l'app elenca, vano per vano, quali box togliere, quale aprire
+   e cosa rimettere a posto.
+9. **Detta invece di scrivere**: nel dettaglio box tocca il microfono e di' per esempio «tre
+   maglie» o «calzini per sei». Il pulsante compare solo nei browser che supportano la dettatura
+   (Chrome su Android, Safari su iPhone) e richiede il permesso del microfono.
 
 ## Backup
 

@@ -16,7 +16,7 @@
 ## Miglioramenti extra
 
 - [x] Modalità "Prepara borsa" (`#/borsa`, link dalla mappa e "Come prenderla" dal dettaglio box): scegli uno o più kit, l'app elenca per vano cosa togliere, cosa aprire e cosa rimettere, partendo dal vano più facile, con il totale di box da spostare. Funzione pura `planBag` testata.
-- [ ] Dettatura vocale
+- [x] Dettatura vocale: pulsante microfono accanto ad "Aggiungi un capo" (Web Speech API, `it-IT`), visibile solo se il browser la supporta. Il testo dettato viene normalizzato ("tre maglie" → `3 maglie`, "maglie per tre" → `maglie ×3`) e aggiunto subito; microfono negato o silenzio mostrano un messaggio. Test unitari con API simulata ed e2e (`e2e/voice.spec.ts`).
 - [ ] Undo con toast "Annulla"
 - [ ] Tema scuro automatico
 - [ ] Più armadi

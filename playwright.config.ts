@@ -4,6 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 // the iPhone 13 viewport, touch and user agent on Chromium (see DECISIONS.md).
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   retries: 0,
   reporter: 'list',

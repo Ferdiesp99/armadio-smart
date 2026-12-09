@@ -6,7 +6,7 @@
 - [x] **M2 – Mappa dell'armadio**: sezione laterale dei vani (anta a sinistra, parete a destra), tessere colorate con etichetta e badge di frequenza, spostamento con drag & drop o "Sposta" + tap, scambio con conferma, `MoveLog`, avvisi ergonomici, area "Fuori dall'armadio", evidenziazione con `?evidenzia=<id>`.
 - [x] **M3 – Dettaglio box e aggiornamento rapido**: foto grande con "Scatta/Aggiorna foto" (fotocamera, compressione JPEG 1280 px q 0.7), +/− a un tap, aggiunta rapida "nome ×N" (anche `#tag`), posizione in chiaro, ultimo aggiornamento e "da verificare" (giorni configurabili), pulsante "Verificata", modifica box e capi, creazione ed eliminazione box.
 - [x] **M4 – Ricerca**: ricerca istantanea su capi, tag, nomi ed etichette box e note; insensibile a maiuscole e accenti; tollera un errore di battitura (anche inversione di due lettere) nelle parole di almeno 5 lettere; ogni risultato mostra capo, box, posizione e box da spostare; tap → mappa con la box evidenziata, "Apri" → dettaglio; ordinamento per qualità della corrispondenza e poi per accessibilità.
-- [ ] M5 – Scansione QR
+- [x] **M5 – Scansione QR**: fotocamera posteriore con mirino e torcia (se supportata), apertura immediata della box, errori in italiano (permesso negato con istruzioni per iPhone/Android, nessuna fotocamera, fotocamera occupata, HTTPS mancante), QR sconosciuto, inserimento manuale di ID o etichetta. Il link del QR (`<origin>/#/box/<id>`) funziona anche dalla fotocamera nativa.
 - [ ] M6 – Etichette stampabili
 - [ ] M7 – Rotazione stagionale
 - [ ] M8 – Backup, impostazioni, PWA
@@ -50,3 +50,7 @@
 ### M4
 
 - 24 test sulla ricerca (21 casi di `search` + helper), 122 test in totale, 12 e2e: verdi.
+
+### M5
+
+- 132 test unitari/componente, 16 e2e: verdi. L'e2e della scansione usa una fotocamera finta di Chromium che trasmette un video con un QR reale: la decodifica è provata davvero.

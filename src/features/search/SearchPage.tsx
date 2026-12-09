@@ -1,10 +1,96 @@
+import { useDeferredValue, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '../../components/PageHeader';
+import { db } from '../../db/schema';
+import { search, type SearchResult } from '../../lib/search';
+import { boxesToMoveText } from '../../lib/positions';
 
 export function SearchPage() {
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const deferred = useDeferredValue(query);
+  const data = useLiveQuery(async () => {
+    const [boxes, items, compartments] = await Promise.all([
+      db.boxes.toArray(),
+      db.items.toArray(),
+      db.compartments.toArray(),
+    ]);
+    return { boxes, items, compartments };
+  }, []);
+  const results = useMemo(() => (data ? search(deferred, data) : []), [data, deferred]);
+
   return (
     <section>
       <PageHeader title="Cerca" />
-      <p className="text-slate-600">La ricerca dei capi sarà disponibile a breve.</p>
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-4">
+        <label htmlFor="search-input" className="sr-only">
+          Cerca un capo o una box
+        </label>
+        <input
+          id="search-input"
+          type="search"
+          autoFocus
+          autoComplete="off"
+          enterKeyHint="search"
+          placeholder="Cerca un capo, es. jeans"
+          value={query}
+          onChange={(e) =>
+            setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })
+          }
+          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-lg"
+        />
+      </form>
+      {query.trim() && data && (
+        <p className="mb-2 text-sm text-slate-600" role="status">
+          {results.length === 0
+            ? 'Nessun risultato.'
+            : results.length === 1
+              ? '1 risultato'
+              : `${results.length} risultati`}
+        </p>
+      )}
+      <ul className="space-y-2">
+        {results.map((r) => (
+          <ResultRow key={r.item?.id ?? `box-${r.box.id}`} r={r} />
+        ))}
+      </ul>
     </section>
+  );
+}
+
+function ResultRow({ r }: { r: SearchResult }) {
+  const title = r.item ? r.item.name : r.box.name;
+  return (
+    <li className="flex overflow-hidden rounded-xl bg-white shadow-sm" data-testid="search-result">
+      <span className="w-2 shrink-0" style={{ backgroundColor: r.box.color }} aria-hidden="true" />
+      <Link to={`/?evidenzia=${r.box.id}`} className="block min-h-14 flex-1 p-3">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="font-semibold break-words">
+            {title}
+            {r.item && <span className="ml-1 font-normal text-slate-600">×{r.item.quantity}</span>}
+          </span>
+          <span className="shrink-0 text-sm text-slate-600">
+            {r.box.label} · {r.item ? r.box.name : 'box'}
+          </span>
+        </span>
+        <span className="block text-slate-800">
+          {r.where}
+          {r.box.compartmentId !== null && `, ${boxesToMoveText(r.boxesToMove)}`}
+        </span>
+        {r.field === 'tag' && r.item && (
+          <span className="block text-xs text-slate-600">
+            {r.item.tags.map((t) => `#${t}`).join(' ')}
+          </span>
+        )}
+      </Link>
+      <Link
+        to={`/box/${r.box.id}`}
+        className="flex min-w-14 items-center justify-center border-l border-slate-100 px-2 text-sm font-medium text-brand-600"
+        aria-label={`Apri la box ${r.box.name}`}
+      >
+        Apri
+      </Link>
+    </li>
   );
 }

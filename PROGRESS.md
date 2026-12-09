@@ -4,7 +4,7 @@
 
 - [x] **M1 – Fondamenta**: scaffolding (Vite + React 18 + TS strict, Tailwind, ESLint, Prettier), hash router, Dexie versionato, seed idempotente, layout con navigazione in basso, script npm, test seed e vincoli di posizione, primo e2e.
 - [x] **M2 – Mappa dell'armadio**: sezione laterale dei vani (anta a sinistra, parete a destra), tessere colorate con etichetta e badge di frequenza, spostamento con drag & drop o "Sposta" + tap, scambio con conferma, `MoveLog`, avvisi ergonomici, area "Fuori dall'armadio", evidenziazione con `?evidenzia=<id>`.
-- [ ] M3 – Dettaglio box e aggiornamento rapido
+- [x] **M3 – Dettaglio box e aggiornamento rapido**: foto grande con "Scatta/Aggiorna foto" (fotocamera, compressione JPEG 1280 px q 0.7), +/− a un tap, aggiunta rapida "nome ×N" (anche `#tag`), posizione in chiaro, ultimo aggiornamento e "da verificare" (giorni configurabili), pulsante "Verificata", modifica box e capi, creazione ed eliminazione box.
 - [ ] M4 – Ricerca
 - [ ] M5 – Scansione QR
 - [ ] M6 – Etichette stampabili
@@ -42,3 +42,7 @@
 ### M2
 
 - 49 test unitari/componente (spostamento, scambio, annullamento, drag & drop, avvisi) e 6 e2e: verdi.
+
+### M3
+
+- 95 test unitari/componente e 10 e2e (incluso "+1 persiste dopo reload" e foto salvata come JPEG): verdi.

@@ -1,0 +1,111 @@
+import { useState, type FormEvent } from 'react';
+import type { Item } from '../../db/types';
+import { db } from '../../db/schema';
+import { changeQuantity, deleteItem, updateItem } from '../../db/actions';
+
+const btn =
+  'flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 text-xl font-semibold active:bg-slate-100';
+
+export function ItemRow({ item }: { item: Item }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(item.name);
+  const [tags, setTags] = useState(item.tags.join(', '));
+
+  async function onSave(e: FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return;
+    await updateItem(db, item.id, {
+      name: name.trim(),
+      tags: [
+        ...new Set(
+          tags
+            .split(',')
+            .map((t) => t.trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      ],
+    });
+    setEditing(false);
+  }
+
+  if (editing) {
+    return (
+      <li className="p-3">
+        <form onSubmit={(e) => void onSave(e)} className="space-y-2">
+          <label className="block text-sm">
+            Nome
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3"
+            />
+          </label>
+          <label className="block text-sm">
+            Etichette di ricerca (separate da virgola)
+            <input
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3"
+            />
+          </label>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-white"
+            >
+              Salva
+            </button>
+            <button type="button" onClick={() => setEditing(false)} className="min-h-11 px-4">
+              Annulla
+            </button>
+            <button
+              type="button"
+              onClick={() => void deleteItem(db, item.id)}
+              className="ml-auto min-h-11 px-4 font-medium text-red-700"
+            >
+              Elimina capo
+            </button>
+          </div>
+        </form>
+      </li>
+    );
+  }
+
+  return (
+    <li className={`flex items-center gap-2 p-2 ${item.quantity === 0 ? 'opacity-60' : ''}`}>
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        className="min-h-11 min-w-0 flex-1 text-left"
+        aria-label={`Modifica ${item.name}`}
+      >
+        <span className="block break-words">{item.name}</span>
+        {item.tags.length > 0 && (
+          <span className="block text-xs text-slate-600">
+            {item.tags.map((t) => `#${t}`).join(' ')}
+          </span>
+        )}
+      </button>
+      <button
+        type="button"
+        className={btn}
+        aria-label={`Diminuisci ${item.name}`}
+        disabled={item.quantity === 0}
+        onClick={() => void changeQuantity(db, item.id, -1)}
+      >
+        −
+      </button>
+      <span className="w-8 text-center text-lg font-semibold tabular-nums" data-testid="quantity">
+        {item.quantity}
+      </span>
+      <button
+        type="button"
+        className={btn}
+        aria-label={`Aumenta ${item.name}`}
+        onClick={() => void changeQuantity(db, item.id, 1)}
+      >
+        +
+      </button>
+    </li>
+  );
+}

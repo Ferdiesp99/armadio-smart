@@ -151,8 +151,8 @@ dell'armadio e dice in un attimo dove si trova una cosa e quante box vanno spost
 ### Prossimi passi consigliati
 
 1. Provare l'app su un iPhone e un Android reali: installazione, fotocamera, dettatura, stampa.
-2. Sostituire i dati di esempio con i propri (Impostazioni → Ripristina, poi rinominare) e
-   stampare le etichette.
+2. Adattare i dati di esempio al proprio armadio (misure in «Vani», nomi in «Box»), poi stampare
+   le etichette.
 3. Se serve usarla da più dispositivi, valutare una sincronizzazione. Va però detto che
    richiederebbe un servizio esterno, escluso da questo progetto.
 4. Pubblicarla su un hosting statico HTTPS (non fatto, come richiesto) per avere QR con un

@@ -11,7 +11,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test --trace off",
     "lint": "eslint . --max-warnings 0 && tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "preview:https": "vite preview --mode https"
   },
   "private": true,
   "type": "module",

@@ -11,7 +11,7 @@
 - [x] **M7 – Rotazione stagionale**: mesi di inverno ed estate configurabili (default nov–mar, mag–set; un mese non può stare in entrambe); motore `suggestRotations` come funzione pura; banner in home "Inverno: porta «Uscita invernale» più avanti" con "Applica" (conferma + scambio) e "Non ora".
 - [x] **M8 – Backup, impostazioni, PWA**: esporta/importa JSON con foto in base64, validazione con errori in italiano e anteprima dei conteggi, modalità "sostituisci" (con conferma) o "unisci"; pagina Vani (aggiungi, modifica misure e posizioni, riordina, elimina bloccata se il vano contiene box, riduzione posizioni → box in eccesso fuori dall'armadio); PWA con manifest, icone PNG generate da SVG (64/192/512, maskable, apple-touch), offline completo (precache Workbox), sezione "Installa l'app" (prompt nativo o istruzioni per iPhone); pagina Statistiche (capi per box, box da verificare, box più spostate, avvisi ergonomici attivi).
 - [x] **M9 – Qualità e test end-to-end**: i 6 flussi richiesti girano con viewport iPhone e Android; controlli automatici di accessibilità (axe, WCAG 2.1 AA) su tutte le pagine e sugli stati interattivi; verifica automatica dei target touch ≥ 44 px; testo leggibile calcolato sul colore della box; Lighthouse ≥ 92 in tutte le categorie.
-- [ ] M10 – Documentazione
+- [x] **M10 – Documentazione**: `README.md` in italiano (avvio, telefono in HTTPS e certificato, installazione, flusso consigliato, backup, limiti noti), `docs/ARCHITECTURE.md` (moduli, modello dati, schema, flussi, test), `DECISIONS.md` completo. Aggiunto `npm run preview:https` per usare la build offline dal telefono.
 
 ## Miglioramenti extra
 

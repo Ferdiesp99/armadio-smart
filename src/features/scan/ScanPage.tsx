@@ -172,7 +172,7 @@ export function ScanPage() {
             placeholder="es. B2 oppure JE5H"
             autoCapitalize="characters"
             autoComplete="off"
-            className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 uppercase"
+            className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 uppercase placeholder:normal-case"
           />
           <button
             type="submit"

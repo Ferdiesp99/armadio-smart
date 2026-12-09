@@ -1,6 +1,13 @@
 import type { ArmadioDB } from './schema';
 import type { Box, Compartment, Item, Position } from './types';
-import { formatPositionKey, planMove, type MovePlan } from '../lib/positions';
+import {
+  boxAt,
+  formatPositionKey,
+  isValidPosition,
+  planMove,
+  samePosition,
+  type MovePlan,
+} from '../lib/positions';
 import { uid, uniqueShortId } from '../lib/id';
 import { MAX_QUANTITY, normalizeName, parseItemInput } from '../lib/parseItem';
 
@@ -36,6 +43,54 @@ export async function moveBox(
       });
     }
     return plan;
+  });
+}
+
+/** Thrown when an undo is no longer possible because the data changed in the meantime. */
+export class UndoConflictError extends Error {
+  constructor() {
+    super('Non posso annullare: nel frattempo è cambiato qualcosa.');
+    this.name = 'UndoConflictError';
+  }
+}
+
+/**
+ * Reverts a move made by `moveBox`, provided every box involved is still where the move put it
+ * and the original positions are still valid and free. The undo is logged as a move.
+ */
+export async function undoMove(db: ArmadioDB, plan: MovePlan, now = Date.now()): Promise<void> {
+  if (plan.kind === 'noop') return;
+  await db.transaction('rw', [db.boxes, db.compartments, db.moveLogs], async () => {
+    const [boxes, compartments] = await Promise.all([
+      db.boxes.toArray(),
+      db.compartments.toArray(),
+    ]);
+    const involved = new Set(plan.moves.map((m) => m.boxId));
+    for (const m of plan.moves) {
+      const box = boxes.find((b) => b.id === m.boxId);
+      const occupant = boxAt(m.from, boxes);
+      if (
+        !box ||
+        !samePosition({ compartmentId: box.compartmentId, slotIndex: box.slotIndex }, m.to) ||
+        !isValidPosition(m.from, compartments) ||
+        (occupant && !involved.has(occupant.id))
+      ) {
+        throw new UndoConflictError();
+      }
+    }
+    for (const m of plan.moves) {
+      await db.boxes.update(m.boxId, {
+        compartmentId: m.from.compartmentId,
+        slotIndex: m.from.slotIndex,
+      });
+      await db.moveLogs.add({
+        id: uid(),
+        boxId: m.boxId,
+        from: formatPositionKey(m.to),
+        to: formatPositionKey(m.from),
+        at: now,
+      });
+    }
   });
 }
 
@@ -131,6 +186,18 @@ export async function deleteItem(db: ArmadioDB, itemId: string, now = Date.now()
     if (!item) return;
     await db.items.delete(itemId);
     await touchBox(db, item.boxId, now);
+  });
+}
+
+/**
+ * Puts an item back exactly as it was (undo of a quantity change or a deletion).
+ * Fails if its box no longer exists.
+ */
+export async function restoreItem(db: ArmadioDB, snapshot: Item, now = Date.now()): Promise<void> {
+  await db.transaction('rw', [db.items, db.boxes], async () => {
+    if (!(await db.boxes.get(snapshot.boxId))) throw new UndoConflictError();
+    await db.items.put(snapshot);
+    await touchBox(db, snapshot.boxId, now);
   });
 }
 

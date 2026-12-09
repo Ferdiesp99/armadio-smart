@@ -95,6 +95,8 @@ Dopo l'installazione l'app si apre a schermo intero e funziona anche senza rete.
    Un tocco ti porta alla box evidenziata sulla mappa.
 6. **Tieni aggiornato con poco**: `+`/`−` a un tocco, aggiunta rapida con «maglie ×3», pulsante
    «Verificata». Le box non aggiornate da 60 giorni (modificabile) vengono segnate «da verificare».
+   Hai sbagliato? Per qualche secondo compare «Annulla» in basso: vale per spostamenti, quantità ed
+   eliminazione di un capo.
 7. **Cambio di stagione**: in home compaiono suggerimenti come «Inverno: porta «Uscita invernale»
    più avanti»; un tocco applica lo scambio, con conferma.
 8. **Prepara la borsa**: dalla mappa («Prepara borsa») o dal dettaglio di una box («Come

@@ -17,7 +17,7 @@
 
 - [x] Modalità "Prepara borsa" (`#/borsa`, link dalla mappa e "Come prenderla" dal dettaglio box): scegli uno o più kit, l'app elenca per vano cosa togliere, cosa aprire e cosa rimettere, partendo dal vano più facile, con il totale di box da spostare. Funzione pura `planBag` testata.
 - [x] Dettatura vocale: pulsante microfono accanto ad "Aggiungi un capo" (Web Speech API, `it-IT`), visibile solo se il browser la supporta. Il testo dettato viene normalizzato ("tre maglie" → `3 maglie`, "maglie per tre" → `maglie ×3`) e aggiunto subito; microfono negato o silenzio mostrano un messaggio. Test unitari con API simulata ed e2e (`e2e/voice.spec.ts`).
-- [ ] Undo con toast "Annulla"
+- [x] Annulla l'ultima azione: dopo uno spostamento (anche da suggerimento di stagione), un cambio di quantità o l'eliminazione di un capo compare per 6 secondi un toast con «Annulla». Più tocchi su `+`/`−` dello stesso capo si annullano insieme. Se nel frattempo i dati sono cambiati (box spostata di nuovo, posizione occupata, box eliminata) l'app lo spiega invece di annullare. `undoMove`/`restoreItem` testate, toast con test di componente, e2e e axe.
 - [ ] Tema scuro automatico
 - [ ] Più armadi
 

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Box, Compartment } from '../../db/types';
 import { db } from '../../db/schema';
 import { moveBox } from '../../db/actions';
+import type { MovePlan } from '../../lib/positions';
 import { useSettings } from '../../db/settings';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { suggestRotations, type RotationSuggestion } from '../../lib/rotation';
@@ -21,7 +22,7 @@ interface Props {
   boxes: Box[];
   compartments: Compartment[];
   now: number;
-  onApplied: (message: string) => void;
+  onApplied: (message: string, plan: MovePlan) => void;
 }
 
 /** Home banner with the seasonal rotation suggestions; one tap applies the swap (with confirmation). */
@@ -88,8 +89,8 @@ export function RotationBanner({ boxes, compartments, now, onApplied }: Props) {
           const s = pending;
           setPending(null);
           if (!s) return;
-          void moveBox(db, s.boxId, s.target).then(() =>
-            onApplied(`Fatto: ${s.detail.charAt(0).toLowerCase()}${s.detail.slice(1)}.`),
+          void moveBox(db, s.boxId, s.target).then((plan) =>
+            onApplied(`Fatto: ${s.detail.charAt(0).toLowerCase()}${s.detail.slice(1)}.`, plan),
           );
         }}
       >

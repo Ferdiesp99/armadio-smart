@@ -4,7 +4,8 @@ import { PageHeader } from '../../components/PageHeader';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useBoxes, useCompartments } from '../../db/hooks';
 import { db } from '../../db/schema';
-import { moveBox } from '../../db/actions';
+import { moveBox, undoMove } from '../../db/actions';
+import { useUndo } from '../../components/undoContext';
 import type { Position } from '../../db/types';
 import { ergonomicWarnings, warningsByBox } from '../../lib/ergonomics';
 import { describePosition, planMove } from '../../lib/positions';
@@ -26,6 +27,7 @@ export function MapPage() {
   const [movingBoxId, setMovingBoxId] = useState<string | null>(null);
   const [pendingSwap, setPendingSwap] = useState<PendingSwap | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const showUndo = useUndo();
   const now = useNow();
 
   const warnings = useMemo(
@@ -45,10 +47,14 @@ export function MapPage() {
       const name = boxes.find((b) => b.id === boxId)?.name ?? boxId;
       const plan = await moveBox(db, boxId, target);
       if (plan.kind !== 'noop') {
-        setStatus(`${name} spostata in ${describePosition(target, compartments, false)}.`);
+        setStatus(null);
+        showUndo({
+          message: `${name} spostata in ${describePosition(target, compartments, false)}.`,
+          undo: () => undoMove(db, plan),
+        });
       }
     },
-    [boxes, compartments],
+    [boxes, compartments, showUndo],
   );
 
   const requestMove = useCallback(
@@ -115,7 +121,12 @@ export function MapPage() {
         </p>
       )}
       {!moving && (
-        <RotationBanner boxes={boxes} compartments={compartments} now={now} onApplied={setStatus} />
+        <RotationBanner
+          boxes={boxes}
+          compartments={compartments}
+          now={now}
+          onApplied={(message, plan) => showUndo({ message, undo: () => undoMove(db, plan) })}
+        />
       )}
       <WardrobeMap
         compartments={compartments}

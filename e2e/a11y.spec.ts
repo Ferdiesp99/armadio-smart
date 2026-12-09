@@ -97,3 +97,17 @@ test('accessibilità degli stati interattivi: spostamento, dialogo, moduli', asy
   await page.getByRole('button', { name: 'Aggiungi vano' }).click();
   await check();
 });
+
+test('accessibilità del toast «Annulla»', async ({ page }) => {
+  await open(page, '/#/box/CA3M', 'A2 · Calcio');
+  await page.getByRole('button', { name: /^Aumenta / }).first().click();
+  const toast = page.getByTestId('undo-toast');
+  await expect(toast).toBeVisible();
+  const r = await new AxeBuilder({ page })
+    .include('[data-testid="undo-toast"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
+  const box = await toast.getByRole('button', { name: 'Annulla' }).boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+});

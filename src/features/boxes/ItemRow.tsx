@@ -1,13 +1,31 @@
 import { useState, type FormEvent } from 'react';
 import type { Item } from '../../db/types';
 import { db } from '../../db/schema';
-import { changeQuantity, deleteItem, updateItem } from '../../db/actions';
+import { changeQuantity, deleteItem, restoreItem, updateItem } from '../../db/actions';
+import { useUndo } from '../../components/undoContext';
 
 const btn =
   'flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 text-xl font-semibold active:bg-slate-100';
 
 export function ItemRow({ item }: { item: Item }) {
   const [editing, setEditing] = useState(false);
+  const showUndo = useUndo();
+
+  async function onQuantity(delta: number) {
+    const before = item;
+    const quantity = await changeQuantity(db, item.id, delta);
+    showUndo({
+      key: `quantity:${item.id}`,
+      message: `${item.name}: ora ×${quantity}`,
+      undo: () => restoreItem(db, before),
+    });
+  }
+
+  async function onDelete() {
+    const before = item;
+    await deleteItem(db, item.id);
+    showUndo({ message: `«${item.name}» eliminato.`, undo: () => restoreItem(db, before) });
+  }
   const [name, setName] = useState(item.name);
   const [tags, setTags] = useState(item.tags.join(', '));
 
@@ -60,7 +78,7 @@ export function ItemRow({ item }: { item: Item }) {
             </button>
             <button
               type="button"
-              onClick={() => void deleteItem(db, item.id)}
+              onClick={() => void onDelete()}
               className="ml-auto min-h-11 px-4 font-medium text-red-700"
             >
               Elimina capo
@@ -91,7 +109,7 @@ export function ItemRow({ item }: { item: Item }) {
         className={btn}
         aria-label={`Diminuisci ${item.name}`}
         disabled={item.quantity === 0}
-        onClick={() => void changeQuantity(db, item.id, -1)}
+        onClick={() => void onQuantity(-1)}
       >
         −
       </button>
@@ -102,7 +120,7 @@ export function ItemRow({ item }: { item: Item }) {
         type="button"
         className={btn}
         aria-label={`Aumenta ${item.name}`}
-        onClick={() => void changeQuantity(db, item.id, 1)}
+        onClick={() => void onQuantity(1)}
       >
         +
       </button>

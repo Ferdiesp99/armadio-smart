@@ -66,7 +66,7 @@ export function WardrobeMap(props: Props) {
       className={`flex h-full min-h-24 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed p-1 text-xs font-medium ${
         occupant
           ? 'border-amber-500 bg-amber-50 text-amber-900'
-          : 'border-brand-600 bg-brand-50 text-brand-700'
+          : 'border-link bg-brand-50 text-link'
       }`}
     >
       {occupant ? (

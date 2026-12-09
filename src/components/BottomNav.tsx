@@ -31,7 +31,7 @@ export function BottomNav() {
               end={end ?? false}
               className={({ isActive }) =>
                 `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
-                  isActive ? 'text-brand-600' : 'text-slate-600'
+                  isActive ? 'text-link' : 'text-slate-600'
                 }`
               }
             >

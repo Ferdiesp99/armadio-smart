@@ -6,7 +6,7 @@ export function NotFoundPage() {
     <section>
       <PageHeader title="Pagina non trovata" />
       <p className="mb-4">La pagina richiesta non esiste.</p>
-      <Link className="text-brand-600 underline" to="/">
+      <Link className="text-link underline" to="/">
         Torna alla mappa
       </Link>
     </section>

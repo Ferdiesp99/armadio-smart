@@ -132,7 +132,7 @@ export function ScanPage() {
             className="pointer-events-none absolute inset-0 flex items-center justify-center"
             aria-hidden="true"
           >
-            <div className="h-3/5 w-3/5 rounded-2xl border-4 border-white/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
+            <div className="h-3/5 w-3/5 rounded-2xl border-4 border-on-accent/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
           </div>
           {torchAvailable && (
             <button

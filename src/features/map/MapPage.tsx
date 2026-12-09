@@ -93,7 +93,7 @@ export function MapPage() {
       <PageHeader title="Mappa">
         <Link
           to="/borsa"
-          className="inline-flex min-h-11 items-center font-medium text-brand-600 underline"
+          className="inline-flex min-h-11 items-center font-medium text-link underline"
         >
           Prepara borsa
         </Link>

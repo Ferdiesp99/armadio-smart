@@ -25,11 +25,7 @@ export function BoxTile({ box, warnings, highlighted, moving, onStartMove }: Pro
         e.dataTransfer.effectAllowed = 'move';
       }}
       className={`relative flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-2 ${
-        highlighted
-          ? 'animate-pulse ring-amber-500'
-          : moving
-            ? 'ring-brand-600'
-            : 'ring-transparent'
+        highlighted ? 'animate-pulse ring-amber-500' : moving ? 'ring-link' : 'ring-transparent'
       }`}
     >
       <div className="h-2 shrink-0" style={{ backgroundColor: box.color }} aria-hidden="true" />

@@ -40,7 +40,7 @@ export function BoxesPage() {
       <PageHeader title="Box">
         <Link
           to="/stampa"
-          className="inline-flex min-h-11 items-center font-medium text-brand-600 underline"
+          className="inline-flex min-h-11 items-center font-medium text-link underline"
         >
           Stampa etichette
         </Link>

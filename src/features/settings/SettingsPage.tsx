@@ -23,22 +23,16 @@ export function SettingsPage() {
       <PageHeader title="Impostazioni" />
 
       <nav aria-label="Altre pagine" className={`${card} grid grid-cols-1 gap-1 sm:grid-cols-3`}>
-        <Link
-          to="/vani"
-          className="flex min-h-11 items-center font-medium text-brand-600 underline"
-        >
+        <Link to="/vani" className="flex min-h-11 items-center font-medium text-link underline">
           Gestisci i vani
         </Link>
         <Link
           to="/statistiche"
-          className="flex min-h-11 items-center font-medium text-brand-600 underline"
+          className="flex min-h-11 items-center font-medium text-link underline"
         >
           Statistiche
         </Link>
-        <Link
-          to="/stampa"
-          className="flex min-h-11 items-center font-medium text-brand-600 underline"
-        >
+        <Link to="/stampa" className="flex min-h-11 items-center font-medium text-link underline">
           Stampa etichette
         </Link>
       </nav>

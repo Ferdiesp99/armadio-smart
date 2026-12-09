@@ -106,6 +106,8 @@ Dopo l'installazione l'app si apre a schermo intero e funziona anche senza rete.
    maglie» o «calzini per sei». Il pulsante compare solo nei browser che supportano la dettatura
    (Chrome su Android, Safari su iPhone) e richiede il permesso del microfono.
 
+Il tema scuro si attiva da solo se il telefono è impostato in modalità scura.
+
 ## Backup
 
 I dati esistono solo sul dispositivo: se cancelli i dati del browser o cambi telefono li perdi.

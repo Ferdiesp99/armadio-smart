@@ -77,14 +77,14 @@ export function PrintPage() {
             <span className="flex gap-1">
               <button
                 type="button"
-                className="min-h-11 px-2 text-sm text-brand-600 underline"
+                className="min-h-11 px-2 text-sm text-link underline"
                 onClick={() => setExcluded(new Set())}
               >
                 Tutte
               </button>
               <button
                 type="button"
-                className="min-h-11 px-2 text-sm text-brand-600 underline"
+                className="min-h-11 px-2 text-sm text-link underline"
                 onClick={() => setExcluded(new Set(sorted.map((b) => b.id)))}
               >
                 Nessuna

@@ -33,7 +33,7 @@ export function BoxDetailPage() {
       <section>
         <PageHeader title="Box non trovata" />
         <p className="mb-4">Nessuna box con codice «{boxId}». Forse è stata eliminata.</p>
-        <Link className="text-brand-600 underline" to="/box">
+        <Link className="text-link underline" to="/box">
           Vai all’elenco delle box
         </Link>
       </section>
@@ -58,14 +58,14 @@ export function BoxDetailPage() {
         <span>{FREQUENCY_LABEL[box.frequency]}</span>·<span>{SEASON_LABEL[box.season]}</span>·
         <Link
           to={`/?evidenzia=${box.id}`}
-          className="inline-flex min-h-11 items-center text-brand-600 underline"
+          className="inline-flex min-h-11 items-center text-link underline"
         >
           Vedi sulla mappa
         </Link>
         ·
         <Link
           to={`/borsa?box=${box.id}`}
-          className="inline-flex min-h-11 items-center text-brand-600 underline"
+          className="inline-flex min-h-11 items-center text-link underline"
         >
           Come prenderla
         </Link>

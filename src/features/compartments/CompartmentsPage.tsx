@@ -97,7 +97,7 @@ export function CompartmentsPage() {
                   <button
                     type="button"
                     onClick={() => setEditing(c.id)}
-                    className="min-h-11 px-2 font-medium text-brand-600"
+                    className="min-h-11 px-2 font-medium text-link"
                     aria-label={`Modifica ${c.name}`}
                   >
                     Modifica

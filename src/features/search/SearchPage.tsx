@@ -86,7 +86,7 @@ function ResultRow({ r }: { r: SearchResult }) {
       </Link>
       <Link
         to={`/box/${r.box.id}`}
-        className="flex min-w-14 items-center justify-center border-l border-slate-100 px-2 text-sm font-medium text-brand-600"
+        className="flex min-w-14 items-center justify-center border-l border-slate-100 px-2 text-sm font-medium text-link"
         aria-label={`Apri la box ${r.box.name}`}
       >
         Apri

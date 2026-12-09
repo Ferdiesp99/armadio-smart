@@ -100,7 +100,10 @@ test('accessibilità degli stati interattivi: spostamento, dialogo, moduli', asy
 
 test('accessibilità del toast «Annulla»', async ({ page }) => {
   await open(page, '/#/box/CA3M', 'A2 · Calcio');
-  await page.getByRole('button', { name: /^Aumenta / }).first().click();
+  await page
+    .getByRole('button', { name: /^Aumenta / })
+    .first()
+    .click();
   const toast = page.getByTestId('undo-toast');
   await expect(toast).toBeVisible();
   const r = await new AxeBuilder({ page })

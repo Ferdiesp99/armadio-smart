@@ -6,6 +6,56 @@
   --color-brand-700: #172e4b;
   /* Text on accent-colored buttons: stays white in dark mode too. */
   --color-on-accent: #ffffff;
+  /* Semantic colors that cannot simply follow the palette in dark mode. */
+  --color-link: #1e3a5f;
+  --color-danger: #b91c1c;
+  --color-toast: #1e293b;
+  --color-toast-action: #fcd34d;
+}
+
+/*
+ * Automatic dark theme. Only on screen: printed labels always stay black on white.
+ * The light scales used as surfaces and text are mirrored (50 ↔ 900); accent colors used
+ * as button backgrounds with white text (sky-700/800, amber-500…) are unchanged; brand-600 is
+ * only lightened a little.
+ * Unlayered, so it overrides the variables Tailwind declares in its theme layer.
+ */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-white: #172033;
+    --color-slate-50: #0b1120;
+    --color-slate-100: #1e293b;
+    --color-slate-200: #2a3649;
+    --color-slate-300: #475569;
+    --color-slate-400: #64748b;
+    --color-slate-500: #94a3b8;
+    --color-slate-600: #a8b4c6;
+    --color-slate-700: #cbd5e1;
+    --color-slate-800: #e2e8f0;
+    --color-slate-900: #f1f5f9;
+    --color-brand-50: #14263d;
+    /* Lighter than in light mode so primary buttons stand out; white text stays ≥ 4.5:1. */
+    --color-brand-600: #2d5a8c;
+    --color-brand-700: #24486f;
+    --color-amber-50: #2b2108;
+    --color-amber-100: #3d2e0a;
+    --color-amber-200: #5a4310;
+    --color-amber-700: #fbbf24;
+    --color-amber-900: #fde68a;
+    --color-red-50: #3a1214;
+    --color-red-300: #7f1d1d;
+    --color-red-700: #fca5a5;
+    --color-red-800: #fecaca;
+    --color-green-50: #0f2a1a;
+    --color-green-700: #86efac;
+    --color-green-800: #bbf7d0;
+    --color-sky-50: #0c2233;
+    --color-sky-200: #1e4a66;
+    --color-sky-950: #e0f2fe;
+    --color-link: #93c5fd;
+    --color-toast: #334155;
+  }
 }
 
 html,

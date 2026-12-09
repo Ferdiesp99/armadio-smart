@@ -58,14 +58,14 @@ export function UndoProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             data-testid="undo-toast"
-            className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl bg-slate-800 py-1 pr-1 pl-4 text-sm text-on-accent shadow-lg"
+            className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl bg-toast py-1 pr-1 pl-4 text-sm text-on-accent shadow-lg"
           >
             <span className="flex-1 py-2">{toast.message}</span>
             {!toast.done && (
               <button
                 type="button"
                 onClick={() => void onUndo()}
-                className="min-h-11 rounded-lg px-4 font-semibold text-amber-300 underline-offset-2 hover:underline"
+                className="min-h-11 rounded-lg px-4 font-semibold text-toast-action underline-offset-2 hover:underline"
               >
                 Annulla
               </button>

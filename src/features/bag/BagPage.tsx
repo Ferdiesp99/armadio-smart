@@ -45,9 +45,7 @@ export function BagPage() {
                   aria-pressed={on}
                   onClick={() => toggle(b.id)}
                   className={`min-h-11 rounded-full border px-4 font-medium ${
-                    on
-                      ? 'border-brand-600 bg-brand-600 text-on-accent'
-                      : 'border-slate-300 bg-white'
+                    on ? 'border-link bg-brand-600 text-on-accent' : 'border-slate-300 bg-white'
                   }`}
                 >
                   {b.name}

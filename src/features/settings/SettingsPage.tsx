@@ -4,6 +4,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { BackupSection } from './BackupSection';
 import { InstallSection } from './InstallSection';
 import { PublicUrlField } from './PublicUrlField';
+import { PersistenceStatus } from './PersistenceStatus';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { db } from '../../db/schema';
 import { resetToSampleData } from '../../db/seed';
@@ -58,6 +59,7 @@ export function SettingsPage() {
       <div className={card}>
         <h2 className="mb-2 font-semibold">App</h2>
         <InstallSection />
+        <PersistenceStatus />
       </div>
 
       <div className={card}>

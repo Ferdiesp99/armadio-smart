@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { MapPage } from './features/map/MapPage';
 import { SearchPage } from './features/search/SearchPage';
@@ -20,6 +20,9 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <MapPage /> },
       { path: 'cerca', element: <SearchPage /> },
+      // English aliases used by the home-screen shortcuts and old links.
+      { path: 'search', element: <Navigate to="/cerca" replace /> },
+      { path: 'scan', element: <Navigate to="/scansiona" replace /> },
       { path: 'scansiona', element: <ScanPage /> },
       { path: 'box', element: <BoxesPage /> },
       // The QR code encodes `#/box/<boxId>`: this path must stay stable.

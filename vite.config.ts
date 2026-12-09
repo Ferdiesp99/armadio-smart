@@ -11,8 +11,9 @@ export default defineConfig(({ mode }) => {
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // A new version waits for "Aggiorna" (see src/components/PwaUpdater.tsx).
+      registerType: 'prompt',
+      injectRegister: false,
       // Icons generated from public/icon.svg, see pwa-assets.config.ts.
       pwaAssets: { config: true, overrideManifestIcons: true },
       manifest: {
@@ -24,8 +25,26 @@ export default defineConfig(({ mode }) => {
         background_color: '#f8fafc',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: './',
-        scope: './',
+        // Stable identity: the installed app stays the same even if start_url changes.
+        id: '/',
+        start_url: '/',
+        scope: '/',
+        shortcuts: [
+          {
+            name: 'Scansiona',
+            short_name: 'Scansiona',
+            description: 'Inquadra il QR di una box',
+            url: '/#/scan',
+            icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Cerca',
+            short_name: 'Cerca',
+            description: 'Trova dove si trova un capo',
+            url: '/#/search',
+            icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
       },
       workbox: {
         // Full offline: every built asset is precached, SPA fallback for navigations.
@@ -49,6 +68,7 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       globals: false,
       setupFiles: ['./src/test/setup.ts'],
+      alias: { 'virtual:pwa-register/react': '/src/test/stubs/pwaRegister.ts' },
       include: ['src/**/*.test.{ts,tsx}'],
       coverage: {
         provider: 'v8',

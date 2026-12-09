@@ -4,6 +4,9 @@ import { App } from './App';
 import { db } from './db/schema';
 import { seedIfNeeded } from './db/seed';
 import './index.css';
+import { setupPersistence } from './pwa/persist';
+
+setupPersistence();
 
 const root = createRoot(document.getElementById('root') as HTMLElement);
 

@@ -44,3 +44,12 @@ describe('Indirizzo pubblico per le etichette', () => {
     );
   });
 });
+
+describe('shortcut aliases', () => {
+  it('#/scan and #/search open Scansiona and Cerca', async () => {
+    const { router } = renderApp('/scan');
+    expect(await screen.findByRole('heading', { name: 'Scansiona' })).toBeInTheDocument();
+    await router.navigate('/search');
+    expect(await screen.findByRole('heading', { name: 'Cerca' })).toBeInTheDocument();
+  });
+});

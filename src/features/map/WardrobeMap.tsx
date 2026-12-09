@@ -68,16 +68,18 @@ export function WardrobeMap(props: Props) {
           ? 'border-amber-500 bg-amber-50 text-amber-900'
           : 'border-brand-600 bg-brand-50 text-brand-700'
       }`}
-      aria-label={occupant ? `Scambia con ${occupant.name} (${label})` : `Sposta qui: ${label}`}
     >
       {occupant ? (
         <>
-          <span className="font-bold">{occupant.label}</span>
+          <span className="rounded bg-amber-200 px-1">Scambia con</span>{' '}
+          <span className="mt-1 font-bold">{occupant.label}</span>{' '}
           <span className="text-center leading-tight">{occupant.name}</span>
-          <span className="mt-1 rounded bg-amber-200 px-1">Scambia</span>
+          <span className="sr-only"> ({label})</span>
         </>
       ) : (
-        <span>Sposta qui</span>
+        <span>
+          Sposta qui<span className="sr-only">: {label}</span>
+        </span>
       )}
     </button>
   );

@@ -33,11 +33,7 @@ export function BoxTile({ box, warnings, highlighted, moving, onStartMove }: Pro
       }`}
     >
       <div className="h-2 shrink-0" style={{ backgroundColor: box.color }} aria-hidden="true" />
-      <Link
-        to={`/box/${box.id}`}
-        className="flex min-h-11 flex-1 flex-col px-2 pt-1"
-        aria-label={`${box.label} ${box.name}, frequenza ${FREQUENCY_LABEL[box.frequency].toLowerCase()}`}
-      >
+      <Link to={`/box/${box.id}`} className="flex min-h-11 flex-1 flex-col px-2 pt-1">
         <span className="text-lg leading-tight font-bold">{box.label}</span>
         <span className="text-sm leading-tight font-medium break-words">{box.name}</span>
         <span className="mt-1 mb-1 inline-block self-start rounded-full bg-slate-100 px-2 text-[11px] text-slate-700">

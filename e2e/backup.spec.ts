@@ -18,7 +18,7 @@ test('export e poi import in modalità "sostituisci" → dati identici', async (
   await expect(page.getByRole('img', { name: 'Contenuto della box Jeans' })).toBeVisible();
   await page.goto('/');
   await page.getByRole('button', { name: 'Sposta Neve' }).click();
-  await page.getByRole('button', { name: /Scambia con Palestra/ }).click();
+  await page.getByRole('button', { name: /Scambia con A1 Palestra/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Scambia' }).click();
   await expect(page.locator('[data-position="VALTO:0"]')).toContainText('Neve');
 

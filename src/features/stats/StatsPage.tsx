@@ -51,7 +51,7 @@ export function StatsPage() {
               key={box.id}
               className="grid grid-cols-[6.5rem_1fr_2.5rem] items-center gap-2 text-sm"
             >
-              <Link to={`/box/${box.id}`} className="truncate underline">
+              <Link to={`/box/${box.id}`} className="flex min-h-11 items-center truncate underline">
                 {box.label} {box.name}
               </Link>
               <span className="h-3 rounded-full bg-slate-100" aria-hidden="true">
@@ -76,7 +76,7 @@ export function StatsPage() {
           <ul className="space-y-1 text-sm">
             {stats.stale.map((b) => (
               <li key={b.id}>
-                <Link to={`/box/${b.id}`} className="underline">
+                <Link to={`/box/${b.id}`} className="inline-flex min-h-11 items-center underline">
                   {b.label} {b.name}
                 </Link>{' '}
                 — aggiornata {formatRelative(b.updatedAt, now)}
@@ -109,7 +109,10 @@ export function StatsPage() {
           <ul className="space-y-2 text-sm">
             {stats.warnings.map((w) => (
               <li key={`${w.boxId}-${w.kind}`}>
-                <Link to={`/?evidenzia=${w.boxId}`} className="font-medium underline">
+                <Link
+                  to={`/?evidenzia=${w.boxId}`}
+                  className="inline-flex min-h-11 items-center font-medium underline"
+                >
                   {w.box.label} {w.box.name}
                 </Link>
                 : {w.message}

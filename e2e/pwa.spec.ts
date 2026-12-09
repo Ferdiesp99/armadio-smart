@@ -38,3 +38,18 @@ test('funziona offline dopo la prima visita', async ({ page, context }) => {
   await expect(page.getByTestId('label-qr')).toHaveCount(9);
   await context.setOffline(false);
 });
+
+test('Chrome considera l’app installabile (nessun errore di installabilità)', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  const cdp = await context.newCDPSession(page);
+  const { installabilityErrors } = (await cdp.send('Page.getInstallabilityErrors')) as {
+    installabilityErrors: { errorId: string }[];
+  };
+  expect(installabilityErrors.map((e) => e.errorId)).toEqual([]);
+});

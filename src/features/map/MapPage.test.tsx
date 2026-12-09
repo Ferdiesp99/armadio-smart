@@ -44,7 +44,7 @@ describe('MapPage', () => {
     const user = userEvent.setup();
     renderApp('/');
     await user.click(await screen.findByRole('button', { name: 'Sposta Neve' }));
-    await user.click(screen.getByRole('button', { name: /Scambia con Palestra/ }));
+    await user.click(screen.getByRole('button', { name: /Scambia con A1 Palestra/ }));
     const dialog = screen.getByRole('dialog', { name: 'Scambiare le box?' });
     expect(dialog).toHaveTextContent('«Palestra» andrà in Vano alto → fondo');
     await user.click(within(dialog).getByRole('button', { name: 'Scambia' }));
@@ -60,7 +60,7 @@ describe('MapPage', () => {
     const user = userEvent.setup();
     renderApp('/');
     await user.click(await screen.findByRole('button', { name: 'Sposta Neve' }));
-    await user.click(screen.getByRole('button', { name: /Scambia con Palestra/ }));
+    await user.click(screen.getByRole('button', { name: /Scambia con A1 Palestra/ }));
     await user.click(screen.getByRole('button', { name: 'Annulla' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await db.boxes.get('NE9V')).toMatchObject({ slotIndex: 2 });

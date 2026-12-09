@@ -9,6 +9,7 @@ import { db } from '../../db/schema';
 import { createBox, nextLabel } from '../../db/actions';
 import { describePosition } from '../../lib/positions';
 import { isStale } from '../../lib/time';
+import { readableTextColor } from '../../lib/color';
 
 export function BoxesPage() {
   const boxes = useBoxes();
@@ -52,8 +53,8 @@ export function BoxesPage() {
               className="flex min-h-14 items-center gap-3 rounded-xl bg-white p-3 shadow-sm"
             >
               <span
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg font-bold text-white"
-                style={{ backgroundColor: b.color }}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg font-bold"
+                style={{ backgroundColor: b.color, color: readableTextColor(b.color) }}
               >
                 {b.label}
               </span>

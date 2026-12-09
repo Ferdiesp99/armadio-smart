@@ -10,7 +10,7 @@
 - [x] **M6 – Etichette stampabili**: pagina `#/stampa` (link da Box), scelta delle box (tutte/nessuna), anteprima su A4 in scala, etichette 9 × 6 cm (8 per foglio) con QR da 3,6 cm, etichetta grande, nome, codice e banda colorata; CSS di stampa con `@page` A4, margini 10 mm, linee di taglio tratteggiate, interfaccia nascosta; indirizzo dei QR configurabile con avviso se è `localhost`.
 - [x] **M7 – Rotazione stagionale**: mesi di inverno ed estate configurabili (default nov–mar, mag–set; un mese non può stare in entrambe); motore `suggestRotations` come funzione pura; banner in home "Inverno: porta «Uscita invernale» più avanti" con "Applica" (conferma + scambio) e "Non ora".
 - [x] **M8 – Backup, impostazioni, PWA**: esporta/importa JSON con foto in base64, validazione con errori in italiano e anteprima dei conteggi, modalità "sostituisci" (con conferma) o "unisci"; pagina Vani (aggiungi, modifica misure e posizioni, riordina, elimina bloccata se il vano contiene box, riduzione posizioni → box in eccesso fuori dall'armadio); PWA con manifest, icone PNG generate da SVG (64/192/512, maskable, apple-touch), offline completo (precache Workbox), sezione "Installa l'app" (prompt nativo o istruzioni per iPhone); pagina Statistiche (capi per box, box da verificare, box più spostate, avvisi ergonomici attivi).
-- [ ] M9 – Qualità e test end-to-end
+- [x] **M9 – Qualità e test end-to-end**: i 6 flussi richiesti girano con viewport iPhone e Android; controlli automatici di accessibilità (axe, WCAG 2.1 AA) su tutte le pagine e sugli stati interattivi; verifica automatica dei target touch ≥ 44 px; testo leggibile calcolato sul colore della box; Lighthouse ≥ 92 in tutte le categorie.
 - [ ] M10 – Documentazione
 
 ## Miglioramenti extra
@@ -67,3 +67,34 @@
 
 - 188 test unitari/componente, 30 e2e (backup export → import "sostituisci" con confronto completo del database, manifest/icone, offline dopo la prima visita): verdi.
 - Il test offline ha trovato un bug reale: il manifest compariva due volte nella precache e il service worker falliva l'installazione senza errori visibili. Corretto.
+
+### M9
+
+- Flussi e2e richiesti (ognuno su iPhone e Android):
+  1. primo avvio → seed → mappa con 9 box: `e2e/smoke.spec.ts`;
+  2. ricerca "jeans" → "Vano basso → centro, 1 box da spostare": `e2e/search.spec.ts`;
+  3. sposta "Neve" su "Palestra" → scambio → mappa aggiornata: `e2e/map.spec.ts`;
+  4. "+1" su un capo → persiste dopo un reload: `e2e/box.spec.ts`;
+  5. export e import "sostituisci" → dati identici (confronto completo di IndexedDB, foto incluse): `e2e/backup.spec.ts`;
+  6. pagina stampa → 9 QR: `e2e/print.spec.ts`.
+- Accessibilità: `e2e/a11y.spec.ts` (axe su 9 pagine + mappa in spostamento, dialogo, moduli; target touch su 9 pagine): nessuna violazione.
+- Liste virtualizzate: non necessarie (decine di elementi, non migliaia).
+- Totale: 190 test unitari/componente, 70 e2e, copertura `src/lib` 99,5% righe / 96,8% rami.
+
+#### Punteggi Lighthouse 13.7 (mobile, build di produzione, `vite preview`)
+
+| Pagina              | Performance | Accessibilità | Best practices | SEO |
+| ------------------- | ----------- | ------------- | -------------- | --- |
+| `/` (mappa)         | 100         | 100           | 100            | 100 |
+| `/#/box/JE5H`       | 99          | 100           | 100            | 100 |
+| `/#/cerca?q=maglie` | 99          | 100           | 100            | 100 |
+| `/#/scansiona`      | 92          | 100           | 100            | 100 |
+| `/#/impostazioni`   | 100         | 100           | 100            | 100 |
+| `/#/stampa`         | 99          | 100           | 100            | 100 |
+| `/#/statistiche`    | 99          | 100           | 100            | 100 |
+
+**PWA:** dalla versione 12 Lighthouse non ha più la categoria PWA. L'installabilità è verificata in `e2e/pwa.spec.ts`:
+
+- Chrome non segnala errori di installabilità (`Page.getInstallabilityErrors` vuoto);
+- il manifest e le icone 192/512 sono validi;
+- l'app funziona offline dopo la prima visita.

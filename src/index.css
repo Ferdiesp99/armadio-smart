@@ -16,3 +16,63 @@ body {
   @apply bg-slate-50 text-slate-900 antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* ---- Printable labels (M6) ---------------------------------------------- */
+.label-sheet {
+  width: 190mm;
+  height: 277mm;
+  display: grid;
+  grid-template-columns: repeat(2, 90mm);
+  grid-auto-rows: 60mm;
+  column-gap: 6mm;
+  row-gap: 8mm;
+  justify-content: center;
+  align-content: start;
+  padding-top: 4mm;
+  background: #fff;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.print-label {
+  width: 90mm;
+  height: 60mm;
+  /* Dashed cut line. */
+  outline: 0.3mm dashed #9ca3af;
+  outline-offset: 0;
+  display: flex;
+  overflow: hidden;
+  color: #000;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    background: #fff !important;
+    height: auto;
+  }
+  .label-sheet {
+    break-after: page;
+    transform: none !important;
+  }
+  .label-sheet:last-child {
+    break-after: auto;
+  }
+  .label-preview {
+    height: auto !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+}

@@ -7,7 +7,7 @@
 - [x] **M3 – Dettaglio box e aggiornamento rapido**: foto grande con "Scatta/Aggiorna foto" (fotocamera, compressione JPEG 1280 px q 0.7), +/− a un tap, aggiunta rapida "nome ×N" (anche `#tag`), posizione in chiaro, ultimo aggiornamento e "da verificare" (giorni configurabili), pulsante "Verificata", modifica box e capi, creazione ed eliminazione box.
 - [x] **M4 – Ricerca**: ricerca istantanea su capi, tag, nomi ed etichette box e note; insensibile a maiuscole e accenti; tollera un errore di battitura (anche inversione di due lettere) nelle parole di almeno 5 lettere; ogni risultato mostra capo, box, posizione e box da spostare; tap → mappa con la box evidenziata, "Apri" → dettaglio; ordinamento per qualità della corrispondenza e poi per accessibilità.
 - [x] **M5 – Scansione QR**: fotocamera posteriore con mirino e torcia (se supportata), apertura immediata della box, errori in italiano (permesso negato con istruzioni per iPhone/Android, nessuna fotocamera, fotocamera occupata, HTTPS mancante), QR sconosciuto, inserimento manuale di ID o etichetta. Il link del QR (`<origin>/#/box/<id>`) funziona anche dalla fotocamera nativa.
-- [ ] M6 – Etichette stampabili
+- [x] **M6 – Etichette stampabili**: pagina `#/stampa` (link da Box), scelta delle box (tutte/nessuna), anteprima su A4 in scala, etichette 9 × 6 cm (8 per foglio) con QR da 3,6 cm, etichetta grande, nome, codice e banda colorata; CSS di stampa con `@page` A4, margini 10 mm, linee di taglio tratteggiate, interfaccia nascosta; indirizzo dei QR configurabile con avviso se è `localhost`.
 - [ ] M7 – Rotazione stagionale
 - [ ] M8 – Backup, impostazioni, PWA
 - [ ] M9 – Qualità e test end-to-end
@@ -54,3 +54,7 @@
 ### M5
 
 - 132 test unitari/componente, 16 e2e: verdi. L'e2e della scansione usa una fotocamera finta di Chromium che trasmette un video con un QR reale: la decodifica è provata davvero.
+
+### M6
+
+- 140 test unitari/componente, 20 e2e (inclusa la misura reale 90 × 60 mm in modalità stampa e la generazione del PDF): verdi.

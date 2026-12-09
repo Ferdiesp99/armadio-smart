@@ -36,7 +36,14 @@ export function BoxesPage() {
 
   return (
     <section>
-      <PageHeader title="Box" />
+      <PageHeader title="Box">
+        <Link
+          to="/stampa"
+          className="inline-flex min-h-11 items-center font-medium text-brand-600 underline"
+        >
+          Stampa etichette
+        </Link>
+      </PageHeader>
       <ul className="space-y-2">
         {sorted.map((b) => (
           <li key={b.id}>

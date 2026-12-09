@@ -12,8 +12,10 @@ describe('normalizeSettings', () => {
         staleDays: 30,
         winterMonths: [12, 1],
         summerMonths: DEFAULT_SETTINGS.summerMonths,
+        qrBaseUrl: '',
       },
     );
+    expect(normalizeSettings({ qrBaseUrl: ' https://x/ ' }).qrBaseUrl).toBe('https://x/');
     expect(normalizeSettings({ staleDays: -1 }).staleDays).toBe(60);
     expect(normalizeSettings({ staleDays: 1.5 }).staleDays).toBe(60);
   });

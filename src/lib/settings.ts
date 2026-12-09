@@ -4,12 +4,15 @@ export interface AppSettings {
   /** Months (1-12) considered winter / summer. */
   winterMonths: number[];
   summerMonths: number[];
+  /** Base URL printed in QR codes; empty = the address the app is opened from. */
+  qrBaseUrl: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   staleDays: 60,
   winterMonths: [11, 12, 1, 2, 3],
   summerMonths: [5, 6, 7, 8, 9],
+  qrBaseUrl: '',
 };
 
 const isMonthList = (v: unknown): v is number[] =>
@@ -26,5 +29,6 @@ export function normalizeSettings(raw: unknown): AppSettings {
     staleDays,
     winterMonths: isMonthList(r.winterMonths) ? r.winterMonths : DEFAULT_SETTINGS.winterMonths,
     summerMonths: isMonthList(r.summerMonths) ? r.summerMonths : DEFAULT_SETTINGS.summerMonths,
+    qrBaseUrl: typeof r.qrBaseUrl === 'string' ? r.qrBaseUrl.trim() : '',
   };
 }

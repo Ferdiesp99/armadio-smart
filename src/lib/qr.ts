@@ -58,3 +58,24 @@ export function classifyCameraError(err: unknown): CameraErrorKind {
       return 'other';
   }
 }
+
+/** True for addresses a phone on the network cannot reach. */
+export function isLocalOnlyUrl(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1';
+  } catch {
+    return true;
+  }
+}
+
+/** Normalizes a user-entered base URL: requires http(s), drops hash and query. */
+export function normalizeBaseUrl(input: string): string | null {
+  try {
+    const u = new URL(input.trim());
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    return `${u.origin}${u.pathname}`;
+  } catch {
+    return null;
+  }
+}

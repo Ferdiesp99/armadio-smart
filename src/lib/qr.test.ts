@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeedData } from '../db/seedData';
-import { appBaseUrl, boxUrl, classifyCameraError, findBox, parseScannedText } from './qr';
+import {
+  appBaseUrl,
+  boxUrl,
+  classifyCameraError,
+  findBox,
+  isLocalOnlyUrl,
+  normalizeBaseUrl,
+  parseScannedText,
+} from './qr';
 
 const { boxes } = buildSeedData(0);
 
@@ -43,5 +51,21 @@ describe('qr', () => {
     expect(classifyCameraError({ name: 'InsecureContextError' })).toBe('insecure');
     expect(classifyCameraError(new Error('x'))).toBe('other');
     expect(classifyCameraError(null)).toBe('other');
+  });
+});
+
+describe('base url helpers', () => {
+  it('detects local-only addresses', () => {
+    expect(isLocalOnlyUrl('http://localhost:5173/')).toBe(true);
+    expect(isLocalOnlyUrl('http://127.0.0.1/')).toBe(true);
+    expect(isLocalOnlyUrl('https://192.168.1.5:5173/')).toBe(false);
+    expect(isLocalOnlyUrl('nonsense')).toBe(true);
+  });
+  it('normalizes user input', () => {
+    expect(normalizeBaseUrl(' https://192.168.1.5:5173/app/?x=1#/box/A ')).toBe(
+      'https://192.168.1.5:5173/app/',
+    );
+    expect(normalizeBaseUrl('ftp://x')).toBeNull();
+    expect(normalizeBaseUrl('ciao')).toBeNull();
   });
 });

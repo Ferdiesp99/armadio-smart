@@ -7,6 +7,7 @@ import { BoxesPage } from './features/boxes/BoxesPage';
 import { BoxDetailPage } from './features/boxes/BoxDetailPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { NotFoundPage } from './components/NotFoundPage';
+import { PrintPage } from './features/print/PrintPage';
 
 export const routes: RouteObject[] = [
   {
@@ -20,6 +21,7 @@ export const routes: RouteObject[] = [
       // The QR code encodes `#/box/<boxId>`: this path must stay stable.
       { path: 'box/:boxId', element: <BoxDetailPage /> },
       { path: 'impostazioni', element: <SettingsPage /> },
+      { path: 'stampa', element: <PrintPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -5,6 +5,8 @@ import { db } from '../../db/schema';
 import { resetToSampleData } from '../../db/seed';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getSettings, saveSettings } from '../../db/settings';
+import { MONTH_SHORT, toggleMonth, type ActiveSeason, SEASON_NAME } from '../../lib/rotation';
+import type { AppSettings } from '../../lib/settings';
 
 const card = 'mb-4 rounded-xl bg-white p-4 shadow-sm';
 
@@ -21,6 +23,8 @@ export function SettingsPage() {
         <h2 className="mb-2 font-semibold">Inventario</h2>
         {settings && <StaleDaysField initial={settings.staleDays} />}
       </div>
+
+      {settings && <SeasonMonthsField settings={settings} />}
 
       <div className={card}>
         <h2 className="mb-2 font-semibold">Dati</h2>
@@ -74,5 +78,50 @@ function StaleDaysField({ initial }: { initial: number }) {
         className="min-h-11 w-24 rounded-lg border border-slate-300 px-3"
       />
     </label>
+  );
+}
+
+function SeasonMonthsField({ settings }: { settings: AppSettings }) {
+  const rows: ActiveSeason[] = ['winter', 'summer'];
+  return (
+    <div className={card}>
+      <h2 className="mb-1 font-semibold">Stagioni</h2>
+      <p className="mb-2 text-sm text-slate-600">
+        Mesi in cui l’app suggerisce di ruotare le box. Un mese non può stare in entrambe le
+        stagioni; i mesi non scelti sono di transizione.
+      </p>
+      {rows.map((season) => {
+        const list = season === 'winter' ? settings.winterMonths : settings.summerMonths;
+        return (
+          <fieldset key={season} className="mb-2">
+            <legend className="mb-1 text-sm font-medium">{SEASON_NAME[season]}</legend>
+            <div className="grid grid-cols-6 gap-1">
+              {MONTH_SHORT.map((label, i) => {
+                const month = i + 1;
+                const on = list.includes(month);
+                return (
+                  <button
+                    key={month}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={`${SEASON_NAME[season]}: ${label}`}
+                    onClick={() => void saveSettings(db, toggleMonth(settings, season, month))}
+                    className={`min-h-11 rounded-lg border text-sm font-medium ${
+                      on
+                        ? season === 'winter'
+                          ? 'border-sky-700 bg-sky-700 text-white'
+                          : 'border-amber-600 bg-amber-500 text-black'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        );
+      })}
+    </div>
   );
 }

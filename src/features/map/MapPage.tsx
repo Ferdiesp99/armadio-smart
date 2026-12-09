@@ -9,6 +9,8 @@ import type { Position } from '../../db/types';
 import { ergonomicWarnings, warningsByBox } from '../../lib/ergonomics';
 import { describePosition, planMove } from '../../lib/positions';
 import { WardrobeMap } from './WardrobeMap';
+import { RotationBanner } from './RotationBanner';
+import { useNow } from '../../components/useNow';
 
 interface PendingSwap {
   boxId: string;
@@ -24,6 +26,7 @@ export function MapPage() {
   const [movingBoxId, setMovingBoxId] = useState<string | null>(null);
   const [pendingSwap, setPendingSwap] = useState<PendingSwap | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const now = useNow();
 
   const warnings = useMemo(
     () => warningsByBox(boxes && compartments ? ergonomicWarnings(boxes, compartments) : []),
@@ -103,6 +106,9 @@ export function MapPage() {
         <p role="status" className="mb-3 rounded-lg bg-green-50 p-2 text-sm text-green-800">
           {status}
         </p>
+      )}
+      {!moving && (
+        <RotationBanner boxes={boxes} compartments={compartments} now={now} onApplied={setStatus} />
       )}
       <WardrobeMap
         compartments={compartments}

@@ -8,6 +8,8 @@ import { BoxDetailPage } from './features/boxes/BoxDetailPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { PrintPage } from './features/print/PrintPage';
+import { CompartmentsPage } from './features/compartments/CompartmentsPage';
+import { StatsPage } from './features/stats/StatsPage';
 
 export const routes: RouteObject[] = [
   {
@@ -22,6 +24,8 @@ export const routes: RouteObject[] = [
       { path: 'box/:boxId', element: <BoxDetailPage /> },
       { path: 'impostazioni', element: <SettingsPage /> },
       { path: 'stampa', element: <PrintPage /> },
+      { path: 'vani', element: <CompartmentsPage /> },
+      { path: 'statistiche', element: <StatsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

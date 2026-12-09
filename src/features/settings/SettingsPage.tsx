@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
+import { BackupSection } from './BackupSection';
+import { InstallSection } from './InstallSection';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { db } from '../../db/schema';
 import { resetToSampleData } from '../../db/seed';
@@ -19,6 +22,27 @@ export function SettingsPage() {
     <section>
       <PageHeader title="Impostazioni" />
 
+      <nav aria-label="Altre pagine" className={`${card} grid grid-cols-1 gap-1 sm:grid-cols-3`}>
+        <Link
+          to="/vani"
+          className="flex min-h-11 items-center font-medium text-brand-600 underline"
+        >
+          Gestisci i vani
+        </Link>
+        <Link
+          to="/statistiche"
+          className="flex min-h-11 items-center font-medium text-brand-600 underline"
+        >
+          Statistiche
+        </Link>
+        <Link
+          to="/stampa"
+          className="flex min-h-11 items-center font-medium text-brand-600 underline"
+        >
+          Stampa etichette
+        </Link>
+      </nav>
+
       <div className={card}>
         <h2 className="mb-2 font-semibold">Inventario</h2>
         {settings && <StaleDaysField initial={settings.staleDays} />}
@@ -26,8 +50,15 @@ export function SettingsPage() {
 
       {settings && <SeasonMonthsField settings={settings} />}
 
+      <BackupSection />
+
       <div className={card}>
-        <h2 className="mb-2 font-semibold">Dati</h2>
+        <h2 className="mb-2 font-semibold">App</h2>
+        <InstallSection />
+      </div>
+
+      <div className={card}>
+        <h2 className="mb-2 font-semibold">Dati di esempio</h2>
         <button
           type="button"
           onClick={() => setConfirmReset(true)}

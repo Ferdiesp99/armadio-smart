@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ArmadioDB } from './schema';
 import { seedIfNeeded } from './seed';
 import {
+  addCompartment,
+  CompartmentNotEmptyError,
+  deleteCompartment,
+  reorderCompartment,
+  updateCompartment,
   changeQuantity,
   createBox,
   deleteBox,
@@ -91,5 +96,57 @@ describe('settings', () => {
     expect((await getSettings(db)).staleDays).toBe(60);
     await saveSettings(db, { staleDays: 30 });
     expect(await getSettings(db)).toMatchObject({ staleDays: 30, winterMonths: [11, 12, 1, 2, 3] });
+  });
+});
+
+describe('compartment actions', () => {
+  it('adds a compartment at the end with a unique id', async () => {
+    const c = await addCompartment(db, 'W1', {
+      name: 'Vano extra',
+      heightFromFloorCm: [0, 30],
+      innerSizeCm: { width: 38, height: 30, depth: 83 },
+      openingWidthCm: 36,
+      slots: 2,
+    });
+    expect(c.order).toBe(3);
+    expect(c.id).toMatch(/^V/);
+    expect(await db.compartments.count()).toBe(4);
+  });
+
+  it('reducing slots moves excess boxes outside and logs it', async () => {
+    const comp = (await db.compartments.get('VBASSO'))!;
+    const moved = await updateCompartment(db, 'VBASSO', { ...comp, slots: 1 }, 7);
+    expect(moved.sort()).toEqual(['JE5H', 'RI4Z']);
+    expect(await db.boxes.get('JE5H')).toMatchObject({ compartmentId: null, slotIndex: null });
+    expect(await db.boxes.get('PI2T')).toMatchObject({ compartmentId: 'VBASSO', slotIndex: 0 });
+    expect((await db.compartments.get('VBASSO'))?.slots).toBe(1);
+    expect(await db.moveLogs.where('boxId').equals('JE5H').first()).toMatchObject({
+      from: 'VBASSO:1',
+      to: 'outside',
+    });
+  });
+
+  it('blocks deleting a compartment with boxes', async () => {
+    await expect(deleteCompartment(db, 'VALTO')).rejects.toBeInstanceOf(CompartmentNotEmptyError);
+    for (const id of ['PA7K', 'CA3M', 'NE9V'])
+      await db.boxes.update(id, { compartmentId: null, slotIndex: null });
+    await deleteCompartment(db, 'VALTO');
+    expect(await db.compartments.get('VALTO')).toBeUndefined();
+  });
+
+  it('reorders compartments', async () => {
+    await reorderCompartment(db, 'VBASSO', -1);
+    expect((await db.compartments.orderBy('order').toArray()).map((c) => c.id)).toEqual([
+      'VALTO',
+      'VBASSO',
+      'VMEDIO',
+    ]);
+    await reorderCompartment(db, 'VALTO', -1);
+    await reorderCompartment(db, 'NOPE', 1);
+    expect((await db.compartments.orderBy('order').toArray()).map((c) => c.id)).toEqual([
+      'VALTO',
+      'VBASSO',
+      'VMEDIO',
+    ]);
   });
 });

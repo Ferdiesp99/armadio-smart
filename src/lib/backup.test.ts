@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import { buildSeedData } from '../db/seedData';
+import {
+  backupFileName,
+  BACKUP_APP,
+  parseBackupText,
+  resolveMergeConflicts,
+  validateBackup,
+  type BackupFile,
+} from './backup';
+import { base64ToBytes, bytesToBase64 } from './base64';
+import { DEFAULT_SETTINGS } from './settings';
+
+const seed = buildSeedData(0);
+const file = (): BackupFile => ({
+  app: BACKUP_APP,
+  format: 1,
+  exportedAt: 5,
+  data: { ...structuredClone(seed), moveLogs: [], settings: DEFAULT_SETTINGS },
+});
+
+describe('validateBackup', () => {
+  it('accepts a valid file and counts records', () => {
+    const f = file();
+    f.data.boxes[0]!.photoBase64 = 'AAAA';
+    const r = validateBackup(f);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.counts).toEqual({
+        wardrobes: 1,
+        compartments: 3,
+        boxes: 9,
+        items: 14,
+        photos: 1,
+        moveLogs: 0,
+      });
+    }
+  });
+
+  it('rejects other files and versions', () => {
+    expect(validateBackup({ app: 'altro' })).toEqual({
+      ok: false,
+      errors: ['Il file non è un backup di Armadio Smart.'],
+    });
+    expect(validateBackup({ app: BACKUP_APP, format: 99 }).ok).toBe(false);
+    expect(validateBackup({ app: BACKUP_APP, format: 1 })).toEqual({
+      ok: false,
+      errors: ['Il backup non contiene dati.'],
+    });
+    expect(parseBackupText('{nope')).toEqual({
+      ok: false,
+      errors: ['Il file non è un JSON valido.'],
+    });
+  });
+
+  it('reports missing lists and invalid records', () => {
+    const f = file() as unknown as { data: Record<string, unknown> };
+    delete f.data.items;
+    (f.data.boxes as Record<string, unknown>[])[0]!.frequency = 'sometimes';
+    const r = validateBackup(f);
+    expect(r).toEqual({ ok: false, errors: ['1 box non validi.', 'Manca l’elenco «capi».'] });
+  });
+
+  it('reports duplicates, orphans and position conflicts', () => {
+    const f = file();
+    f.data.items.push({ ...f.data.items[0]!, id: 'zz', boxId: 'GONE' });
+    f.data.boxes[1]!.slotIndex = 0;
+    f.data.boxes[2]!.slotIndex = 7;
+    const r = validateBackup(f);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors).toEqual([
+        '1 capi appartengono a box inesistenti.',
+        'Due box nella stessa posizione (A2).',
+        'La box A3 ha una posizione non valida.',
+      ]);
+    }
+    const g = file();
+    g.data.boxes.push({ ...g.data.boxes[0]! });
+    expect(validateBackup(g)).toMatchObject({
+      ok: false,
+      errors: ['box: identificativi duplicati.'],
+    });
+  });
+
+  it('normalizes settings and tolerates a missing exportedAt', () => {
+    const f = file() as unknown as Record<string, unknown> & { data: Record<string, unknown> };
+    delete f.exportedAt;
+    f.data.settings = { staleDays: 'x' };
+    const r = validateBackup(f);
+    expect(r.ok && r.file.data.settings).toEqual(DEFAULT_SETTINGS);
+    expect(r.ok && r.file.exportedAt).toBe(0);
+  });
+});
+
+describe('helpers', () => {
+  it('base64 round trip', () => {
+    const bytes = new Uint8Array(100_000).map((_, i) => i % 256);
+    expect(base64ToBytes(bytesToBase64(bytes))).toEqual(bytes);
+  });
+  it('file name', () => {
+    expect(backupFileName(new Date(2026, 0, 5))).toBe('armadio-backup-2026-01-05.json');
+  });
+  it('merge conflicts: existing boxes keep their place', () => {
+    const existing = [
+      { id: 'A', compartmentId: 'VALTO', slotIndex: 0 },
+      { id: 'Z', compartmentId: 'VMEDIO', slotIndex: 0 },
+    ];
+    const incoming = [
+      { id: 'B', compartmentId: 'VMEDIO', slotIndex: 0 },
+      // A is in the file too: its new position frees VALTO:0 for G.
+      { id: 'G', compartmentId: 'VALTO', slotIndex: 0 },
+      { id: 'C', compartmentId: 'VALTO', slotIndex: 1 },
+      { id: 'D', compartmentId: 'VALTO', slotIndex: 1 },
+      { id: 'E', compartmentId: 'NOPE', slotIndex: 0 },
+      { id: 'F', compartmentId: null, slotIndex: null },
+      { id: 'A', compartmentId: 'VALTO', slotIndex: 2 },
+    ];
+    expect(resolveMergeConflicts(existing, incoming, seed.compartments)).toEqual(['B', 'D', 'E']);
+  });
+});

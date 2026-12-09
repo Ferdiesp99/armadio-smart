@@ -1,5 +1,5 @@
 import type { ArmadioDB } from './schema';
-import type { Box, Item, Position } from './types';
+import type { Box, Compartment, Item, Position } from './types';
 import { formatPositionKey, planMove, type MovePlan } from '../lib/positions';
 import { uid, uniqueShortId } from '../lib/id';
 import { MAX_QUANTITY, normalizeName, parseItemInput } from '../lib/parseItem';
@@ -208,4 +208,84 @@ export async function deleteBox(db: ArmadioDB, boxId: string): Promise<void> {
 export function nextLabel(existing: readonly string[], prefix = 'N'): string {
   const taken = new Set(existing.map((l) => l.toUpperCase()));
   for (let i = 1; ; i++) if (!taken.has(`${prefix}${i}`)) return `${prefix}${i}`;
+}
+
+// ---------------------------------------------------------------------------
+// Compartments ("vani")
+
+export type CompartmentInput = Pick<
+  Compartment,
+  'name' | 'heightFromFloorCm' | 'innerSizeCm' | 'openingWidthCm' | 'slots'
+>;
+
+export class CompartmentNotEmptyError extends Error {
+  override name = 'CompartmentNotEmptyError';
+}
+
+export async function addCompartment(
+  db: ArmadioDB,
+  wardrobeId: string,
+  input: CompartmentInput,
+): Promise<Compartment> {
+  return db.transaction('rw', [db.compartments], async () => {
+    const all = await db.compartments.toArray();
+    const comp: Compartment = {
+      ...input,
+      id: `V${uniqueShortId(new Set(all.map((c) => c.id.slice(1))))}`,
+      wardrobeId,
+      order: all.reduce((m, c) => Math.max(m, c.order), -1) + 1,
+    };
+    await db.compartments.add(comp);
+    return comp;
+  });
+}
+
+/**
+ * Updates a compartment. When the number of slots is reduced, the boxes in the removed
+ * positions go "Fuori dall'armadio" (logged). Returns the ids of the boxes moved outside.
+ */
+export async function updateCompartment(
+  db: ArmadioDB,
+  id: string,
+  input: CompartmentInput,
+  now = Date.now(),
+): Promise<string[]> {
+  return db.transaction('rw', [db.compartments, db.boxes, db.moveLogs], async () => {
+    const boxes = await db.boxes.where('compartmentId').equals(id).toArray();
+    const excess = boxes.filter((b) => b.slotIndex !== null && b.slotIndex >= input.slots);
+    for (const b of excess) {
+      await db.boxes.update(b.id, { compartmentId: null, slotIndex: null });
+      await db.moveLogs.add({
+        id: uid(),
+        boxId: b.id,
+        from: formatPositionKey(b),
+        to: 'outside',
+        at: now,
+      });
+    }
+    await db.compartments.update(id, input);
+    return excess.map((b) => b.id);
+  });
+}
+
+/** Deletes an empty compartment; throws CompartmentNotEmptyError otherwise. */
+export async function deleteCompartment(db: ArmadioDB, id: string): Promise<void> {
+  await db.transaction('rw', [db.compartments, db.boxes], async () => {
+    if ((await db.boxes.where('compartmentId').equals(id).count()) > 0) {
+      throw new CompartmentNotEmptyError('Il vano contiene delle box');
+    }
+    await db.compartments.delete(id);
+  });
+}
+
+/** Moves a compartment up (-1) or down (+1) in the list, renumbering orders. */
+export async function reorderCompartment(db: ArmadioDB, id: string, dir: -1 | 1): Promise<void> {
+  await db.transaction('rw', [db.compartments], async () => {
+    const list = await db.compartments.orderBy('order').toArray();
+    const i = list.findIndex((c) => c.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j]!, list[i]!];
+    await Promise.all(list.map((c, order) => db.compartments.update(c.id, { order })));
+  });
 }

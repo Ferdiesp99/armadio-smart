@@ -9,7 +9,7 @@
 - [x] **M5 – Scansione QR**: fotocamera posteriore con mirino e torcia (se supportata), apertura immediata della box, errori in italiano (permesso negato con istruzioni per iPhone/Android, nessuna fotocamera, fotocamera occupata, HTTPS mancante), QR sconosciuto, inserimento manuale di ID o etichetta. Il link del QR (`<origin>/#/box/<id>`) funziona anche dalla fotocamera nativa.
 - [x] **M6 – Etichette stampabili**: pagina `#/stampa` (link da Box), scelta delle box (tutte/nessuna), anteprima su A4 in scala, etichette 9 × 6 cm (8 per foglio) con QR da 3,6 cm, etichetta grande, nome, codice e banda colorata; CSS di stampa con `@page` A4, margini 10 mm, linee di taglio tratteggiate, interfaccia nascosta; indirizzo dei QR configurabile con avviso se è `localhost`.
 - [x] **M7 – Rotazione stagionale**: mesi di inverno ed estate configurabili (default nov–mar, mag–set; un mese non può stare in entrambe); motore `suggestRotations` come funzione pura; banner in home "Inverno: porta «Uscita invernale» più avanti" con "Applica" (conferma + scambio) e "Non ora".
-- [ ] M8 – Backup, impostazioni, PWA
+- [x] **M8 – Backup, impostazioni, PWA**: esporta/importa JSON con foto in base64, validazione con errori in italiano e anteprima dei conteggi, modalità "sostituisci" (con conferma) o "unisci"; pagina Vani (aggiungi, modifica misure e posizioni, riordina, elimina bloccata se il vano contiene box, riduzione posizioni → box in eccesso fuori dall'armadio); PWA con manifest, icone PNG generate da SVG (64/192/512, maskable, apple-touch), offline completo (precache Workbox), sezione "Installa l'app" (prompt nativo o istruzioni per iPhone); pagina Statistiche (capi per box, box da verificare, box più spostate, avvisi ergonomici attivi).
 - [ ] M9 – Qualità e test end-to-end
 - [ ] M10 – Documentazione
 
@@ -62,3 +62,8 @@
 ### M7
 
 - 18 test sul motore di rotazione (15 scenari + stagioni + mesi), 161 test in totale, 24 e2e (con orologio fissato a dicembre e luglio): verdi.
+
+### M8
+
+- 188 test unitari/componente, 30 e2e (backup export → import "sostituisci" con confronto completo del database, manifest/icone, offline dopo la prima visita): verdi.
+- Il test offline ha trovato un bug reale: il manifest compariva due volte nella precache e il service worker falliva l'installazione senza errori visibili. Corretto.

@@ -1,0 +1,127 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { db } from '../../db/schema';
+import { resetToSampleData } from '../../db/seed';
+import { exportBackup } from '../../db/backup';
+import { renderApp } from '../../test/render';
+
+beforeEach(async () => {
+  await resetToSampleData(db);
+});
+
+describe('CompartmentsPage', () => {
+  it('reducing slots sends excess boxes outside', async () => {
+    const user = userEvent.setup();
+    renderApp('/vani');
+    await user.click(await screen.findByRole('button', { name: 'Modifica Vano basso' }));
+    const slots = screen.getByLabelText('Posizioni');
+    await user.clear(slots);
+    await user.type(slots, '2');
+    await user.click(screen.getByRole('button', { name: 'Salva' }));
+    expect(
+      await screen.findByText('Vano basso aggiornato. 1 box spostate «Fuori dall’armadio».'),
+    ).toBeInTheDocument();
+    expect(await db.boxes.get('RI4Z')).toMatchObject({ compartmentId: null });
+  });
+
+  it('blocks deleting a compartment that contains boxes', async () => {
+    const user = userEvent.setup();
+    renderApp('/vani');
+    await user.click(await screen.findByRole('button', { name: 'Elimina Vano alto' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('l’eliminazione verrà bloccata');
+    await user.click(within(dialog).getByRole('button', { name: 'Elimina' }));
+    expect(
+      await screen.findByText(/Impossibile eliminare Vano alto: contiene 3 box/),
+    ).toBeInTheDocument();
+    expect(await db.compartments.count()).toBe(3);
+  });
+
+  it('adds, validates, reorders and deletes an empty compartment', async () => {
+    const user = userEvent.setup();
+    renderApp('/vani');
+    await user.click(await screen.findByRole('button', { name: 'Aggiungi vano' }));
+    await user.click(screen.getByRole('button', { name: 'Salva' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Scrivi un nome.');
+    await user.type(screen.getByLabelText('Nome'), 'Vano terra');
+    await user.click(screen.getByRole('button', { name: 'Salva' }));
+    expect(await screen.findByText('Vano terra aggiunto.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByTestId('compartment-row')).toHaveLength(4));
+    await user.click(screen.getByRole('button', { name: 'Sposta su Vano terra' }));
+    await waitFor(() =>
+      expect(screen.getAllByTestId('compartment-row')[2]).toHaveTextContent('Vano terra'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Elimina Vano terra' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }));
+    expect(await screen.findByText('Vano terra eliminato.')).toBeInTheDocument();
+  });
+});
+
+describe('StatsPage', () => {
+  it('shows counts, stale boxes, moves and warnings', async () => {
+    await db.boxes.update('JE5H', { updatedAt: 0 });
+    await db.boxes.update('NE9V', { frequency: 'daily' });
+    await db.moveLogs.bulkAdd([
+      { id: '1', boxId: 'NE9V', from: 'a', to: 'b', at: 1 },
+      { id: '2', boxId: 'NE9V', from: 'b', to: 'a', at: 2 },
+    ]);
+    renderApp('/statistiche');
+    expect(await screen.findByText('96 capi in totale')).toBeInTheDocument();
+    expect(screen.getByText(/— aggiornata/).parentElement).toHaveTextContent('B2 Jeans');
+    expect(screen.getByText('A3 Neve: 2 spostamenti')).toBeInTheDocument();
+    expect(screen.getByText(/uso quotidiano in fondo/)).toBeInTheDocument();
+  });
+
+  it('shows empty states', async () => {
+    renderApp('/statistiche');
+    expect(await screen.findByText(/Nessuna: tutte aggiornate/)).toBeInTheDocument();
+    expect(screen.getByText('Nessuno spostamento registrato.')).toBeInTheDocument();
+    expect(screen.getByText('Nessun avviso attivo.')).toBeInTheDocument();
+  });
+});
+
+describe('BackupSection', () => {
+  const upload = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
+    const file = new File([text], 'backup.json', { type: 'application/json' });
+    await user.upload(screen.getByTestId('import-input'), file);
+  };
+
+  it('previews counts and imports in replace mode after confirmation', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const backup = await exportBackup(db);
+    await db.items.update('JE5H-1', { quantity: 1 });
+    renderApp('/impostazioni');
+    await screen.findByText('Backup');
+    await upload(user, JSON.stringify(backup));
+    const preview = await screen.findByTestId('import-preview');
+    expect(preview).toHaveTextContent('Contiene: 3 vani, 9 box, 14 capi, 0 foto, 0 spostamenti.');
+    await user.click(within(preview).getByRole('radio', { name: /Sostituisci/ }));
+    await user.click(within(preview).getByRole('button', { name: 'Importa' }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Sostituisci' }),
+    );
+    expect(await screen.findByText('Backup importato.')).toBeInTheDocument();
+    expect((await db.items.get('JE5H-1'))?.quantity).toBe(10);
+  });
+
+  it('shows validation errors for bad files', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    renderApp('/impostazioni');
+    await screen.findByText('Backup');
+    await upload(user, '{"app":"altro"}');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Il file non è un backup di Armadio Smart.',
+    );
+  });
+
+  it('merge mode imports directly', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const backup = await exportBackup(db);
+    renderApp('/impostazioni');
+    await screen.findByText('Backup');
+    await upload(user, JSON.stringify(backup));
+    await user.click(await screen.findByRole('button', { name: 'Importa' }));
+    expect(await screen.findByText('Backup importato.')).toBeInTheDocument();
+  });
+});

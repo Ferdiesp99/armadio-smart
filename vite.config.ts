@@ -41,8 +41,9 @@ export default defineConfig(({ mode }) => {
   ];
   if (mode === 'https') plugins.push(basicSsl());
   return {
-    // Relative base so the static build works from any sub-path.
-    base: './',
+    // Served at the root of the domain (Cloudflare Pages). With the hash router every page is
+    // index.html, so no server-side rewrite rule is needed.
+    base: '/',
     plugins,
     test: {
       environment: 'jsdom',

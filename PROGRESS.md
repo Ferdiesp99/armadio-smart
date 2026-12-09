@@ -24,7 +24,7 @@
 ## Uso da smartphone (Cloudflare Pages)
 
 - [x] **M1 – URL pubblico stabile per i QR**: variabile di build `VITE_PUBLIC_URL` (default `https://armadio-smart.pages.dev/`) e campo «Indirizzo pubblico per le etichette» in Impostazioni (salvato nel DB, ha la precedenza). Etichette e nuovo «QR della box» nel dettaglio usano sempre l'indirizzo pubblico, mai l'origin corrente. La pagina di stampa avvisa «Le etichette puntano a …» se l'app è aperta da `localhost` o da un IP privato. Lo scanner ricava l'ID da `#/box/<id>` con qualunque origin, porta o percorso (anche `/box/<id>` e codifiche rotte). 30 nuovi test unitari.
-- [ ] M2 – Deploy-ready per Cloudflare Pages
+- [x] **M2 – Deploy-ready per Cloudflare Pages**: `base: '/'` (hash router, nessuna regola di riscrittura), `.nvmrc` 22 ed `engines`, `public/_headers` (no-cache per `sw.js`, `registerSW.js`, `manifest.webmanifest`, `index.html`; asset con hash in cache per un anno, `immutable`), `.env.example`, `docs/DEPLOY.md` con i passi esatti. Test che controllano `_headers`, `.nvmrc` ed `engines`; e2e sulla build servita alla radice.
 - [ ] M3 – PWA solida su iPhone e Android
 - [ ] M4 – Backup e migrazione facili da telefono
 - [ ] M5 – Rifinitura dell'uso con una mano

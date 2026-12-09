@@ -3,7 +3,7 @@
 ## Milestone
 
 - [x] **M1 – Fondamenta**: scaffolding (Vite + React 18 + TS strict, Tailwind, ESLint, Prettier), hash router, Dexie versionato, seed idempotente, layout con navigazione in basso, script npm, test seed e vincoli di posizione, primo e2e.
-- [ ] M2 – Mappa dell'armadio
+- [x] **M2 – Mappa dell'armadio**: sezione laterale dei vani (anta a sinistra, parete a destra), tessere colorate con etichetta e badge di frequenza, spostamento con drag & drop o "Sposta" + tap, scambio con conferma, `MoveLog`, avvisi ergonomici, area "Fuori dall'armadio", evidenziazione con `?evidenzia=<id>`.
 - [ ] M3 – Dettaglio box e aggiornamento rapido
 - [ ] M4 – Ricerca
 - [ ] M5 – Scansione QR
@@ -38,3 +38,7 @@
 - `npm run lint`, `npm test` (31 test), `npm run test:e2e` (4 test, iPhone + Android) e `npm run build`: tutti verdi.
 - Copertura `src/lib`: 99% righe.
 - Le pagine Cerca e Scansiona sono segnaposto (arrivano in M4 e M5); la mappa è un elenco provvisorio (schema completo in M2).
+
+### M2
+
+- 49 test unitari/componente (spostamento, scambio, annullamento, drag & drop, avvisi) e 6 e2e: verdi.

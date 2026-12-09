@@ -4,6 +4,8 @@
   --color-brand-50: #eff6ff;
   --color-brand-600: #1e3a5f;
   --color-brand-700: #172e4b;
+  /* Text on accent-colored buttons: stays white in dark mode too. */
+  --color-on-accent: #ffffff;
 }
 
 html,

@@ -90,7 +90,7 @@ export function BackupSection() {
           type="button"
           onClick={() => void onExport()}
           disabled={busy}
-          className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-white"
+          className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
         >
           Esporta backup
         </button>
@@ -159,7 +159,7 @@ export function BackupSection() {
               type="button"
               disabled={busy}
               onClick={() => (mode === 'replace' ? setConfirm(true) : void doImport())}
-              className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-white"
+              className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
             >
               Importa
             </button>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useBoxes, useCompartments } from '../../db/hooks';
@@ -84,10 +84,17 @@ export function MapPage() {
 
   return (
     <section>
-      <PageHeader title="Mappa" />
+      <PageHeader title="Mappa">
+        <Link
+          to="/borsa"
+          className="inline-flex min-h-11 items-center font-medium text-brand-600 underline"
+        >
+          Prepara borsa
+        </Link>
+      </PageHeader>
       {moving && (
         <div
-          className="sticky top-0 z-10 mb-3 flex items-center justify-between gap-2 rounded-xl bg-brand-600 p-3 text-white"
+          className="sticky top-0 z-10 mb-3 flex items-center justify-between gap-2 rounded-xl bg-brand-600 p-3 text-on-accent"
           role="status"
         >
           <span>

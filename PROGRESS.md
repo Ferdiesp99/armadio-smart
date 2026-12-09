@@ -15,7 +15,7 @@
 
 ## Miglioramenti extra
 
-- [ ] Modalità "Prepara borsa"
+- [x] Modalità "Prepara borsa" (`#/borsa`, link dalla mappa e "Come prenderla" dal dettaglio box): scegli uno o più kit, l'app elenca per vano cosa togliere, cosa aprire e cosa rimettere, partendo dal vano più facile, con il totale di box da spostare. Funzione pura `planBag` testata.
 - [ ] Dettatura vocale
 - [ ] Undo con toast "Annulla"
 - [ ] Tema scuro automatico

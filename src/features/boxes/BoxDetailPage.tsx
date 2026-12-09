@@ -62,6 +62,13 @@ export function BoxDetailPage() {
         >
           Vedi sulla mappa
         </Link>
+        ·
+        <Link
+          to={`/borsa?box=${box.id}`}
+          className="inline-flex min-h-11 items-center text-brand-600 underline"
+        >
+          Come prenderla
+        </Link>
       </p>
 
       <div

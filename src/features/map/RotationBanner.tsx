@@ -64,7 +64,7 @@ export function RotationBanner({ boxes, compartments, now, onApplied }: Props) {
               <button
                 type="button"
                 onClick={() => setPending(s)}
-                className="min-h-11 rounded-lg bg-sky-800 px-4 font-medium text-white"
+                className="min-h-11 rounded-lg bg-sky-800 px-4 font-medium text-on-accent"
               >
                 Applica
               </button>

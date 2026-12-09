@@ -48,7 +48,7 @@ export function InstallSection() {
     return (
       <button
         type="button"
-        className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-white"
+        className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
         onClick={() => {
           const ev = deferred;
           if (!ev) return;

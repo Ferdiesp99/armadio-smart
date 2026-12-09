@@ -60,7 +60,7 @@ export function ConfirmDialog({
             ref={confirmRef}
             type="button"
             onClick={onConfirm}
-            className={`min-h-11 rounded-lg px-4 font-medium text-white ${
+            className={`min-h-11 rounded-lg px-4 font-medium text-on-accent ${
               danger ? 'bg-red-700' : 'bg-brand-600'
             }`}
           >

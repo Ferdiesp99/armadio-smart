@@ -140,7 +140,7 @@ function SeasonMonthsField({ settings }: { settings: AppSettings }) {
                     className={`min-h-11 rounded-lg border text-sm font-medium ${
                       on
                         ? season === 'winter'
-                          ? 'border-sky-700 bg-sky-700 text-white'
+                          ? 'border-sky-700 bg-sky-700 text-on-accent'
                           : 'border-amber-600 bg-amber-500 text-black'
                         : 'border-slate-300 bg-white text-slate-700'
                     }`}

@@ -62,7 +62,7 @@ export function PrintPage() {
             type="button"
             onClick={() => window.print()}
             disabled={selected.length === 0}
-            className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-white disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent disabled:opacity-50"
           >
             Stampa
           </button>

@@ -89,7 +89,7 @@ export function BoxesPage() {
             />
             <button
               type="submit"
-              className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-white"
+              className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
             >
               Crea
             </button>

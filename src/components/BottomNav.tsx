@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import type { ComponentType, SVGProps } from 'react';
+import { useKeyboardOpen } from './useKeyboardOpen';
 import { BoxIcon, MapIcon, ScanIcon, SearchIcon, SettingsIcon } from './icons';
 
 interface NavItem {
@@ -18,9 +19,13 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export function BottomNav() {
+  // Hidden while typing: the content (e.g. search results) stays visible above the keyboard.
+  const keyboardOpen = useKeyboardOpen();
   return (
     <nav
       aria-label="Navigazione principale"
+      hidden={keyboardOpen}
+      data-testid="bottom-nav"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden"
     >
       <ul className="mx-auto flex max-w-3xl">

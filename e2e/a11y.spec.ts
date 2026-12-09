@@ -33,7 +33,7 @@ for (const [path, heading] of PAGES) {
     expect(summary).toEqual([]);
   });
 
-  test(`target touch ≥ 44 px: ${heading}`, async ({ page }) => {
+  test(`target touch ≥ 48 px: ${heading}`, async ({ page }) => {
     await open(page, path, heading);
     const small = await page.evaluate(() => {
       const els = Array.from(
@@ -55,13 +55,13 @@ for (const [path, heading] of PAGES) {
           // Checkboxes and radios are wrapped in a label that is the real target.
           if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) {
             const label = el.closest('label');
-            return !label || label.getBoundingClientRect().height < 44;
+            return !label || label.getBoundingClientRect().height < 48;
           }
           const r = el.getBoundingClientRect();
           return (
             r.width > 0 &&
-            (r.height < 44 || r.width < 44) &&
-            !(el.tagName === 'A' && r.width >= 44 && r.height >= 24 && el.closest('p, li span'))
+            (r.height < 48 || r.width < 44) &&
+            !(el.tagName === 'A' && r.width >= 48 && r.height >= 24 && el.closest('p, li span'))
           );
         })
         .map((el) => {
@@ -114,5 +114,5 @@ test('accessibilità del toast «Annulla»', async ({ page }) => {
     .analyze();
   expect(r.violations.map((v) => v.id)).toEqual([]);
   const box = await toast.getByRole('button', { name: 'Annulla' }).boundingBox();
-  expect(box!.height).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(48);
 });

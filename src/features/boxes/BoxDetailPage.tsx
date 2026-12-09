@@ -61,14 +61,14 @@ export function BoxDetailPage() {
         <span>{FREQUENCY_LABEL[box.frequency]}</span>·<span>{SEASON_LABEL[box.season]}</span>·
         <Link
           to={`/?evidenzia=${box.id}`}
-          className="inline-flex min-h-11 items-center text-link underline"
+          className="inline-flex min-h-12 items-center text-link underline"
         >
           Vedi sulla mappa
         </Link>
         ·
         <Link
           to={`/borsa?box=${box.id}`}
-          className="inline-flex min-h-11 items-center text-link underline"
+          className="inline-flex min-h-12 items-center text-link underline"
         >
           Come prenderla
         </Link>
@@ -86,7 +86,7 @@ export function BoxDetailPage() {
         <button
           type="button"
           onClick={() => void markVerified(db, box.id)}
-          className="min-h-11 shrink-0 rounded-lg border border-current px-3 text-sm font-medium"
+          className="min-h-12 shrink-0 rounded-lg border border-current px-3 text-sm font-medium"
         >
           Verificata
         </button>
@@ -117,7 +117,7 @@ export function BoxDetailPage() {
 
       {publicUrl && (
         <details className="mt-4 rounded-xl bg-white p-3 shadow-sm">
-          <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+          <summary className="flex min-h-12 cursor-pointer items-center font-medium">
             QR della box
           </summary>
           <QrCode
@@ -139,14 +139,14 @@ export function BoxDetailPage() {
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 font-medium"
+              className="min-h-12 rounded-lg border border-slate-300 bg-white px-4 font-medium"
             >
               Modifica box
             </button>
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="ml-auto min-h-11 px-4 font-medium text-red-700"
+              className="ml-auto min-h-12 px-4 font-medium text-red-700"
             >
               Elimina box
             </button>

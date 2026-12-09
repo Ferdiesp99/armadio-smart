@@ -87,3 +87,32 @@ describe('ScanPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/box/UI8W'));
   });
 });
+
+describe('ScanPage permissions and feedback', () => {
+  it('a camera permission denied for good is explained without asking again', async () => {
+    const started = vi.fn();
+    scanner.impl = () => {
+      started();
+      return Promise.resolve({ stop: () => {} });
+    };
+    Object.defineProperty(navigator, 'permissions', {
+      configurable: true,
+      value: { query: async () => ({ state: 'denied' }) },
+    });
+    renderApp('/scansiona');
+    expect(await screen.findByText('Permesso fotocamera negato')).toBeInTheDocument();
+    expect(started).not.toHaveBeenCalled();
+    Reflect.deleteProperty(navigator, 'permissions');
+  });
+
+  it('vibrates briefly when a box is recognised', async () => {
+    const vibrate = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate });
+    renderApp('/scansiona');
+    await waitFor(() => expect(scanner.onText).not.toBeNull());
+    await act(async () => new Promise((r) => setTimeout(r, 50)));
+    act(() => scanner.onText?.('https://192.168.1.10:4173/#/box/JE5H'));
+    await waitFor(() => expect(vibrate).toHaveBeenCalledWith(50));
+    Reflect.deleteProperty(navigator, 'vibrate');
+  });
+});

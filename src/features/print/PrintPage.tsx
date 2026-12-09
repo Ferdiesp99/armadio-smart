@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '../../components/PageHeader';
 import { QrCode } from '../../components/QrCode';
@@ -16,10 +16,10 @@ const SHEET_H = 277 * MM_TO_PX;
 
 /** Scale factor so an A4 sheet fits the container width on screen. */
 function usePreviewScale() {
-  const ref = useRef<HTMLDivElement>(null);
+  // Callback ref: the preview mounts only after the data has loaded, not on the first render.
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
-    const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(([entry]) => {
       const w = entry?.contentRect.width ?? SHEET_W;
@@ -27,8 +27,8 @@ function usePreviewScale() {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
-  return { ref, scale };
+  }, [el]);
+  return { ref: setEl, scale };
 }
 
 export function PrintPage() {
@@ -64,7 +64,7 @@ export function PrintPage() {
             type="button"
             onClick={() => window.print()}
             disabled={selected.length === 0}
-            className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent disabled:opacity-50"
+            className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent disabled:opacity-50"
           >
             Stampa
           </button>
@@ -79,14 +79,14 @@ export function PrintPage() {
             <span className="flex gap-1">
               <button
                 type="button"
-                className="min-h-11 px-2 text-sm text-link underline"
+                className="min-h-12 px-2 text-sm text-link underline"
                 onClick={() => setExcluded(new Set())}
               >
                 Tutte
               </button>
               <button
                 type="button"
-                className="min-h-11 px-2 text-sm text-link underline"
+                className="min-h-12 px-2 text-sm text-link underline"
                 onClick={() => setExcluded(new Set(sorted.map((b) => b.id)))}
               >
                 Nessuna
@@ -96,7 +96,7 @@ export function PrintPage() {
           <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3">
             {sorted.map((b) => (
               <li key={b.id}>
-                <label className="flex min-h-11 items-center gap-2">
+                <label className="flex min-h-12 items-center gap-2">
                   <input
                     type="checkbox"
                     className="h-5 w-5"
@@ -199,7 +199,7 @@ function PublicUrlInfo({ publicUrl }: { publicUrl: string }) {
       )}
       <Link
         to="/impostazioni"
-        className="mt-1 inline-flex min-h-11 items-center text-link underline"
+        className="mt-1 inline-flex min-h-12 items-center text-link underline"
       >
         Cambia l’indirizzo nelle Impostazioni
       </Link>

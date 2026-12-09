@@ -82,7 +82,7 @@ export function CompartmentsPage() {
                     disabled={i === 0}
                     onClick={() => void reorderCompartment(db, c.id, -1)}
                     aria-label={`Sposta su ${c.name}`}
-                    className="min-h-11 min-w-11 disabled:opacity-30"
+                    className="min-h-12 min-w-12 disabled:opacity-30"
                   >
                     ▲
                   </button>
@@ -91,7 +91,7 @@ export function CompartmentsPage() {
                     disabled={i === compartments.length - 1}
                     onClick={() => void reorderCompartment(db, c.id, 1)}
                     aria-label={`Sposta giù ${c.name}`}
-                    className="min-h-11 min-w-11 disabled:opacity-30"
+                    className="min-h-12 min-w-12 disabled:opacity-30"
                   >
                     ▼
                   </button>
@@ -100,7 +100,7 @@ export function CompartmentsPage() {
                   <button
                     type="button"
                     onClick={() => setEditing(c.id)}
-                    className="min-h-11 px-2 font-medium text-link"
+                    className="min-h-12 px-2 font-medium text-link"
                     aria-label={`Modifica ${c.name}`}
                   >
                     Modifica
@@ -108,7 +108,7 @@ export function CompartmentsPage() {
                   <button
                     type="button"
                     onClick={() => setToDelete(c)}
-                    className="min-h-11 px-2 font-medium text-red-700"
+                    className="min-h-12 px-2 font-medium text-red-700"
                     aria-label={`Elimina ${c.name}`}
                   >
                     Elimina
@@ -142,7 +142,7 @@ export function CompartmentsPage() {
           <button
             type="button"
             onClick={() => setEditing('new')}
-            className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 font-medium"
+            className="min-h-12 rounded-lg border border-slate-300 bg-white px-4 font-medium"
           >
             Aggiungi vano
           </button>
@@ -177,7 +177,7 @@ export function CompartmentsPage() {
   );
 }
 
-const field = 'mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2';
+const field = 'mt-1 block min-h-12 w-full rounded-lg border border-slate-300 bg-white px-2';
 
 function NumberField({
   label,
@@ -300,11 +300,11 @@ function CompartmentForm({
       <div className="flex gap-2">
         <button
           type="submit"
-          className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
+          className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
         >
           Salva
         </button>
-        <button type="button" onClick={onCancel} className="min-h-11 px-4">
+        <button type="button" onClick={onCancel} className="min-h-12 px-4">
           Annulla
         </button>
       </div>

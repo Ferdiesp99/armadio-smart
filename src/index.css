@@ -64,6 +64,12 @@ body,
   height: 100%;
 }
 
+/* Pull-to-refresh fights with drag & drop on the map and with the camera view. */
+html:has([data-no-pull-refresh]),
+html:has([data-no-pull-refresh]) body {
+  overscroll-behavior-y: none;
+}
+
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
   -webkit-tap-highlight-color: transparent;

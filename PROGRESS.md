@@ -27,7 +27,14 @@
 - [x] **M2 – Deploy-ready per Cloudflare Pages**: `base: '/'` (hash router, nessuna regola di riscrittura), `.nvmrc` 22 ed `engines`, `public/_headers` (no-cache per `sw.js`, `registerSW.js`, `manifest.webmanifest`, `index.html`; asset con hash in cache per un anno, `immutable`), `.env.example`, `docs/DEPLOY.md` con i passi esatti. Test che controllano `_headers`, `.nvmrc` ed `engines`; e2e sulla build servita alla radice.
 - [x] **M3 – PWA solida su iPhone e Android**: manifest con `id`, `start_url` e `scope` `/`, `display: standalone`, colori, icone 192/512 + maskable, `apple-touch-icon` 180 e meta `apple-mobile-web-app-*`; scorciatoie «Scansiona» (`#/scan`) e «Cerca» (`#/search`), alias delle route italiane. `navigator.storage.persist()` all'avvio e dopo l'installazione, stato in Impostazioni («Archiviazione persistente: sì/no», o «non disponibile») con «Richiedi di nuovo». Banner di installazione: istruzioni su iPhone («così i dati non vengono cancellati»), `beforeinstallprompt` su Android, «Non ora» per 14 giorni. Service worker in modalità `prompt` con avviso «Nuova versione disponibile → Aggiorna» e controllo ogni ora. Test unitari, di componente ed e2e.
 - [x] **M4 – Backup e migrazione facili da telefono**: «Esporta backup» su telefono apre il foglio di condivisione (`navigator.share({ files })`: iCloud Drive, Google Drive, WhatsApp, email), altrimenti scarica il file; chiudere il foglio non conta come backup. Nome `armadio-backup-AAAA-MM-GG.json`. «Ultimo backup» in Impostazioni; promemoria discreto con «Fai backup ora» dopo 20 modifiche o 30 giorni (rimandabile di 3 giorni). Pagina «Trasferisci i dati» (`#/trasferisci`) con i 3 passi e import già in «Sostituisci». Import di file senza estensione o tipo corretto (su iPhone il selettore accetta qualunque file; il contenuto è validato; BOM ignorato). e2e export → import su viewport mobile con foto.
-- [ ] M5 – Rifinitura dell'uso con una mano
+- [x] **M5 – Rifinitura dell'uso con una mano**: target touch ≥ 48 px ovunque (verificato su ogni pagina), barra in basso e contenuti che rispettano le safe area; la barra si nasconde quando è aperta la tastiera virtuale e la ricerca resta fissa in alto (`interactive-widget=resizes-content` per Android); Scansiona parte subito con la fotocamera se il permesso c'è e spiega subito un permesso negato senza richiederlo; vibrazione breve dopo una lettura riuscita; pull-to-refresh disattivato su mappa e scanner. e2e su iPhone SE (320 px), iPhone 13 e Pixel 7: nessun overflow orizzontale in 12 pagine e negli stati interattivi. Corretto un bug trovato dai test: l'anteprima di stampa non si rimpiccioliva sui telefoni (larga 718 px).
+
+### Definizione di finito (uso da smartphone)
+
+- [x] M1–M5 completate
+- [x] lint, test (321), test:e2e (185 superati + 1 saltato di proposito: il banner iOS su Android; iPhone 13 + Pixel 7 + iPhone SE) e build verdi
+- [x] `docs/DEPLOY.md` e `README.md` aggiornati (prima l'uso da telefono via Cloudflare, poi quello locale)
+- [x] Un commit per milestone, push su `main`
 
 ## Checklist finale
 

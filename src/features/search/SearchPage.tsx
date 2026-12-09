@@ -25,7 +25,11 @@ export function SearchPage() {
   return (
     <section>
       <PageHeader title="Cerca" />
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-4">
+      <form
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+        className="sticky top-0 z-10 -mx-4 mb-2 bg-slate-50 px-4 py-2"
+      >
         <label htmlFor="search-input" className="sr-only">
           Cerca un capo o una box
         </label>

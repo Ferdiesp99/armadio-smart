@@ -32,6 +32,9 @@ src/
 │   ├── wardrobes.ts      filtri per armadio, nomi dei vani con l'armadio
 │   ├── spoken.ts         testo dettato → sintassi dell'aggiunta rapida
 │   ├── settings.ts, time.ts, labels.ts, color.ts, id.ts, image.ts, base64.ts
+├── pwa/                  piattaforma: installazione, archiviazione persistente, condivisione file,
+│                         esportazione del backup
+├── config.ts             variabili di build (VITE_PUBLIC_URL)
 ├── components/           UI condivisa (layout, navigazione, dialoghi, icone, QR,
 │                         toast «Annulla», selettore dell'armadio)
 ├── features/             una cartella per pagina

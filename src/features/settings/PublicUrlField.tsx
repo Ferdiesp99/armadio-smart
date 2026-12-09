@@ -47,11 +47,11 @@ export function PublicUrlField({ saved }: { saved: string }) {
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3"
+          className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3"
         />
         <button
           type="button"
-          className="min-h-11 rounded-lg border border-slate-300 px-3 font-medium"
+          className="min-h-12 rounded-lg border border-slate-300 px-3 font-medium"
           onClick={() => void onSave()}
         >
           Salva

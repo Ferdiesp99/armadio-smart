@@ -52,7 +52,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 rounded-lg px-4 font-medium text-slate-700"
+            className="min-h-12 rounded-lg px-4 font-medium text-slate-700"
           >
             {cancelLabel}
           </button>
@@ -60,7 +60,7 @@ export function ConfirmDialog({
             ref={confirmRef}
             type="button"
             onClick={onConfirm}
-            className={`min-h-11 rounded-lg px-4 font-medium text-on-accent ${
+            className={`min-h-12 rounded-lg px-4 font-medium text-on-accent ${
               danger ? 'bg-danger' : 'bg-brand-600'
             }`}
           >

@@ -109,11 +109,11 @@ export function MapPage() {
   const moving = movingBoxId ? boxes.find((b) => b.id === movingBoxId) : undefined;
 
   return (
-    <section>
+    <section data-no-pull-refresh>
       <PageHeader title="Mappa">
         <Link
           to="/borsa"
-          className="inline-flex min-h-11 items-center font-medium text-link underline"
+          className="inline-flex min-h-12 items-center font-medium text-link underline"
         >
           Prepara borsa
         </Link>
@@ -129,7 +129,7 @@ export function MapPage() {
           <button
             type="button"
             onClick={() => setMovingBoxId(null)}
-            className="min-h-11 rounded-lg bg-white/20 px-3 font-medium"
+            className="min-h-12 rounded-lg bg-white/20 px-3 font-medium"
           >
             Annulla
           </button>

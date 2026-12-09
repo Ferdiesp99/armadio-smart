@@ -24,27 +24,28 @@ export function BoxTile({ box, warnings, highlighted, moving, onStartMove }: Pro
         e.dataTransfer.setData('text/plain', box.id);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className={`relative flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-2 ${
+      className={`@container relative flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-2 ${
         highlighted ? 'animate-pulse ring-amber-500' : moving ? 'ring-link' : 'ring-transparent'
       }`}
     >
       <div className="h-2 shrink-0" style={{ backgroundColor: box.color }} aria-hidden="true" />
-      <Link to={`/box/${box.id}`} className="flex min-h-11 flex-1 flex-col px-2 pt-1">
+      <Link to={`/box/${box.id}`} className="flex min-h-12 flex-1 flex-col px-2 pt-1">
         <span className="text-lg leading-tight font-bold">{box.label}</span>
         <span className="text-sm leading-tight font-medium break-words">{box.name}</span>
         <span className="mt-1 mb-1 inline-block self-start rounded-full bg-slate-100 px-2 text-[11px] text-slate-700">
           {FREQUENCY_LABEL[box.frequency]}
         </span>
       </Link>
-      <div className="flex border-t border-slate-100">
+      {/* On the narrowest phones the two buttons wrap instead of overflowing. */}
+      <div className="flex flex-wrap border-t border-slate-100">
         <button
           type="button"
           onClick={() => onStartMove(box.id)}
-          className="flex min-h-11 flex-1 items-center justify-center gap-1 text-xs font-medium text-slate-700"
+          className="flex min-h-12 min-w-12 flex-1 items-center justify-center gap-1 text-xs font-medium text-slate-700"
           aria-label={`Sposta ${box.name}`}
         >
           <MoveIcon width={16} height={16} />
-          Sposta
+          <span className="hidden @[5.5rem]:inline">Sposta</span>
         </button>
         {warnings.length > 0 && (
           <button
@@ -52,7 +53,7 @@ export function BoxTile({ box, warnings, highlighted, moving, onStartMove }: Pro
             onClick={() => setShowWarn((v) => !v)}
             aria-expanded={showWarn}
             aria-label={`Avviso ergonomico per ${box.name}`}
-            className="flex min-h-11 min-w-11 items-center justify-center text-amber-600"
+            className="flex min-h-12 min-w-12 flex-1 items-center justify-center text-amber-600 @[7rem]:flex-none"
           >
             <WarningIcon width={20} height={20} />
           </button>

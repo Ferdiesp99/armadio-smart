@@ -18,6 +18,12 @@ export default defineConfig({
       use: { ...devices['iPhone 13'], browserName: 'chromium', defaultBrowserType: 'chromium' },
     },
     { name: 'android', use: { ...devices['Pixel 7'] } },
+    // The smallest screen (320 × 568): only the layout checks.
+    {
+      name: 'iphone-se',
+      testMatch: /layout\.spec\.ts/,
+      use: { ...devices['iPhone SE'], browserName: 'chromium', defaultBrowserType: 'chromium' },
+    },
   ],
   webServer: {
     command: 'npm run build && npm run preview -- --port 4173 --strictPort',

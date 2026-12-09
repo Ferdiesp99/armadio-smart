@@ -53,7 +53,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-30 flex justify-center px-4 print:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 print:hidden"
       >
         {toast && (
           <div
@@ -65,7 +65,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => void onUndo()}
-                className="min-h-11 rounded-lg px-4 font-semibold text-toast-action underline-offset-2 hover:underline"
+                className="min-h-12 rounded-lg px-4 font-semibold text-toast-action underline-offset-2 hover:underline"
               >
                 Annulla
               </button>

@@ -12,9 +12,9 @@ import {
   useWardrobes,
 } from '../../db/wardrobes';
 
-const input = 'min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3';
-const primary = 'min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent';
-const secondary = 'min-h-11 rounded-lg border border-slate-300 px-3 font-medium';
+const input = 'min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3';
+const primary = 'min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent';
+const secondary = 'min-h-12 rounded-lg border border-slate-300 px-3 font-medium';
 
 export function WardrobesPage() {
   const state = useWardrobes();
@@ -96,7 +96,7 @@ export function WardrobesPage() {
                     {state.wardrobes.length > 1 && (
                       <button
                         type="button"
-                        className="min-h-11 px-3 font-medium text-red-700"
+                        className="min-h-12 px-3 font-medium text-red-700"
                         onClick={() => setToDelete(w)}
                       >
                         Elimina <span className="sr-only">{w.name}</span>
@@ -191,7 +191,7 @@ function RenameForm({
         <button type="submit" className={primary}>
           Salva
         </button>
-        <button type="button" className="min-h-11 px-3" onClick={() => void onDone(null)}>
+        <button type="button" className="min-h-12 px-3" onClick={() => void onDone(null)}>
           Annulla
         </button>
       </div>

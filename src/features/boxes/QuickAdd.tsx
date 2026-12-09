@@ -48,7 +48,7 @@ export function QuickAdd({ boxId }: { boxId: string }) {
           placeholder="es. maglie ×3"
           autoComplete="off"
           enterKeyHint="done"
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3"
+          className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 px-3"
         />
         {speech.supported && (
           <button
@@ -56,7 +56,7 @@ export function QuickAdd({ boxId }: { boxId: string }) {
             onClick={speech.listening ? speech.stop : speech.start}
             aria-pressed={speech.listening}
             aria-label={speech.listening ? 'Interrompi dettatura' : 'Detta un capo'}
-            className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg border ${
+            className={`flex min-h-12 min-w-12 items-center justify-center rounded-lg border ${
               speech.listening
                 ? 'animate-pulse border-red-600 bg-red-50 text-red-700'
                 : 'border-slate-300'
@@ -67,7 +67,7 @@ export function QuickAdd({ boxId }: { boxId: string }) {
         )}
         <button
           type="submit"
-          className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
+          className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
         >
           Aggiungi
         </button>

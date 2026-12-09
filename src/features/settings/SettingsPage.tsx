@@ -25,24 +25,24 @@ export function SettingsPage() {
       <PageHeader title="Impostazioni" />
 
       <nav aria-label="Altre pagine" className={`${card} grid grid-cols-1 gap-1 sm:grid-cols-3`}>
-        <Link to="/vani" className="flex min-h-11 items-center font-medium text-link underline">
+        <Link to="/vani" className="flex min-h-12 items-center font-medium text-link underline">
           Gestisci i vani
         </Link>
-        <Link to="/armadi" className="flex min-h-11 items-center font-medium text-link underline">
+        <Link to="/armadi" className="flex min-h-12 items-center font-medium text-link underline">
           Gestisci gli armadi
         </Link>
         <Link
           to="/statistiche"
-          className="flex min-h-11 items-center font-medium text-link underline"
+          className="flex min-h-12 items-center font-medium text-link underline"
         >
           Statistiche
         </Link>
-        <Link to="/stampa" className="flex min-h-11 items-center font-medium text-link underline">
+        <Link to="/stampa" className="flex min-h-12 items-center font-medium text-link underline">
           Stampa etichette
         </Link>
         <Link
           to="/trasferisci"
-          className="flex min-h-11 items-center font-medium text-link underline"
+          className="flex min-h-12 items-center font-medium text-link underline"
         >
           Trasferisci i dati
         </Link>
@@ -73,7 +73,7 @@ export function SettingsPage() {
         <button
           type="button"
           onClick={() => setConfirmReset(true)}
-          className="min-h-11 rounded-lg border border-red-300 px-4 font-medium text-red-700"
+          className="min-h-12 rounded-lg border border-red-300 px-4 font-medium text-red-700"
         >
           Ripristina dati di esempio
         </button>
@@ -117,7 +117,7 @@ function StaleDaysField({ initial }: { initial: number }) {
           const n = Number(e.target.value);
           if (Number.isInteger(n) && n > 0 && n <= 3650) void saveSettings(db, { staleDays: n });
         }}
-        className="min-h-11 w-24 rounded-lg border border-slate-300 px-3"
+        className="min-h-12 w-24 rounded-lg border border-slate-300 px-3"
       />
     </label>
   );
@@ -148,7 +148,7 @@ function SeasonMonthsField({ settings }: { settings: AppSettings }) {
                     aria-pressed={on}
                     aria-label={`${SEASON_NAME[season]}: ${label}`}
                     onClick={() => void saveSettings(db, toggleMonth(settings, season, month))}
-                    className={`min-h-11 rounded-lg border text-sm font-medium ${
+                    className={`min-h-12 rounded-lg border text-sm font-medium ${
                       on
                         ? season === 'winter'
                           ? 'border-sky-700 bg-sky-700 text-on-accent'

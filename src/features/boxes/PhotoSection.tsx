@@ -48,7 +48,7 @@ export function PhotoSection({ box }: { box: Box }) {
         </div>
       )}
       <div className="mt-2 flex items-center justify-between gap-2">
-        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-brand-600 px-4 font-medium text-on-accent">
+        <label className="inline-flex min-h-12 cursor-pointer items-center rounded-lg bg-brand-600 px-4 font-medium text-on-accent">
           {busy ? 'Salvataggio…' : box.photoBlob ? 'Aggiorna foto' : 'Scatta foto'}
           <input
             type="file"

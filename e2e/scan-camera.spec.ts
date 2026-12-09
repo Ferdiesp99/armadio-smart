@@ -14,8 +14,24 @@ test.use({
   },
 });
 
-test('la lettura di un QR valido apre subito la box', async ({ page }) => {
+test('la lettura di un QR valido apre subito la box, con una breve vibrazione', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __vibrations: unknown[] };
+    w.__vibrations = [];
+    Object.defineProperty(navigator, 'vibrate', {
+      configurable: true,
+      value: (p: unknown) => {
+        w.__vibrations.push(p);
+        return true;
+      },
+    });
+  });
   await page.goto('/#/scansiona');
   await expect(page).toHaveURL(/#\/box\/JE5H$/, { timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'B2 · Jeans' })).toBeVisible();
+  expect(
+    await page.evaluate(() => (window as unknown as { __vibrations: unknown[] }).__vibrations),
+  ).toEqual([50]);
 });

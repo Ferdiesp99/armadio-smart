@@ -16,7 +16,7 @@ export function WardrobeSwitcher() {
         id={id}
         value={state.active?.id ?? ''}
         onChange={(e) => void setActiveWardrobe(db, e.target.value)}
-        className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 font-medium"
+        className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 font-medium"
       >
         {state.wardrobes.map((w) => (
           <option key={w.id} value={w.id}>

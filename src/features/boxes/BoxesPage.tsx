@@ -41,7 +41,7 @@ export function BoxesPage() {
       <PageHeader title="Box">
         <Link
           to="/stampa"
-          className="inline-flex min-h-11 items-center font-medium text-link underline"
+          className="inline-flex min-h-12 items-center font-medium text-link underline"
         >
           Stampa etichette
         </Link>
@@ -54,7 +54,7 @@ export function BoxesPage() {
               className="flex min-h-14 items-center gap-3 rounded-xl bg-white p-3 shadow-sm"
             >
               <span
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg font-bold"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg font-bold"
                 style={{ backgroundColor: b.color, color: readableTextColor(b.color) }}
               >
                 {b.label}
@@ -86,11 +86,11 @@ export function BoxesPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nome della nuova box"
-              className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3"
+              className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 px-3"
             />
             <button
               type="submit"
-              className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
+              className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
             >
               Crea
             </button>
@@ -99,7 +99,7 @@ export function BoxesPage() {
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 font-medium"
+            className="min-h-12 rounded-lg border border-slate-300 bg-white px-4 font-medium"
           >
             Nuova box
           </button>

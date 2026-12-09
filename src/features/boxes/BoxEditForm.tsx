@@ -4,7 +4,7 @@ import { db } from '../../db/schema';
 import { updateBox } from '../../db/actions';
 import { FREQUENCIES, FREQUENCY_LABEL, SEASONS, SEASON_LABEL } from '../../lib/labels';
 
-const field = 'mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3';
+const field = 'mt-1 block min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3';
 
 export function BoxEditForm({ box, onDone }: { box: Box; onDone: () => void }) {
   const [name, setName] = useState(box.name);
@@ -90,7 +90,7 @@ export function BoxEditForm({ box, onDone }: { box: Box; onDone: () => void }) {
           type="color"
           value={color}
           onChange={(e) => setColor(e.target.value)}
-          className="h-11 w-16 rounded border border-slate-300"
+          className="h-12 w-16 rounded border border-slate-300"
         />
       </label>
       <label className="block text-sm">
@@ -105,11 +105,11 @@ export function BoxEditForm({ box, onDone }: { box: Box; onDone: () => void }) {
       <div className="flex gap-2">
         <button
           type="submit"
-          className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
+          className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
         >
           Salva
         </button>
-        <button type="button" onClick={onDone} className="min-h-11 px-4">
+        <button type="button" onClick={onDone} className="min-h-12 px-4">
           Annulla
         </button>
       </div>

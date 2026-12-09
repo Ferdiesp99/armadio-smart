@@ -10,7 +10,7 @@ export function Layout() {
   return (
     <UndoProvider>
       <div className="mx-auto flex min-h-full max-w-3xl flex-col print:block print:max-w-none">
-        <main className="flex-1 px-4 pt-4 pb-24 print:p-0">
+        <main className="flex-1 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] print:p-0">
           <InstallBanner />
           <BackupReminder />
           <WardrobeSwitcher />

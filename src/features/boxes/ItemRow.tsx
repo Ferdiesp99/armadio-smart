@@ -5,7 +5,7 @@ import { changeQuantity, deleteItem, restoreItem, updateItem } from '../../db/ac
 import { useUndo } from '../../components/undoContext';
 
 const btn =
-  'flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 text-xl font-semibold active:bg-slate-100';
+  'flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 text-xl font-semibold active:bg-slate-100';
 
 export function ItemRow({ item }: { item: Item }) {
   const [editing, setEditing] = useState(false);
@@ -55,7 +55,7 @@ export function ItemRow({ item }: { item: Item }) {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3"
+              className="mt-1 block min-h-12 w-full rounded-lg border border-slate-300 px-3"
             />
           </label>
           <label className="block text-sm">
@@ -63,23 +63,23 @@ export function ItemRow({ item }: { item: Item }) {
             <input
               value={tags}
               onChange={(e) => setTags(e.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3"
+              className="mt-1 block min-h-12 w-full rounded-lg border border-slate-300 px-3"
             />
           </label>
           <div className="flex gap-2">
             <button
               type="submit"
-              className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
+              className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
             >
               Salva
             </button>
-            <button type="button" onClick={() => setEditing(false)} className="min-h-11 px-4">
+            <button type="button" onClick={() => setEditing(false)} className="min-h-12 px-4">
               Annulla
             </button>
             <button
               type="button"
               onClick={() => void onDelete()}
-              className="ml-auto min-h-11 px-4 font-medium text-red-700"
+              className="ml-auto min-h-12 px-4 font-medium text-red-700"
             >
               Elimina capo
             </button>
@@ -94,7 +94,7 @@ export function ItemRow({ item }: { item: Item }) {
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="min-h-11 min-w-0 flex-1 text-left"
+        className="min-h-12 min-w-0 flex-1 text-left"
         aria-label={`Modifica ${item.name}`}
       >
         <span className="block break-words">{item.name}</span>

@@ -18,7 +18,7 @@ const ERROR_TEXT: Record<CameraErrorKind, { title: string; body: string }> = {
   },
   insecure: {
     title: 'Fotocamera non disponibile',
-    body: 'Il browser permette la fotocamera solo su connessione sicura (HTTPS). Apri l’app con «npm run dev:https -- --host» oppure dalla versione installata. Intanto puoi inserire il codice a mano.',
+    body: 'Il browser permette la fotocamera solo su connessione sicura (HTTPS). Apri l’app dal suo indirizzo https (es. armadio-smart.pages.dev) o dall’app installata. Intanto puoi inserire il codice a mano.',
   },
   'in-use': {
     title: 'Fotocamera occupata',
@@ -29,6 +29,16 @@ const ERROR_TEXT: Record<CameraErrorKind, { title: string; body: string }> = {
     body: 'Riprova, oppure inserisci il codice della box qui sotto.',
   },
 };
+
+/** Camera permission without prompting; 'unknown' where the Permissions API cannot tell. */
+async function cameraPermission(): Promise<PermissionState | 'unknown'> {
+  try {
+    const status = await navigator.permissions?.query({ name: 'camera' as PermissionName });
+    return status?.state ?? 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
 
 export function ScanPage() {
   const navigate = useNavigate();
@@ -53,28 +63,39 @@ export function ScanPage() {
     const video = videoRef.current;
     if (!video) return;
     let cancelled = false;
-    startQrScanner(video, (text) => {
-      const res = parseScannedText(text, boxesRef.current);
-      if (res.kind === 'box') {
-        navigator.vibrate?.(50);
-        navigate(`/box/${res.boxId}`);
-      } else if (res.text !== lastUnknownRef.current) {
-        lastUnknownRef.current = res.text;
-        setUnknown(res.text);
+    // Starts right away (with permission already granted the camera is live immediately);
+    // a permission denied for good is reported without asking the browser again.
+    void cameraPermission().then((state) => {
+      if (cancelled) return;
+      if (state === 'denied') {
+        setError('permission');
+        return;
       }
-    })
-      .then((handle) => {
-        if (cancelled) {
-          handle.stop();
-          return;
+      start();
+    });
+    const start = () =>
+      startQrScanner(video, (text) => {
+        const res = parseScannedText(text, boxesRef.current);
+        if (res.kind === 'box') {
+          navigator.vibrate?.(50);
+          navigate(`/box/${res.boxId}`);
+        } else if (res.text !== lastUnknownRef.current) {
+          lastUnknownRef.current = res.text;
+          setUnknown(res.text);
         }
-        handleRef.current = handle;
-        setError(null);
-        setTorchAvailable(Boolean(handle.setTorch));
       })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(classifyCameraError(err));
-      });
+        .then((handle) => {
+          if (cancelled) {
+            handle.stop();
+            return;
+          }
+          handleRef.current = handle;
+          setError(null);
+          setTorchAvailable(Boolean(handle.setTorch));
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) setError(classifyCameraError(err));
+        });
     return () => {
       cancelled = true;
       handleRef.current?.stop();
@@ -100,7 +121,7 @@ export function ScanPage() {
   }
 
   return (
-    <section>
+    <section data-no-pull-refresh>
       <PageHeader title="Scansiona" />
       {error ? (
         <div role="alert" className="mb-4 rounded-xl bg-amber-50 p-4 text-amber-900">
@@ -113,7 +134,7 @@ export function ScanPage() {
                 setError(null);
                 setAttempt((n) => n + 1);
               }}
-              className="mt-3 min-h-11 rounded-lg border border-amber-700 px-4 font-medium"
+              className="mt-3 min-h-12 rounded-lg border border-amber-700 px-4 font-medium"
             >
               Riprova
             </button>
@@ -139,7 +160,7 @@ export function ScanPage() {
               type="button"
               onClick={() => void toggleTorch()}
               aria-pressed={torchOn}
-              className="absolute right-3 bottom-3 min-h-11 rounded-full bg-white/90 px-4 font-medium text-slate-900"
+              className="absolute right-3 bottom-3 min-h-12 rounded-full bg-white/90 px-4 font-medium text-slate-900"
             >
               {torchOn ? 'Spegni torcia' : 'Accendi torcia'}
             </button>
@@ -172,11 +193,11 @@ export function ScanPage() {
             placeholder="es. B2 oppure JE5H"
             autoCapitalize="characters"
             autoComplete="off"
-            className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 uppercase placeholder:normal-case"
+            className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 px-3 uppercase placeholder:normal-case"
           />
           <button
             type="submit"
-            className="min-h-11 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
+            className="min-h-12 rounded-lg bg-brand-600 px-4 font-medium text-on-accent"
           >
             Apri
           </button>

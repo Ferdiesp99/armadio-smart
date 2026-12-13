@@ -63,6 +63,8 @@ export default defineConfig(({ mode }) => {
     // Served at the root of the domain (Cloudflare Pages). With the hash router every page is
     // index.html, so no server-side rewrite rule is needed.
     base: '/',
+    // The 3D view (three.js, ~570 kB) is a lazy chunk loaded only on its page.
+    build: { chunkSizeWarningLimit: 600 },
     plugins,
     test: {
       environment: 'jsdom',

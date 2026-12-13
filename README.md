@@ -72,6 +72,11 @@ viste dall'alto (in basso quella davanti, vicino all'anta); toccalo per scendere
 **«Assegna»**. Una box grande non entra in un vano per box piccole (e viceversa): l'app lo dice,
 per esempio «Questa box è grande: entra solo in A2 e D2.».
 
+**Vista 3D**: dalla vista frontale tocca «Vista 3D». Ruoti l'armadio con un dito e fai lo zoom con
+due; puoi aprire e chiudere le ante, mostrare le tasche, le zone di comodità e una persona della tua
+altezza. Tocca una box per aprirla. Serve WebGL (c'è su tutti i telefoni recenti); senza, la
+pagina mostra solo l'elenco delle box.
+
 ### Comodità
 
 In **Impostazioni → Comodità** scrivi la tua altezza (predefinita 173 cm). Le zone sono **verde**

@@ -26,6 +26,7 @@ src/
 │   ├── realWardrobe.ts   geometria dell'armadio reale (vani, tasche, modelli S/L)
 │   ├── migration.ts      piano puro di migrazione dai vecchi vani a quelli reali
 │   ├── frontView.ts      rettangoli della vista frontale, passi di zoom
+│   ├── scene3d.ts        geometria della vista 3D (pannelli, box, tasche, zone, ante)
 │   ├── ergonomics.ts     zone di comodità dall'altezza, frase «dove», avvisi
 │   ├── search.ts, text.ts    ricerca full-text, normalizzazione, distanza di edit
 │   ├── parseItem.ts      parser "nome ×N" e #tag
@@ -46,6 +47,7 @@ src/
 │   ├── map/              Mappa (home): vista frontale, dettaglio vani, tessere, «Assegna»,
 │   │                     drag & drop, banner stagionale
 │   ├── update/           schermata «Armadio aggiornato»
+│   ├── view3d/           Vista 3D (three.js, caricata a richiesta)
 │   ├── search/           Cerca
 │   ├── scan/             Scansiona (fotocamera con @zxing/browser, caricata solo qui)
 │   ├── boxes/            elenco Box e dettaglio box (foto, capi, modifica, dettatura)

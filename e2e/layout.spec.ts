@@ -13,6 +13,7 @@ const PAGES: [string, string][] = [
   ['/#/borsa?box=CA3M,UI8W', 'Prepara borsa'],
   ['/#/armadi', 'Armadi'],
   ['/#/trasferisci', 'Trasferisci i dati'],
+  ['/#/3d', 'Vista 3D'],
 ];
 
 /** Elements sticking out of the screen on the right, or a page wider than the screen. */

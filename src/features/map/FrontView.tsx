@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import type { Box, BoxModel, Compartment } from '../../db/types';
 import { frontViewLayout, nextZoom, ZOOM_STEPS, type Rect } from '../../lib/frontView';
 import { fitsModel, formatPositionKey, positionOf, slotsOf } from '../../lib/positions';
@@ -72,6 +73,12 @@ export function FrontView({ compartments, boxes, movingModel, onSelect }: Props)
           Vista frontale
         </h2>
         <div className="flex gap-1">
+          <Link
+            to="/3d"
+            className="inline-flex min-h-12 items-center px-2 text-sm font-medium text-link underline"
+          >
+            Vista 3D
+          </Link>
           <button
             type="button"
             aria-label="Riduci la vista"

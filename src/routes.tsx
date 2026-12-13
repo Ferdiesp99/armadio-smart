@@ -45,6 +45,13 @@ export const routes: RouteObject[] = [
       { path: 'armadi', element: <WardrobesPage /> },
       { path: 'trasferisci', element: <TransferPage /> },
       { path: 'borsa', element: <BagPage /> },
+      // three.js is large: the 3D view is loaded only when opened.
+      {
+        path: '3d',
+        lazy: async () => ({
+          Component: (await import('./features/view3d/View3DPage')).View3DPage,
+        }),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

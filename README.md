@@ -1,6 +1,8 @@
 # Armadio Smart
 
 App web installabile (PWA) per l'inventario di un armadio a vani "a tunnel" con box in fila.
+È configurata sull'armadio reale (148 × 260 cm, 12 vani di cui 6 per le box, box DRÖNA piccole «S»
+e grandi «L»), ma i vani si possono cambiare.
 Ogni box ha un'etichetta con QR code: inquadrandola vedi subito cosa contiene; cercando un capo
 scopri **dove si trova** e **quante box devi spostare** per raggiungerlo.
 
@@ -47,17 +49,50 @@ comunque i QR di qualunque indirizzo, anche quelli stampati in passato.
 
 Dopo l'installazione l'app si apre a schermo intero e funziona anche senza rete.
 
+## Aggiornamento alla configurazione reale dell'armadio
+
+Chi aveva già l'app con i 3 vani di esempio trova, al primo avvio dopo l'aggiornamento, la schermata
+**«Armadio aggiornato»**: elenca le box spostate, quelle create, quelle messe «Fuori dall'armadio» e
+le etichette da ristampare. Nulla va perso:
+
+- **Backup automatico**: prima di migrare l'app salva una copia completa (foto comprese) dentro il
+  telefono. In **Impostazioni → «Backup pre-aggiornamento»** puoi **ripristinarla** o
+  **esportarla** in un file.
+- **Le etichette già stampate funzionano**: il QR contiene il codice della box, che non cambia.
+  Cambia solo il codice scritto (es. «D1·1»): «Stampa le etichette cambiate» prepara solo quelle.
+- **Capi, foto e storico** restano dove sono; le box dei vani che non esistono più vanno nei vani
+  reali o «Fuori dall'armadio».
+
+### La mappa
+
+In alto c'è la **vista frontale** in proporzione: G e la colonna A in alto, B, la cassettiera C e
+D in basso, lo zoccolo. I vani grigi non sono disponibili. Ogni vano disponibile mostra le sue box
+viste dall'alto (in basso quella davanti, vicino all'anta); toccalo per scendere al dettaglio. Usa
+**−/+** per ingrandire. Nel dettaglio ogni box ha il badge **S** o **L**; una posizione libera ha
+**«Assegna»**. Una box grande non entra in un vano per box piccole (e viceversa): l'app lo dice,
+per esempio «Questa box è grande: entra solo in A2 e D2.».
+
+### Comodità
+
+In **Impostazioni → Comodità** scrivi la tua altezza (predefinita 173 cm). Le zone sono **verde**
+tra metà e tre quarti della tua altezza, **gialla** più in basso o fino alla testa, **rossa** sopra
+la testa o vicino a terra; per un vano conta l'altezza a metà. La ricerca e il dettaglio box lo
+dicono per esteso: «Vano A3 · 128–169 cm da terra · zona gialla · centro · 1 box da spostare». Gli
+avvisi segnalano le box quotidiane non davanti o in zona rossa e le box rare o fuori stagione che
+occupano il posto migliore mentre una box più usata sta peggio.
+
 ## Flusso consigliato
 
 1. **Sistema i vani** (Impostazioni → Gestisci i vani) e **le box** (pagina Box: rinomina,
    aggiungi, scegli frequenza d'uso, stagione e colore).
 2. **Stampa le etichette** (Box → Stampa etichette): foglio A4, etichette 9 × 6 cm con QR, codice
-   grande (A1…), nome e banda colorata. In stampa scegli scala 100% e ritaglia lungo le linee
+   grande (D1·0…), nome, badge S/L e banda colorata. In stampa scegli scala 100% e ritaglia lungo le linee
    tratteggiate.
 3. **Attaccale** sul fronte di ogni box.
 4. **Scatta le foto**: apri ogni box (scansionandola) → «Scatta foto». Una foto del contenuto vale
    più di una lista.
-5. **Usa la ricerca**: scrivi «jeans» e l'app ti dice «Vano basso → centro, 1 box da spostare».
+5. **Usa la ricerca**: scrivi «jeans» e l'app ti dice «Vano D1 · 91–123 cm · zona verde · centro ·
+   1 box da spostare».
    Un tocco ti porta alla box evidenziata sulla mappa.
 6. **Tieni aggiornato con poco**: `+`/`−` a un tocco, aggiunta rapida con «maglie ×3», pulsante
    «Verificata». Le box non aggiornate da 60 giorni (modificabile) vengono segnate «da verificare».
@@ -111,7 +146,8 @@ npm install
 npm run dev
 ```
 
-Apri `http://localhost:5173/`. Al primo avvio l'app carica i dati di esempio (3 vani, 9 box).
+Apri `http://localhost:5173/`. Al primo avvio l'app carica i dati di esempio: l'armadio reale con
+12 vani e 12 box.
 
 Altri comandi:
 

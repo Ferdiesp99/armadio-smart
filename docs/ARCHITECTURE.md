@@ -13,6 +13,8 @@ src/
 ├── db/                   persistenza (unico punto che tocca IndexedDB)
 │   ├── types.ts          modello dati
 │   ├── schema.ts         ArmadioDB (Dexie), schema versionato
+│   ├── migrations.ts     passaggio alla versione 2 (configurazione reale), con backup
+│   ├── preUpdate.ts      backup pre-aggiornamento: ripristino, esportazione, rapporto
 │   ├── seed.ts, seedData.ts   dati di esempio idempotenti, ripristino
 │   ├── actions.ts        scritture transazionali (sposta, +/−, aggiunta rapida, box, vani)
 │   ├── backup.ts         esporta / importa (sostituisci, unisci)
@@ -21,7 +23,10 @@ src/
 │   └── hooks.ts          hook di lettura reattiva (useLiveQuery)
 ├── lib/                  logica pura, senza React né IndexedDB (copertura ≥ 80%)
 │   ├── positions.ts      posizioni, vincoli, piano di spostamento/scambio, testi "dove"
-│   ├── ergonomics.ts     avvisi ergonomici
+│   ├── realWardrobe.ts   geometria dell'armadio reale (vani, tasche, modelli S/L)
+│   ├── migration.ts      piano puro di migrazione dai vecchi vani a quelli reali
+│   ├── frontView.ts      rettangoli della vista frontale, passi di zoom
+│   ├── ergonomics.ts     zone di comodità dall'altezza, frase «dove», avvisi
 │   ├── search.ts, text.ts    ricerca full-text, normalizzazione, distanza di edit
 │   ├── parseItem.ts      parser "nome ×N" e #tag
 │   ├── rotation.ts       motore dei suggerimenti stagionali
@@ -38,7 +43,9 @@ src/
 ├── components/           UI condivisa (layout, navigazione, dialoghi, icone, QR,
 │                         toast «Annulla», selettore dell'armadio)
 ├── features/             una cartella per pagina
-│   ├── map/              Mappa (home), tessere, drag & drop, banner stagionale
+│   ├── map/              Mappa (home): vista frontale, dettaglio vani, tessere, «Assegna»,
+│   │                     drag & drop, banner stagionale
+│   ├── update/           schermata «Armadio aggiornato»
 │   ├── search/           Cerca
 │   ├── scan/             Scansiona (fotocamera con @zxing/browser, caricata solo qui)
 │   ├── boxes/            elenco Box e dettaglio box (foto, capi, modifica, dettatura)
@@ -60,7 +67,7 @@ livelli (solo i tipi da `db/types.ts`), quindi è testabile come funzioni pure.
 ```mermaid
 erDiagram
   Wardrobe ||--o{ Compartment : contiene
-  Compartment ||--o{ Box : "posizioni 0..slots-1"
+  Compartment ||--o{ Box : "posizioni rows × cols"
   Box ||--o{ Item : contiene
   Box ||--o{ MoveLog : "storico spostamenti"
 
@@ -68,19 +75,27 @@ erDiagram
   Compartment {
     string id
     string wardrobeId
+    string code "D1, A3, G…"
     string name
+    boolean available "false = grigio, niente box"
     tuple heightFromFloorCm
     object innerSizeCm
     number openingWidthCm
-    number slots
+    object pocket "tasca laterale: lato, larghezza, profondità"
+    number rows "file, davanti → fondo"
+    number cols "colonne, sinistra → destra"
+    number slots "rows × cols"
+    enum boxModel "S, L o null = qualsiasi"
+    object frame "x in cm e tipo, per la vista frontale"
     number order
   }
   Box {
     string id "nel QR, non cambia mai"
-    string label "A1, M3…"
+    string label "D1·0, G·1B…"
     string name
+    enum model "S piccola, L grande"
     string compartmentId "null = fuori"
-    number slotIndex "0 davanti … slots-1 fondo"
+    object slot "row 0 davanti, col 0 sinistra; null = fuori"
     enum frequency "daily weekly seasonal rare"
     enum season "all winter summer"
     string color
@@ -94,18 +109,25 @@ erDiagram
 ```
 
 Più una tabella `meta` (chiave/valore) per il flag del seed (`seededAt`) e le impostazioni
-(`settings`: giorni "da verificare", mesi di inverno ed estate, indirizzo nei QR).
+(`settings`: giorni "da verificare", mesi di inverno ed estate, indirizzo nei QR, altezza
+dell'utente) e il rapporto dell'aggiornamento (`layoutUpdate`).
 
-### Schema IndexedDB (Dexie, versione 1)
+### Schema IndexedDB (Dexie, versione 2)
 
-| Tabella        | Indici                                                |
-| -------------- | ----------------------------------------------------- |
-| `wardrobes`    | `id`                                                  |
-| `compartments` | `id, wardrobeId, order`                               |
-| `boxes`        | `id, label, compartmentId, [compartmentId+slotIndex]` |
-| `items`        | `id, boxId, name`                                     |
-| `moveLogs`     | `id, boxId, at`                                       |
-| `meta`         | `key`                                                 |
+| Tabella        | Indici                     |
+| -------------- | -------------------------- |
+| `wardrobes`    | `id`                       |
+| `compartments` | `id, wardrobeId, order`    |
+| `boxes`        | `id, label, compartmentId` |
+| `items`        | `id, boxId, name`          |
+| `moveLogs`     | `id, boxId, at`            |
+| `meta`         | `key`                      |
+| `backups`      | `id, createdAt`            |
+
+La versione 2 (`upgradeToV2` in `db/migrations.ts`) gira nella transazione di aggiornamento di
+Dexie: salva tutto (foto comprese) in `backups` con id `pre-v2`, converte `slotIndex` in `slot`,
+aggiunge i campi nuovi ai vani e, se l'armadio era quello di esempio, applica il piano di
+`lib/migration.ts`. Gli id delle box non cambiano mai: le etichette già stampate restano valide.
 
 Migrazioni: non si modifica mai una versione esistente. Si aggiunge
 `this.version(N + 1).stores({...}).upgrade(tx => …)` in `src/db/schema.ts`, con un test.
@@ -114,6 +136,10 @@ Migrazioni: non si modifica mai una versione esistente. Si aggiunge
 
 - **Posizioni uniche**: `planMove` (pura) restituisce `noop`, `move` o `swap`; `moveBox` lo applica
   in una transazione e registra ogni box spostata nel `MoveLog` (`VALTO:2` → `VALTO:0`, `outside`).
+- **Modelli S/L**: `planMove` rifiuta con `ModelMismatchError` una box che non entra nel vano di
+  destinazione, anche nello scambio; mappa, rotazione e «Assegna» propongono solo posizioni
+  compatibili.
+- **Zone di comodità**: `comfortZone(altezza, H)` è pura; un vano usa la sua altezza a metà.
 - **QR stabile**: il QR codifica `<base>#/box/<id>`; l'id non cambia mai, quindi spostare una box
   non richiede di ristampare l'etichetta.
 - **"Da verificare"**: `updatedAt` cambia solo quando cambia il contenuto (capi, foto, "Verificata"),

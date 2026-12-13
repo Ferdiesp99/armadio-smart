@@ -48,14 +48,14 @@ describe('undo toast', () => {
 
   it('undoes a move from the map', async () => {
     const user = userEvent.setup();
-    await db.boxes.update('RI4Z', { compartmentId: null, slotIndex: null });
+    await db.boxes.update('RI4Z', { compartmentId: null, slot: null });
     renderApp('/');
-    const before = await db.boxes.get('JE5H');
-    await user.click(await screen.findByRole('button', { name: 'Sposta Jeans' }));
-    await user.click(screen.getByRole('button', { name: 'Sposta qui: Vano basso → fondo' }));
-    expect(await toast()).toHaveTextContent('Jeans spostata in Vano basso → fondo.');
+    const before = await db.boxes.get('PI2T');
+    await user.click(await screen.findByRole('button', { name: 'Sposta Pigiami' }));
+    await user.click(screen.getByRole('button', { name: 'Sposta qui: Vano B1 → fondo' }));
+    expect(await toast()).toHaveTextContent('Pigiami spostata in Vano B1 → fondo.');
     await user.click(within(await toast()).getByRole('button', { name: 'Annulla' }));
-    await waitFor(async () => expect(await db.boxes.get('JE5H')).toEqual(before));
+    await waitFor(async () => expect(await db.boxes.get('PI2T')).toEqual(before));
   });
 
   it('explains when the undo is no longer possible', async () => {

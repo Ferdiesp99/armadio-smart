@@ -13,13 +13,23 @@ import { StatsPage } from './features/stats/StatsPage';
 import { BagPage } from './features/bag/BagPage';
 import { WardrobesPage } from './features/wardrobes/WardrobesPage';
 import { TransferPage } from './features/settings/TransferPage';
+import { LayoutUpdatePage } from './features/update/LayoutUpdatePage';
+import { LayoutUpdateGate } from './features/update/LayoutUpdateGate';
 
 export const routes: RouteObject[] = [
   {
     path: '/',
     element: <Layout />,
     children: [
-      { index: true, element: <MapPage /> },
+      {
+        index: true,
+        element: (
+          <LayoutUpdateGate>
+            <MapPage />
+          </LayoutUpdateGate>
+        ),
+      },
+      { path: 'aggiornamento', element: <LayoutUpdatePage /> },
       { path: 'cerca', element: <SearchPage /> },
       // English aliases used by the home-screen shortcuts and old links.
       { path: 'search', element: <Navigate to="/cerca" replace /> },

@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test';
 
-test('pagina stampa → 9 QR', async ({ page }) => {
+test('pagina stampa → 12 QR', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('navigation').getByRole('link', { name: 'Box' }).click();
   await page.getByRole('link', { name: 'Stampa etichette' }).click();
-  await expect(page.getByTestId('label-qr')).toHaveCount(9);
+  await expect(page.getByTestId('label-qr')).toHaveCount(12);
   await expect(page.getByTestId('label-sheet')).toHaveCount(2);
 });
 
 test('in stampa le etichette misurano 9 × 6 cm e l’interfaccia è nascosta', async ({ page }) => {
   await page.goto('/#/stampa');
-  await expect(page.getByTestId('label-qr')).toHaveCount(9);
+  await expect(page.getByTestId('label-qr')).toHaveCount(12);
   await page.emulateMedia({ media: 'print' });
-  const label = page.getByRole('article', { name: 'Etichetta A1 Palestra' });
+  const label = page.getByRole('article', { name: 'Etichetta A3·0 Palestra' });
   const box = await label.boundingBox();
   const mm = 96 / 25.4;
   expect(Math.round(box!.width / mm)).toBe(90);

@@ -1,5 +1,7 @@
 import type { ArmadioDB } from '../db/schema';
 import { exportBackup } from '../db/backup';
+import { exportPreUpdateBackup } from '../db/preUpdate';
+import type { StoredBackup } from '../db/types';
 import { markBackupDone } from '../db/backupStatus';
 import { backupFileName } from '../lib/backup';
 import { shareOrDownload, type DeliveryResult } from './share';
@@ -20,3 +22,11 @@ export const EXPORT_MESSAGE: Record<DeliveryResult, string> = {
   downloaded: 'Backup scaricato.',
   cancelled: 'Condivisione annullata: nessun backup salvato.',
 };
+
+/** Shares or downloads the automatic backup taken before the real-wardrobe update. */
+export async function exportPreUpdateBackupFile(backup: StoredBackup): Promise<DeliveryResult> {
+  const data = await exportPreUpdateBackup(backup);
+  const name = backupFileName(new Date(backup.createdAt)).replace('.json', '-pre-aggiornamento.json');
+  const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
+  return shareOrDownload(file, 'Backup pre-aggiornamento Armadio Smart');
+}

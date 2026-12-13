@@ -2,10 +2,12 @@ import type { Box, Compartment, Frequency, Item, MoveLog, Season, Wardrobe } fro
 import { FREQUENCIES, SEASONS } from './labels';
 import type { AppSettings } from './settings';
 import { normalizeSettings } from './settings';
-import { formatPositionKey, isValidPosition } from './positions';
+import { fitsModel, formatPositionKey, isValidPosition, positionOf } from './positions';
+import { upgradeBox, upgradeCompartments } from './migration';
 
 export const BACKUP_APP = 'armadio-smart';
-export const BACKUP_FORMAT = 1;
+/** 2 = real wardrobe configuration (codes, rows × columns, box models). Format 1 is still read. */
+export const BACKUP_FORMAT = 2;
 
 /** A box as stored in the backup file: the photo is base64. */
 export type BackupBox = Omit<Box, 'photoBlob'> & { photoBase64?: string; photoType?: string };
@@ -74,7 +76,7 @@ export function validateBackup(raw: unknown): ValidationResult {
     return { ok: false, errors: [`Versione del backup non supportata (${String(raw.format)}).`] };
   }
   if (!isRec(raw.data)) return { ok: false, errors: ['Il backup non contiene dati.'] };
-  const d = raw.data;
+  const d = raw.format === 1 ? upgradeV1Data(raw.data) : raw.data;
   const errors: string[] = [];
 
   checkList(errors, d, 'wardrobes', 'armadi', (r) => isStr(r.id) && isStr(r.name));
@@ -95,8 +97,14 @@ export function validateBackup(raw: unknown): ValidationResult {
       isNum(r.innerSizeCm.height) &&
       isNum(r.innerSizeCm.depth) &&
       isNum(r.openingWidthCm) &&
-      isInt(r.slots) &&
-      (r.slots as number) >= 1 &&
+      isStr(r.code) &&
+      typeof r.available === 'boolean' &&
+      (r.pocket === null || isRec(r.pocket)) &&
+      isInt(r.rows) &&
+      isInt(r.cols) &&
+      (r.rows as number) >= 0 &&
+      (r.cols as number) >= 0 &&
+      (r.boxModel === null || r.boxModel === 'S' || r.boxModel === 'L') &&
       isNum(r.order),
   ) as unknown as Compartment[];
   const boxes = checkList(
@@ -108,8 +116,9 @@ export function validateBackup(raw: unknown): ValidationResult {
       isStr(r.id) &&
       isStr(r.label) &&
       isStr(r.name) &&
+      (r.model === 'S' || r.model === 'L') &&
       (r.compartmentId === null || isStr(r.compartmentId)) &&
-      (r.slotIndex === null || isInt(r.slotIndex)) &&
+      (r.slot === null || (isRec(r.slot) && isInt(r.slot.row) && isInt(r.slot.col))) &&
       FREQUENCIES.includes(r.frequency as Frequency) &&
       SEASONS.includes(r.season as Season) &&
       isStr(r.color) &&
@@ -148,7 +157,7 @@ export function validateBackup(raw: unknown): ValidationResult {
     if (orphans > 0) errors.push(`${orphans} capi appartengono a box inesistenti.`);
     const seen = new Set<string>();
     for (const b of boxes) {
-      const pos = { compartmentId: b.compartmentId, slotIndex: b.slotIndex };
+      const pos = positionOf(b);
       if (!isValidPosition(pos, compartments)) {
         errors.push(`La box ${b.label} ha una posizione non valida.`);
         continue;
@@ -167,7 +176,7 @@ export function validateBackup(raw: unknown): ValidationResult {
     exportedAt: isNum(raw.exportedAt) ? raw.exportedAt : 0,
     data: {
       wardrobes: d.wardrobes as Wardrobe[],
-      compartments,
+      compartments: compartments.map((c) => ({ ...c, slots: c.rows * c.cols })),
       boxes,
       items: items as unknown as Item[],
       moveLogs: moveLogs as unknown as MoveLog[],
@@ -175,6 +184,18 @@ export function validateBackup(raw: unknown): ValidationResult {
     },
   };
   return { ok: true, file, counts: countBackup(file.data) };
+}
+
+/** Brings the records of a format-1 backup to the current shape (positions unchanged). */
+function upgradeV1Data(d: Rec): Rec {
+  const list = (k: string) => (Array.isArray(d[k]) ? (d[k] as unknown[]) : null);
+  const comps = list('compartments');
+  const boxes = list('boxes');
+  return {
+    ...d,
+    compartments: comps && comps.every(isRec) ? upgradeCompartments(comps) : comps,
+    boxes: boxes && boxes.every(isRec) ? boxes.map((b) => upgradeBox(b)) : boxes,
+  };
 }
 
 export function countBackup(d: BackupData): BackupCounts {
@@ -211,22 +232,28 @@ export function backupFileName(now: Date): string {
  * Returns the ids of boxes to move outside.
  */
 export function resolveMergeConflicts(
-  existing: readonly Pick<Box, 'id' | 'compartmentId' | 'slotIndex'>[],
-  incoming: readonly Pick<Box, 'id' | 'compartmentId' | 'slotIndex'>[],
+  existing: readonly Pick<Box, 'id' | 'compartmentId' | 'slot' | 'model'>[],
+  incoming: readonly Pick<Box, 'id' | 'compartmentId' | 'slot' | 'model'>[],
   compartments: readonly Compartment[],
 ): string[] {
   const incomingIds = new Set(incoming.map((b) => b.id));
   const taken = new Map<string, string>();
   for (const b of existing) {
     if (incomingIds.has(b.id)) continue;
-    const key = formatPositionKey(b);
+    const key = formatPositionKey(positionOf(b));
     if (key !== 'outside') taken.set(key, b.id);
   }
   const outside: string[] = [];
   for (const b of incoming) {
-    const key = formatPositionKey(b);
+    const pos = positionOf(b);
+    const key = formatPositionKey(pos);
     if (key === 'outside') continue;
-    if (!isValidPosition(b, compartments) || taken.has(key)) outside.push(b.id);
+    if (
+      !isValidPosition(pos, compartments) ||
+      !fitsModel(b.model, pos, compartments) ||
+      taken.has(key)
+    )
+      outside.push(b.id);
     else taken.set(key, b.id);
   }
   return outside;

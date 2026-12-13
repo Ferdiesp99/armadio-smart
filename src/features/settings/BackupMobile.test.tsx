@@ -80,7 +80,7 @@ describe('backup from a phone', () => {
     const data = JSON.stringify(await exportBackup(db));
     const file = new File(['﻿' + data], 'backup', { type: 'application/octet-stream' });
     await user.upload(await screen.findByTestId('import-input'), file);
-    expect(await screen.findByTestId('import-preview')).toHaveTextContent('9 box');
+    expect(await screen.findByTestId('import-preview')).toHaveTextContent('12 box');
     // The transfer page proposes "Sostituisci".
     expect(screen.getByRole('radio', { name: /Sostituisci/ })).toBeChecked();
   });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { BackupSection } from './BackupSection';
+import { PreUpdateSection } from './PreUpdateSection';
 import { InstallSection } from './InstallSection';
 import { PublicUrlField } from './PublicUrlField';
 import { PersistenceStatus } from './PersistenceStatus';
@@ -61,6 +62,8 @@ export function SettingsPage() {
       </div>
 
       <BackupSection />
+
+      <PreUpdateSection />
 
       <div className={card}>
         <h2 className="mb-2 font-semibold">App</h2>

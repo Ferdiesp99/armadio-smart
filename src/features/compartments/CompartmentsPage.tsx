@@ -19,7 +19,10 @@ const DEFAULT_INPUT: CompartmentInput = {
   heightFromFloorCm: [0, 30],
   innerSizeCm: { width: 38, height: 30, depth: 83 },
   openingWidthCm: 36,
-  slots: 3,
+  rows: 3,
+  cols: 1,
+  boxModel: null,
+  available: true,
 };
 
 export function CompartmentsPage() {
@@ -66,10 +69,14 @@ export function CompartmentsPage() {
             ) : (
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{c.name}</p>
+                  <p className="font-semibold">
+                    {c.name} <span className="text-sm font-normal text-slate-600">({c.code})</span>
+                  </p>
                   <p className="text-sm text-slate-600">
-                    {c.heightFromFloorCm[0]}–{c.heightFromFloorCm[1]} cm da terra · {c.slots}{' '}
-                    posizioni · {boxCount(c.id)} box
+                    {c.heightFromFloorCm[0]}–{c.heightFromFloorCm[1]} cm da terra ·{' '}
+                    {c.available
+                      ? `${c.rows}×${c.cols} posizioni${c.boxModel ? ` · box ${c.boxModel}` : ''} · ${boxCount(c.id)} box`
+                      : 'non disponibile'}
                   </p>
                   <p className="text-xs text-slate-500">
                     Interno {c.innerSizeCm.width}×{c.innerSizeCm.height}×{c.innerSizeCm.depth} cm,
@@ -221,7 +228,12 @@ function CompartmentForm({
     heightFromFloorCm: [...initial.heightFromFloorCm],
     innerSizeCm: { ...initial.innerSizeCm },
     openingWidthCm: initial.openingWidthCm,
-    slots: initial.slots,
+    rows: initial.rows,
+    cols: initial.cols,
+    boxModel: initial.boxModel,
+    code: initial.code ?? '',
+    available: initial.available ?? true,
+    pocket: initial.pocket ?? null,
   });
   const [error, setError] = useState<string | null>(null);
 
@@ -237,11 +249,13 @@ function CompartmentForm({
     if (!v.name.trim()) return setError('Scrivi un nome.');
     if (nums.some((n) => !Number.isFinite(n) || n < 0))
       return setError('Le misure devono essere numeri positivi.');
-    if (!Number.isInteger(v.slots) || v.slots < 1 || v.slots > 10)
-      return setError('Le posizioni vanno da 1 a 10.');
+    if (v.available && (!Number.isInteger(v.rows) || v.rows < 1 || v.rows > 10))
+      return setError('Le file vanno da 1 a 10.');
+    if (v.available && (!Number.isInteger(v.cols) || v.cols < 1 || v.cols > 4))
+      return setError('Le colonne vanno da 1 a 4.');
     if (v.heightFromFloorCm[0] > v.heightFromFloorCm[1])
       return setError('L’altezza minima supera la massima.');
-    void onSave({ ...v, name: v.name.trim() });
+    void onSave({ ...v, name: v.name.trim(), code: (v.code ?? '').trim() });
   }
 
   return (
@@ -265,12 +279,41 @@ function CompartmentForm({
           value={v.heightFromFloorCm[1]}
           onChange={(n) => setV({ ...v, heightFromFloorCm: [v.heightFromFloorCm[0], n] })}
         />
+        <label className="block text-sm">
+          Codice
+          <input
+            value={v.code ?? ''}
+            onChange={(e) => setV({ ...v, code: e.target.value.toUpperCase() })}
+            maxLength={4}
+            className={field}
+          />
+        </label>
         <NumberField
-          label="Posizioni"
+          label="File (davanti → fondo)"
           min={1}
-          value={v.slots}
-          onChange={(n) => setV({ ...v, slots: n })}
+          value={v.rows}
+          onChange={(n) => setV({ ...v, rows: n })}
         />
+        <NumberField
+          label="Colonne"
+          min={1}
+          value={v.cols}
+          onChange={(n) => setV({ ...v, cols: n })}
+        />
+        <label className="block text-sm">
+          Modello box
+          <select
+            value={v.boxModel ?? ''}
+            onChange={(e) =>
+              setV({ ...v, boxModel: e.target.value === '' ? null : (e.target.value as 'S' | 'L') })
+            }
+            className={field}
+          >
+            <option value="">Qualsiasi</option>
+            <option value="S">S (piccola)</option>
+            <option value="L">L (grande)</option>
+          </select>
+        </label>
         <NumberField
           label="Larghezza (cm)"
           value={v.innerSizeCm.width}
@@ -292,6 +335,15 @@ function CompartmentForm({
           onChange={(n) => setV({ ...v, openingWidthCm: n })}
         />
       </div>
+      <label className="flex min-h-12 items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={v.available ?? true}
+          onChange={(e) => setV({ ...v, available: e.target.checked })}
+          className="size-5"
+        />
+        Disponibile per le box
+      </label>
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}

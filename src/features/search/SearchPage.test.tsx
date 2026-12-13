@@ -15,8 +15,8 @@ describe('SearchPage', () => {
     renderApp('/cerca');
     await user.type(screen.getByLabelText('Cerca un capo o una box'), 'jeans');
     const [first] = await screen.findAllByTestId('search-result');
-    expect(first).toHaveTextContent('Vano basso → centro, 1 box da spostare');
-    expect(screen.getByText('1 risultato')).toBeInTheDocument();
+    expect(first).toHaveTextContent('Vano D1 → centro, 1 box da spostare');
+    expect(screen.getByText('2 risultati')).toBeInTheDocument();
   });
 
   it('tapping a result opens the map with the box highlighted', async () => {

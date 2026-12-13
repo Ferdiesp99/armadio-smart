@@ -27,7 +27,7 @@ test('da telefono: condividi il backup e importalo da «Trasferisci i dati», fo
   await page
     .locator('input[type=file]')
     .setInputFiles({ name: 'f.png', mimeType: 'image/png', buffer: PNG });
-  await expect(page.getByRole('img', { name: 'Contenuto della box Jeans' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Contenuto della box Jeans 1' })).toBeVisible();
   // Settings round-trip is covered by backup.spec.ts; here they may not be stored yet.
   const data = async () => {
     const dump = (await dumpDb(page)) as Record<string, unknown>;
@@ -69,7 +69,7 @@ test('da telefono: condividi il backup e importalo da «Trasferisci i dati», fo
 
   expect(await data()).toEqual(before);
   await page.goto('/#/box/JE5H');
-  await expect(page.getByRole('img', { name: 'Contenuto della box Jeans' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Contenuto della box Jeans 1' })).toBeVisible();
 });
 
 test('il selettore file accetta i JSON (su iPhone qualunque file)', async ({ page }, info) => {

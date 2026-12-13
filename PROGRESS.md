@@ -36,6 +36,25 @@
 - [x] `docs/DEPLOY.md` e `README.md` aggiornati (prima l'uso da telefono via Cloudflare, poi quello locale)
 - [x] Un commit per milestone, push su `main`
 
+## Configurazione reale dell'armadio
+
+- [x] **M1 – Modello dati e migrazione**: i vani hanno `code`, `available`, `pocket`, `rows` × `cols` e `boxModel` (S/L); `slots` resta come campo calcolato. Le box hanno `model` e `slot: { row, col }` al posto di `slotIndex`. Lo schema Dexie passa alla versione 2 con una migrazione, senza reset. Prima di convertire, la migrazione salva una copia completa dei dati v1 (foto comprese) nella nuova tabella `backups`. Poi crea tutti i 12 elementi del modulo reale (anche quelli non disponibili) e abbina le box per nome, senza maiuscole né accenti:
+  - le box rinominate tengono ID, foto e capi;
+  - «felpe lavoro» e «felpe per uscire» passano a box nuove;
+  - i jeans vengono divisi a metà;
+  - le box che non corrispondono a nessuna regola vanno «Fuori dall'armadio».
+
+  Le etichette prendono il formato `D1·0` / `G·1B`; ogni spostamento è registrato. Al primo avvio compare la schermata «Armadio aggiornato» (box spostate, create, messe fuori, etichette da ristampare). In Impostazioni ci sono «Esporta backup pre-aggiornamento» e «Ripristina backup pre-aggiornamento», più «Applica di nuovo l'aggiornamento» dopo un ripristino. Un database vuoto riceve direttamente i nuovi dati di esempio. Test:
+  - migrazione su un vero database v1: dati di esempio intatti, box rinominate, capi/foto/box dell'utente con un secondo armadio, database vuoto, seconda esecuzione, riapertura, ripristino;
+  - pianificatore puro;
+  - schermata e sezione Impostazioni;
+  - e2e su IndexedDB v1 creato a mano.
+
+- [ ] **M2 – Mappa reale**
+- [ ] **M3 – Ergonomia dall'altezza da terra**
+- [ ] **M4 – Etichette**
+- [ ] **M5 – Vista 3D (facoltativa)**
+
 ## Checklist finale
 
 - [x] M1–M10 completate, più i 5 miglioramenti extra

@@ -5,6 +5,7 @@ import {
   formatPositionKey,
   isValidPosition,
   planMove,
+  positionOf,
   samePosition,
   type MovePlan,
 } from '../lib/positions';
@@ -30,10 +31,7 @@ export async function moveBox(
     const plan = planMove(boxId, target, boxes, compartments);
     if (plan.kind === 'noop') return plan;
     for (const m of plan.moves) {
-      await db.boxes.update(m.boxId, {
-        compartmentId: m.to.compartmentId,
-        slotIndex: m.to.slotIndex,
-      });
+      await db.boxes.update(m.boxId, { compartmentId: m.to.compartmentId, slot: m.to.slot });
       await db.moveLogs.add({
         id: uid(),
         boxId: m.boxId,
@@ -71,7 +69,7 @@ export async function undoMove(db: ArmadioDB, plan: MovePlan, now = Date.now()):
       const occupant = boxAt(m.from, boxes);
       if (
         !box ||
-        !samePosition({ compartmentId: box.compartmentId, slotIndex: box.slotIndex }, m.to) ||
+        !samePosition(positionOf(box), m.to) ||
         !isValidPosition(m.from, compartments) ||
         (occupant && !involved.has(occupant.id))
       ) {
@@ -79,10 +77,7 @@ export async function undoMove(db: ArmadioDB, plan: MovePlan, now = Date.now()):
       }
     }
     for (const m of plan.moves) {
-      await db.boxes.update(m.boxId, {
-        compartmentId: m.from.compartmentId,
-        slotIndex: m.from.slotIndex,
-      });
+      await db.boxes.update(m.boxId, { compartmentId: m.from.compartmentId, slot: m.from.slot });
       await db.moveLogs.add({
         id: uid(),
         boxId: m.boxId,
@@ -205,7 +200,7 @@ export async function restoreItem(db: ArmadioDB, snapshot: Item, now = Date.now(
 // Boxes
 
 export type BoxPatch = Partial<
-  Pick<Box, 'name' | 'label' | 'frequency' | 'season' | 'color' | 'notes'>
+  Pick<Box, 'name' | 'label' | 'frequency' | 'season' | 'color' | 'notes' | 'model'>
 >;
 
 /** Edits box properties. Does not count as a content check. */
@@ -241,7 +236,7 @@ const BOX_COLORS = [
 /** Creates a new box outside the wardrobe, with a fresh unique id. */
 export async function createBox(
   db: ArmadioDB,
-  input: { name: string; label: string },
+  input: { name: string; label: string; model?: Box['model'] },
   now = Date.now(),
 ): Promise<Box> {
   return db.transaction('rw', [db.boxes], async () => {
@@ -250,8 +245,9 @@ export async function createBox(
       id: uniqueShortId(new Set(all.map((b) => b.id))),
       label: input.label.trim().toUpperCase(),
       name: input.name.trim(),
+      model: input.model ?? 'S',
       compartmentId: null,
-      slotIndex: null,
+      slot: null,
       frequency: 'weekly',
       season: 'all',
       color: BOX_COLORS[all.length % BOX_COLORS.length] as string,
@@ -282,8 +278,9 @@ export function nextLabel(existing: readonly string[], prefix = 'N'): string {
 
 export type CompartmentInput = Pick<
   Compartment,
-  'name' | 'heightFromFloorCm' | 'innerSizeCm' | 'openingWidthCm' | 'slots'
->;
+  'name' | 'heightFromFloorCm' | 'innerSizeCm' | 'openingWidthCm' | 'rows' | 'cols' | 'boxModel'
+> &
+  Partial<Pick<Compartment, 'code' | 'available' | 'pocket'>>;
 
 export class CompartmentNotEmptyError extends Error {
   override name = 'CompartmentNotEmptyError';
@@ -296,10 +293,15 @@ export async function addCompartment(
 ): Promise<Compartment> {
   return db.transaction('rw', [db.compartments], async () => {
     const all = await db.compartments.toArray();
+    const codes = new Set(all.filter((c) => c.wardrobeId === wardrobeId).map((c) => c.code));
     const comp: Compartment = {
       ...input,
       id: `V${uniqueShortId(new Set(all.map((c) => c.id.slice(1))))}`,
       wardrobeId,
+      code: input.code?.trim() || nextCompartmentCode(codes),
+      available: input.available ?? true,
+      pocket: input.pocket ?? null,
+      slots: input.rows * input.cols,
       order: all.reduce((m, c) => Math.max(m, c.order), -1) + 1,
     };
     await db.compartments.add(comp);
@@ -307,9 +309,16 @@ export async function addCompartment(
   });
 }
 
+/** First free code "V1", "V2"… for a new compartment. */
+export function nextCompartmentCode(taken: ReadonlySet<string>): string {
+  for (let i = 1; ; i++) if (!taken.has(`V${i}`)) return `V${i}`;
+}
+
 /**
- * Updates a compartment. When the number of slots is reduced, the boxes in the removed
- * positions go "Fuori dall'armadio" (logged). Returns the ids of the boxes moved outside.
+ * Updates a compartment. When rows or columns are reduced, the boxes in the removed positions
+ * go "Fuori dall'armadio" (logged); so do boxes of the wrong model when the compartment gets
+ * restricted to one model, or every box when it is marked as not available.
+ * Returns the ids of the boxes moved outside.
  */
 export async function updateCompartment(
   db: ArmadioDB,
@@ -319,18 +328,26 @@ export async function updateCompartment(
 ): Promise<string[]> {
   return db.transaction('rw', [db.compartments, db.boxes, db.moveLogs], async () => {
     const boxes = await db.boxes.where('compartmentId').equals(id).toArray();
-    const excess = boxes.filter((b) => b.slotIndex !== null && b.slotIndex >= input.slots);
+    const available = input.available ?? true;
+    const excess = boxes.filter(
+      (b) =>
+        b.slot !== null &&
+        (!available ||
+          b.slot.row >= input.rows ||
+          b.slot.col >= input.cols ||
+          (input.boxModel !== null && b.model !== input.boxModel)),
+    );
     for (const b of excess) {
-      await db.boxes.update(b.id, { compartmentId: null, slotIndex: null });
+      await db.boxes.update(b.id, { compartmentId: null, slot: null });
       await db.moveLogs.add({
         id: uid(),
         boxId: b.id,
-        from: formatPositionKey(b),
+        from: formatPositionKey(positionOf(b)),
         to: 'outside',
         at: now,
       });
     }
-    await db.compartments.update(id, input);
+    await db.compartments.update(id, { ...input, slots: input.rows * input.cols });
     return excess.map((b) => b.id);
   });
 }

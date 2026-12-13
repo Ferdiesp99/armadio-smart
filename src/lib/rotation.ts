@@ -1,6 +1,13 @@
 import type { Box, Compartment, Position, Season } from '../db/types';
 import { FREQUENCY_RANK } from './labels';
-import { boxAt, describePosition } from './positions';
+import {
+  boxAt,
+  describePosition,
+  fitsModel,
+  formatPositionKey,
+  positionOf,
+  slotsOf,
+} from './positions';
 import { IDEAL_REACH_CM } from './ergonomics';
 
 export type ActiveSeason = Exclude<Season, 'all'>;
@@ -48,8 +55,8 @@ interface Candidate {
 function allPositions(boxes: readonly Box[], compartments: readonly Compartment[]): Candidate[] {
   const out: Candidate[] = [];
   for (const comp of compartments) {
-    for (let s = 0; s < comp.slots; s++) {
-      const pos = { compartmentId: comp.id, slotIndex: s };
+    for (const slot of slotsOf(comp)) {
+      const pos = { compartmentId: comp.id, slot };
       const occupant = boxAt(pos, boxes);
       out.push(occupant ? { pos, occupant, comp } : { pos, comp });
     }
@@ -85,13 +92,18 @@ export function suggestRotations(
 
   for (const box of sorted) {
     const comp = compOf(box);
-    if (!comp || box.slotIndex === null || box.season === 'all' || used.has(box.id)) continue;
-    const last = comp.slots - 1;
-    const free = (c: Candidate) => !c.occupant || !used.has(c.occupant.id);
+    if (!comp || box.slot === null || box.season === 'all' || used.has(box.id)) continue;
+    const row = box.slot.row;
+    const last = comp.rows - 1;
+    // A target is usable if not already part of a suggestion and the two boxes fit (S↔S, L↔L).
+    const free = (c: Candidate) =>
+      (!c.occupant || !used.has(c.occupant.id)) &&
+      fitsModel(box.model, c.pos, compartments) &&
+      (!c.occupant || fitsModel(c.occupant.model, positionOf(box), compartments));
 
-    if (isOutOfSeason(box, season) && box.slotIndex < last) {
+    if (isOutOfSeason(box, season) && row < last) {
       const target = positions
-        .filter((c) => c.pos.slotIndex === c.comp.slots - 1 && c.occupant?.id !== box.id && free(c))
+        .filter((c) => c.pos.slot?.row === c.comp.rows - 1 && c.occupant?.id !== box.id && free(c))
         .filter((c) => !c.occupant || !isOutOfSeason(c.occupant, season))
         .sort(
           (a, b) =>
@@ -107,13 +119,13 @@ export function suggestRotations(
       continue;
     }
 
-    if (box.season === season && box.slotIndex === last && last > 0 && box.frequency !== 'rare') {
+    if (box.season === season && row === last && last > 0 && box.frequency !== 'rare') {
       const front = positions.filter(
-        (c) => c.pos.slotIndex !== null && c.pos.slotIndex < c.comp.slots - 1 && free(c),
+        (c) => c.pos.slot !== null && c.pos.slot.row < c.comp.rows - 1 && free(c),
       );
       const rank = (c: Candidate) =>
         Number(c.comp.id !== comp.id) * 100 +
-        (c.comp.slots - 2 - (c.pos.slotIndex ?? 0)) * 10 +
+        (c.comp.rows - 2 - (c.pos.slot?.row ?? 0)) * 10 +
         Math.abs(mid(c.comp) - IDEAL_REACH_CM) / 100;
       const primary = front
         .filter(
@@ -145,7 +157,7 @@ function build(
   action: string,
 ): RotationSuggestion {
   return {
-    id: `${kind}:${box.id}:${target.pos.compartmentId}:${target.pos.slotIndex}`,
+    id: `${kind}:${box.id}:${formatPositionKey(target.pos)}`,
     kind,
     season,
     boxId: box.id,

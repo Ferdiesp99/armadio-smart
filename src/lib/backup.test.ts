@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeedData } from '../db/seedData';
+import { buildLegacyV2Data as buildSeedData } from '../test/legacySeed';
 import {
   backupFileName,
   BACKUP_APP,
@@ -64,8 +64,8 @@ describe('validateBackup', () => {
   it('reports duplicates, orphans and position conflicts', () => {
     const f = file();
     f.data.items.push({ ...f.data.items[0]!, id: 'zz', boxId: 'GONE' });
-    f.data.boxes[1]!.slotIndex = 0;
-    f.data.boxes[2]!.slotIndex = 7;
+    f.data.boxes[1]!.slot = { row: 0, col: 0 };
+    f.data.boxes[2]!.slot = { row: 7, col: 0 };
     const r = validateBackup(f);
     expect(r.ok).toBe(false);
     if (!r.ok) {
@@ -103,18 +103,18 @@ describe('helpers', () => {
   });
   it('merge conflicts: existing boxes keep their place', () => {
     const existing = [
-      { id: 'A', compartmentId: 'VALTO', slotIndex: 0 },
-      { id: 'Z', compartmentId: 'VMEDIO', slotIndex: 0 },
+      { id: 'A', compartmentId: 'VALTO', slot: { row: 0, col: 0 }, model: 'S' as const },
+      { id: 'Z', compartmentId: 'VMEDIO', slot: { row: 0, col: 0 }, model: 'S' as const },
     ];
     const incoming = [
-      { id: 'B', compartmentId: 'VMEDIO', slotIndex: 0 },
+      { id: 'B', compartmentId: 'VMEDIO', slot: { row: 0, col: 0 }, model: 'S' as const },
       // A is in the file too: its new position frees VALTO:0 for G.
-      { id: 'G', compartmentId: 'VALTO', slotIndex: 0 },
-      { id: 'C', compartmentId: 'VALTO', slotIndex: 1 },
-      { id: 'D', compartmentId: 'VALTO', slotIndex: 1 },
-      { id: 'E', compartmentId: 'NOPE', slotIndex: 0 },
-      { id: 'F', compartmentId: null, slotIndex: null },
-      { id: 'A', compartmentId: 'VALTO', slotIndex: 2 },
+      { id: 'G', compartmentId: 'VALTO', slot: { row: 0, col: 0 }, model: 'S' as const },
+      { id: 'C', compartmentId: 'VALTO', slot: { row: 1, col: 0 }, model: 'S' as const },
+      { id: 'D', compartmentId: 'VALTO', slot: { row: 1, col: 0 }, model: 'S' as const },
+      { id: 'E', compartmentId: 'NOPE', slot: { row: 0, col: 0 }, model: 'S' as const },
+      { id: 'F', compartmentId: null, slot: null, model: 'S' as const },
+      { id: 'A', compartmentId: 'VALTO', slot: { row: 2, col: 0 }, model: 'S' as const },
     ];
     expect(resolveMergeConflicts(existing, incoming, seed.compartments)).toEqual(['B', 'D', 'E']);
   });

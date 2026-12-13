@@ -11,13 +11,13 @@ afterEach(async () => {
 });
 
 describe('seed', () => {
-  it('creates 1 wardrobe, 3 compartments and 9 boxes on first start', async () => {
+  it('creates 1 wardrobe, the 12 parts of the real module and 12 boxes on first start', async () => {
     db = await freshDb();
     expect(await seedIfNeeded(db, 1000)).toBe(true);
     expect(await db.wardrobes.count()).toBe(1);
-    expect(await db.compartments.count()).toBe(3);
-    expect(await db.boxes.count()).toBe(9);
-    expect(await db.items.count()).toBe(14);
+    expect(await db.compartments.count()).toBe(12);
+    expect(await db.boxes.count()).toBe(12);
+    expect(await db.items.count()).toBe(15);
     const wardrobe = await db.wardrobes.toArray();
     expect(wardrobe[0]?.name).toBe('Armadio camera');
   });
@@ -27,8 +27,8 @@ describe('seed', () => {
     await seedIfNeeded(db, 1000);
     await db.items.update('JE5H-1', { quantity: 11 });
     expect(await seedIfNeeded(db, 2000)).toBe(false);
-    expect(await db.boxes.count()).toBe(9);
-    expect(await db.items.count()).toBe(14);
+    expect(await db.boxes.count()).toBe(12);
+    expect(await db.items.count()).toBe(15);
     expect((await db.items.get('JE5H-1'))?.quantity).toBe(11);
   });
 
@@ -36,7 +36,7 @@ describe('seed', () => {
     db = await freshDb();
     const results = await Promise.all([seedIfNeeded(db), seedIfNeeded(db), seedIfNeeded(db)]);
     expect(results.filter(Boolean)).toHaveLength(1);
-    expect(await db.boxes.count()).toBe(9);
+    expect(await db.boxes.count()).toBe(12);
   });
 
   it('does not seed over existing data (e.g. after an import)', async () => {
@@ -50,23 +50,44 @@ describe('seed', () => {
   it('matches the expected layout', async () => {
     db = await freshDb();
     await seedIfNeeded(db);
-    const jeans = (await db.boxes.toArray()).find((b) => b.name === 'Jeans');
-    expect(jeans).toMatchObject({
-      compartmentId: 'VBASSO',
-      slotIndex: 1,
-      frequency: 'weekly',
-      label: 'B2',
+    const boxes = await db.boxes.toArray();
+    const at = (c: string) =>
+      boxes
+        .filter((b) => b.compartmentId === c)
+        .sort((a, b) => (a.slot?.row ?? 0) - (b.slot?.row ?? 0))
+        .map((b) => `${b.label} ${b.name} ${b.model}`);
+    expect(at('D1')).toEqual(['D1·0 Lavoro · maglie S', 'D1·1 Jeans 1 S', 'D1·2 Jeans 2 S']);
+    expect(at('D2')).toEqual(['D2·0 Lavoro · pantaloni L', 'D2·1 Lavoro · felpe L']);
+    expect(at('B1')).toEqual(['B1·0 Pigiami S', 'B1·1 Riserva casa S']);
+    expect(at('A3')).toEqual(['A3·0 Palestra S', 'A3·1 Calcio S', 'A3·2 Neve S']);
+    expect(at('A2')).toEqual(['A2·0 Uscita · maglioni L', 'A2·1 Uscita · felpe L']);
+    expect(at('G')).toEqual([]);
+    expect(boxes.find((b) => b.id === 'JE5H')).toMatchObject({ frequency: 'weekly' });
+    expect(boxes.find((b) => b.id === 'NE9V')).toMatchObject({
+      frequency: 'rare',
+      season: 'winter',
     });
-    const riserva = (await db.boxes.toArray()).find((b) => b.name === 'Riserva');
-    expect(await db.items.where('boxId').equals(riserva!.id).count()).toBe(0);
+    expect(await db.items.where('boxId').equals('RI4Z').count()).toBe(0);
     const comps = await db.compartments.orderBy('order').toArray();
-    expect(comps.map((c) => c.name)).toEqual(['Vano alto', 'Vano medio', 'Vano basso']);
-    expect(comps[0]).toMatchObject({
-      heightFromFloorCm: [120, 150],
-      innerSizeCm: { width: 38, height: 30, depth: 83 },
-      openingWidthCm: 36,
+    expect(comps.find((c) => c.id === 'D1')).toMatchObject({
+      code: 'D1',
+      available: true,
+      heightFromFloorCm: [91, 123],
+      innerSizeCm: { width: 44, height: 32, depth: 61 },
+      pocket: { side: 'right', widthCm: 39, depthCm: 81 },
+      rows: 3,
+      cols: 1,
+      boxModel: 'S',
       slots: 3,
     });
+    expect(comps.find((c) => c.id === 'G')).toMatchObject({
+      innerSizeCm: { width: 90, height: 32, depth: 61 },
+      heightFromFloorCm: [128, 160],
+      pocket: { side: 'left', widthCm: 25, depthCm: 83, shelves: 3 },
+      rows: 2,
+      cols: 2,
+    });
+    expect(comps.find((c) => c.id === 'C')).toMatchObject({ available: false, slots: 0 });
   });
 
   it('reset restores sample data and clears logs, keeping ids stable', async () => {
@@ -78,14 +99,14 @@ describe('seed', () => {
       id: 'ZZZZ',
       label: 'Z9',
       compartmentId: null,
-      slotIndex: null,
+      slot: null,
     });
     await db.moveLogs.add({ id: 'l1', boxId: 'PA7K', from: 'a', to: 'b', at: 1 });
     await db.items.update('JE5H-1', { quantity: 1 });
     await resetToSampleData(db);
     expect((await db.boxes.toArray()).map((b) => b.id).sort()).toEqual(ids);
     expect(await db.moveLogs.count()).toBe(0);
-    expect((await db.items.get('JE5H-1'))?.quantity).toBe(10);
+    expect((await db.items.get('JE5H-1'))?.quantity).toBe(5);
   });
 });
 
@@ -93,8 +114,8 @@ describe('buildSeedData', () => {
   it('has no position conflicts and unique ids/labels', () => {
     const data = buildSeedData(0);
     expect(findConflicts(data.boxes, data.compartments)).toEqual([]);
-    expect(new Set(data.boxes.map((b) => b.id)).size).toBe(9);
-    expect(new Set(data.boxes.map((b) => b.label)).size).toBe(9);
+    expect(new Set(data.boxes.map((b) => b.id)).size).toBe(12);
+    expect(new Set(data.boxes.map((b) => b.label)).size).toBe(12);
     expect(new Set(data.items.map((i) => i.id)).size).toBe(data.items.length);
   });
 });

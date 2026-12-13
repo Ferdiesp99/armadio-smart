@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Box, Compartment, Item, Meta, MoveLog, Wardrobe } from './types';
+import type { Box, Compartment, Item, Meta, MoveLog, StoredBackup, Wardrobe } from './types';
+import { upgradeToV2 } from './migrations';
 
 export const DB_NAME = 'armadio-smart';
 
@@ -14,6 +15,7 @@ export class ArmadioDB extends Dexie {
   items!: EntityTable<Item, 'id'>;
   moveLogs!: EntityTable<MoveLog, 'id'>;
   meta!: EntityTable<Meta, 'key'>;
+  backups!: EntityTable<StoredBackup, 'id'>;
 
   constructor(name = DB_NAME) {
     super(name);
@@ -25,6 +27,27 @@ export class ArmadioDB extends Dexie {
       moveLogs: 'id, boxId, at',
       meta: 'key',
     });
+    // v2: real wardrobe configuration (codes, rows × columns, box models, pockets).
+    // Before converting, a full copy of the v1 data is saved in `backups`.
+    this.version(2)
+      .stores({
+        boxes: 'id, label, compartmentId',
+        backups: 'id, createdAt',
+      })
+      .upgrade((tx) =>
+        upgradeToV2(
+          {
+            wardrobes: tx.table('wardrobes'),
+            compartments: tx.table('compartments'),
+            boxes: tx.table('boxes'),
+            items: tx.table('items'),
+            moveLogs: tx.table('moveLogs'),
+            meta: tx.table('meta'),
+            backups: tx.table('backups'),
+          },
+          Date.now(),
+        ),
+      );
   }
 }
 

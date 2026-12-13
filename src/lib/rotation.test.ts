@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeedData } from '../db/seedData';
+import { buildLegacyV2Data as buildSeedData } from '../test/legacySeed';
 import type { Box } from '../db/types';
 import { seasonForMonth, suggestRotations, toggleMonth } from './rotation';
 import { DEFAULT_SETTINGS } from './settings';
@@ -54,18 +54,24 @@ describe('suggestRotations', () => {
   });
 
   it('4. transition months give no suggestions', () => {
-    const list = set({ Neve: { slotIndex: 0 }, Palestra: { slotIndex: 2 } });
+    const list = set({
+      Neve: { slot: { row: 0, col: 0 } },
+      Palestra: { slot: { row: 2, col: 0 } },
+    });
     expect(run(list, APR)).toEqual([]);
   });
 
   it('5. out of season at the front → move to the back of the same compartment', () => {
-    const list = set({ 'Uscita invernale': { slotIndex: 0 }, 'Lavoro A': { slotIndex: 2 } });
+    const list = set({
+      'Uscita invernale': { slot: { row: 0, col: 0 } },
+      'Lavoro A': { slot: { row: 2, col: 0 } },
+    });
     const s = run(list, JUL);
     expect(s).toEqual([
       expect.objectContaining({
         kind: 'to-back',
         boxId: 'UI8W',
-        target: { compartmentId: 'VMEDIO', slotIndex: 2 },
+        target: { compartmentId: 'VMEDIO', slot: { row: 2, col: 0 } },
         otherBoxId: 'LA4X',
         title: 'Estate: porta «Uscita invernale» in fondo',
       }),
@@ -73,21 +79,21 @@ describe('suggestRotations', () => {
   });
 
   it('6. out of season in the middle → to the back too', () => {
-    const list = set({ Neve: { slotIndex: 1 }, Calcio: { slotIndex: 2 } });
+    const list = set({ Neve: { slot: { row: 1, col: 0 } }, Calcio: { slot: { row: 2, col: 0 } } });
     expect(run(list, JUL)[0]).toMatchObject({ kind: 'to-back', boxId: 'NE9V', otherBoxId: 'CA3M' });
   });
 
   it('7. out of season: prefers a free back slot elsewhere over swapping with another out-of-season box', () => {
     // Vano alto: Neve in front, Uscita invernale at the back; Riserva removed → Vano basso back free.
     const list = set({
-      Neve: { slotIndex: 0 },
-      Palestra: { compartmentId: null, slotIndex: null },
-      'Uscita invernale': { compartmentId: 'VALTO', slotIndex: 2 },
-      Riserva: { compartmentId: null, slotIndex: null },
-      'Lavoro B': { slotIndex: 2 },
+      Neve: { slot: { row: 0, col: 0 } },
+      Palestra: { compartmentId: null, slot: null },
+      'Uscita invernale': { compartmentId: 'VALTO', slot: { row: 2, col: 0 } },
+      Riserva: { compartmentId: null, slot: null },
+      'Lavoro B': { slot: { row: 2, col: 0 } },
     });
     const s = run(list, JUL).find((x) => x.boxId === 'NE9V');
-    expect(s).toMatchObject({ target: { compartmentId: 'VBASSO', slotIndex: 2 } });
+    expect(s).toMatchObject({ target: { compartmentId: 'VBASSO', slot: { row: 2, col: 0 } } });
     expect(s?.otherBoxId).toBeUndefined();
   });
 
@@ -110,10 +116,10 @@ describe('suggestRotations', () => {
   });
 
   it('10. in season: a free middle slot is used directly', () => {
-    const list = set({ 'Lavoro B': { compartmentId: null, slotIndex: null } });
+    const list = set({ 'Lavoro B': { compartmentId: null, slot: null } });
     const s = run(list, DEC);
     expect(s[0]).toMatchObject({
-      target: { compartmentId: 'VMEDIO', slotIndex: 1 },
+      target: { compartmentId: 'VMEDIO', slot: { row: 1, col: 0 } },
       detail: 'Sposta in Vano medio → centro (libera)',
     });
     expect(s[0]!.otherBoxId).toBeUndefined();
@@ -141,12 +147,15 @@ describe('suggestRotations', () => {
   });
 
   it('14. ignores boxes outside the wardrobe and all-season boxes', () => {
-    const list = set({ 'Uscita invernale': { compartmentId: null, slotIndex: null } });
+    const list = set({ 'Uscita invernale': { compartmentId: null, slot: null } });
     expect(run(list, DEC)).toEqual([]);
   });
 
   it('15. every suggestion is a valid move plan', () => {
-    const list = set({ 'Uscita invernale': { slotIndex: 0 }, 'Lavoro A': { slotIndex: 2 } });
+    const list = set({
+      'Uscita invernale': { slot: { row: 0, col: 0 } },
+      'Lavoro A': { slot: { row: 2, col: 0 } },
+    });
     for (const s of [...run(boxes, DEC), ...run(list, JUL)]) {
       const src = s.kind === 'to-back' ? list : boxes;
       const plan = planMove(s.boxId, s.target, src, compartments);

@@ -8,7 +8,7 @@ const PAGES: [string, string][] = [
   ['/#/cerca?q=maglie', 'Cerca'],
   ['/#/scansiona', 'Scansiona'],
   ['/#/box', 'Box'],
-  ['/#/box/JE5H', 'B2 · Jeans'],
+  ['/#/box/JE5H', 'D1·1 · Jeans 1'],
   ['/#/impostazioni', 'Impostazioni'],
   ['/#/stampa', 'Stampa etichette'],
   ['/#/vani', 'Vani'],
@@ -56,7 +56,7 @@ test('tema scuro accessibile: spostamento, dialogo e toast', async ({ page }) =>
   await page.goto('/');
   await page.getByRole('button', { name: 'Sposta Neve' }).click();
   expect(await axe(page)).toEqual([]);
-  await page.getByRole('button', { name: /Scambia con A1 Palestra/ }).click();
+  await page.getByRole('button', { name: /Scambia con A3·0 Palestra/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.getByRole('dialog').getByRole('button', { name: 'Scambia' }).click();

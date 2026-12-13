@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeedData } from '../db/seedData';
+import { buildLegacyV2Data as buildSeedData } from '../test/legacySeed';
 import type { Item } from '../db/types';
 import { MatchTier, matchText, search, type SearchData } from './search';
 import { editDistance, normalizeText, words } from './text';
@@ -146,7 +146,7 @@ describe('search', () => {
     const d = {
       ...data,
       boxes: data.boxes.map((b) =>
-        b.name === 'Jeans' ? { ...b, compartmentId: null, slotIndex: null } : b,
+        b.name === 'Jeans' ? { ...b, compartmentId: null, slot: null } : b,
       ),
     };
     expect(search('jeans', d)[0]).toMatchObject({ where: 'Fuori dall’armadio', boxesToMove: 0 });

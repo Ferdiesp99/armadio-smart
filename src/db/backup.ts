@@ -10,7 +10,7 @@ import {
   type BackupFile,
 } from '../lib/backup';
 import { base64ToBytes, bytesToBase64 } from '../lib/base64';
-import { formatPositionKey } from '../lib/positions';
+import { formatPositionKey, positionOf } from '../lib/positions';
 import { uid } from '../lib/id';
 
 async function blobToBase64(blob: Blob): Promise<string> {
@@ -110,11 +110,11 @@ export async function importBackup(
         await db.moveLogs.add({
           id: uid(),
           boxId: b.id,
-          from: formatPositionKey(b),
+          from: formatPositionKey(positionOf(b)),
           to: 'outside',
           at: now,
         });
-        await db.boxes.put({ ...b, compartmentId: null, slotIndex: null });
+        await db.boxes.put({ ...b, compartmentId: null, slot: null });
       } else {
         await db.boxes.put(b);
       }

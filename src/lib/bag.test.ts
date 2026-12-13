@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeedData } from '../db/seedData';
+import { buildLegacyV2Data as buildSeedData } from '../test/legacySeed';
 import { describeStep, planBag } from './bag';
 
 const { boxes, compartments } = buildSeedData(0);
@@ -55,7 +55,7 @@ describe('planBag', () => {
 
   it('boxes outside the wardrobe and unknown ids', () => {
     const list = boxes.map((b) =>
-      b.name === 'Jeans' ? { ...b, compartmentId: null, slotIndex: null } : b,
+      b.name === 'Jeans' ? { ...b, compartmentId: null, slot: null } : b,
     );
     const p = planBag(['JE5H', 'NOPE'], list, compartments);
     expect(p.compartments).toEqual([]);

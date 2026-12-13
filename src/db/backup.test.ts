@@ -30,7 +30,7 @@ async function snapshot(d: ArmadioDB) {
 
 describe('backup export/import', () => {
   it('export → JSON → import (replace) gives identical data', async () => {
-    await moveBox(db, 'NE9V', { compartmentId: 'VALTO', slotIndex: 0 }, 10);
+    await moveBox(db, 'NE9V', { compartmentId: 'A3', slot: { row: 0, col: 0 } }, 10);
     await quickAddItem(db, 'RI4Z', 'calzini ×2 #sport', 20);
     await saveSettings(db, { staleDays: 45 });
     const before = await snapshot(db);
@@ -75,12 +75,12 @@ describe('backup export/import', () => {
 
     const res = await importBackup(db, exported, 'merge', 500);
     expect(res.movedOutside).toEqual(['NEW1']);
-    expect(await db.boxes.get('NEW1')).toMatchObject({ compartmentId: null, slotIndex: null });
+    expect(await db.boxes.get('NEW1')).toMatchObject({ compartmentId: null, slot: null });
     expect(await db.items.get('n1-1')).toBeDefined();
-    expect((await db.items.get('JE5H-1'))?.quantity).toBe(10);
+    expect((await db.items.get('JE5H-1'))?.quantity).toBe(5);
     expect((await getSettings(db)).staleDays).toBe(10);
     expect(await db.moveLogs.where('boxId').equals('NEW1').count()).toBe(1);
-    expect(await db.boxes.count()).toBe(10);
+    expect(await db.boxes.count()).toBe(13);
   });
 
   it('merge takes newer box and item versions from the file', async () => {

@@ -41,18 +41,18 @@ export function ergonomicWarnings(
   const low = lowestCompartment(compartments);
   const best = bestReachCompartment(compartments);
   for (const box of boxes) {
-    if (box.frequency !== 'daily' || box.compartmentId === null || box.slotIndex === null) continue;
+    if (box.frequency !== 'daily' || box.compartmentId === null || box.slot === null) continue;
     const comp = compartments.find((c) => c.id === box.compartmentId);
     if (!comp) continue;
-    if (comp.slots > 1 && box.slotIndex === comp.slots - 1) {
+    if (comp.rows > 1 && box.slot.row === comp.rows - 1) {
       out.push({
         boxId: box.id,
         kind: 'daily-at-back',
-        message: `Box di uso quotidiano in fondo: ogni volta devi spostarne ${box.slotIndex}.`,
+        message: `Box di uso quotidiano in fondo: ogni volta devi spostarne ${box.slot.row}.`,
       });
     }
     if (low && best && low.id !== best.id && comp.id === low.id) {
-      const front = boxAt({ compartmentId: best.id, slotIndex: 0 }, boxes);
+      const front = boxAt({ compartmentId: best.id, slot: { row: 0, col: 0 } }, boxes);
       if (!front || FREQUENCY_RANK[front.frequency] > FREQUENCY_RANK.daily) {
         out.push({
           boxId: box.id,

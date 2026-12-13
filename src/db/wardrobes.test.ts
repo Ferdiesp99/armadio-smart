@@ -13,12 +13,15 @@ import {
   WardrobeNotEmptyError,
 } from './wardrobes';
 import { freshDb } from '../test/db';
+import { REAL_COMPARTMENT_IDS } from '../lib/realWardrobe';
 
 const SIZE = {
   heightFromFloorCm: [0, 30] as [number, number],
   innerSizeCm: { width: 38, height: 30, depth: 83 },
   openingWidthCm: 36,
-  slots: 2,
+  rows: 2,
+  cols: 1,
+  boxModel: null,
 };
 
 let db: ArmadioDB;
@@ -72,9 +75,12 @@ describe('wardrobe actions', () => {
   it('a box can go from one wardrobe to another through "outside"', async () => {
     const w = await createWardrobe(db, 'Ingresso');
     const c = await addCompartment(db, w.id, { name: 'Ripiano', ...SIZE });
-    await moveBox(db, 'RI4Z', { compartmentId: null, slotIndex: null });
-    await moveBox(db, 'RI4Z', { compartmentId: c.id, slotIndex: 0 });
-    expect(await db.boxes.get('RI4Z')).toMatchObject({ compartmentId: c.id, slotIndex: 0 });
+    await moveBox(db, 'RI4Z', { compartmentId: null, slot: null });
+    await moveBox(db, 'RI4Z', { compartmentId: c.id, slot: { row: 0, col: 0 } });
+    expect(await db.boxes.get('RI4Z')).toMatchObject({
+      compartmentId: c.id,
+      slot: { row: 0, col: 0 },
+    });
   });
 
   it('reorders compartments only within the same wardrobe', async () => {
@@ -88,6 +94,6 @@ describe('wardrobe actions', () => {
     expect((await db.compartments.get(b.id))?.order).toBe(a.order);
     expect((await db.compartments.get(a.id))?.order).toBe(b.order);
     const seeded = await db.compartments.where('wardrobeId').notEqual(w.id).sortBy('order');
-    expect(seeded.map((c) => c.id)).toEqual(['VALTO', 'VMEDIO', 'VBASSO']);
+    expect(seeded.map((c) => c.id)).toEqual(REAL_COMPARTMENT_IDS);
   });
 });

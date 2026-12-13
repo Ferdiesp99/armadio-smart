@@ -12,7 +12,7 @@ import {
 } from './actions';
 import { freshDb } from '../test/db';
 
-const OUTSIDE = { compartmentId: null, slotIndex: null };
+const OUTSIDE = { compartmentId: null, slot: null };
 let db: ArmadioDB;
 beforeEach(async () => {
   db = await freshDb();
@@ -25,7 +25,7 @@ afterEach(async () => {
 describe('undoMove', () => {
   it('reverts a swap and logs the reverse moves', async () => {
     const before = await db.boxes.toArray();
-    const plan = await moveBox(db, 'NE9V', { compartmentId: 'VALTO', slotIndex: 0 }, 1000);
+    const plan = await moveBox(db, 'NE9V', { compartmentId: 'A3', slot: { row: 0, col: 0 } }, 1000);
     await undoMove(db, plan, 2000);
     expect(await db.boxes.toArray()).toEqual(before);
     const logs = await db.moveLogs.where('at').equals(2000).toArray();
@@ -41,13 +41,13 @@ describe('undoMove', () => {
 
   it('refuses when the box was moved again', async () => {
     const plan = await moveBox(db, 'PA7K', OUTSIDE);
-    await moveBox(db, 'PA7K', { compartmentId: 'VALTO', slotIndex: 0 });
+    await moveBox(db, 'PA7K', { compartmentId: 'A3', slot: { row: 0, col: 0 } });
     await expect(undoMove(db, plan)).rejects.toBeInstanceOf(UndoConflictError);
   });
 
   it('refuses when another box took the original place', async () => {
     const plan = await moveBox(db, 'PA7K', OUTSIDE);
-    await moveBox(db, 'RI4Z', { compartmentId: 'VALTO', slotIndex: 0 });
+    await moveBox(db, 'RI4Z', { compartmentId: 'A3', slot: { row: 0, col: 0 } });
     await expect(undoMove(db, plan)).rejects.toBeInstanceOf(UndoConflictError);
     expect(await db.boxes.get('PA7K')).toMatchObject(OUTSIDE);
   });

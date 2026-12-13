@@ -30,7 +30,7 @@ test('manifest e icone', async ({ request }) => {
 
 test('funziona offline dopo la prima visita', async ({ page, context }) => {
   await page.goto('/');
-  await expect(page.getByTestId('box-tile')).toHaveCount(9);
+  await expect(page.getByTestId('box-tile')).toHaveCount(12);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -42,11 +42,11 @@ test('funziona offline dopo la prima visita', async ({ page, context }) => {
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByTestId('box-tile')).toHaveCount(9);
+  await expect(page.getByTestId('box-tile')).toHaveCount(12);
   await page.getByRole('navigation').getByRole('link', { name: 'Scansiona' }).click();
   await expect(page.getByLabel('Inserisci il codice a mano')).toBeVisible();
   await page.goto('/#/stampa');
-  await expect(page.getByTestId('label-qr')).toHaveCount(9);
+  await expect(page.getByTestId('label-qr')).toHaveCount(12);
   await context.setOffline(false);
 });
 

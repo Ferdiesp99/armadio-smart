@@ -30,7 +30,7 @@ test('la lettura di un QR valido apre subito la box, con una breve vibrazione', 
   });
   await page.goto('/#/scansiona');
   await expect(page).toHaveURL(/#\/box\/JE5H$/, { timeout: 15_000 });
-  await expect(page.getByRole('heading', { name: 'B2 · Jeans' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'D1·1 · Jeans 1' })).toBeVisible();
   expect(
     await page.evaluate(() => (window as unknown as { __vibrations: unknown[] }).__vibrations),
   ).toEqual([50]);

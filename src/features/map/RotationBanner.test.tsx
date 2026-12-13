@@ -12,6 +12,10 @@ beforeEach(async () => {
   sessionStorage.clear();
   await resetToSampleData(db);
   await saveSettings(db, DEFAULT_SETTINGS);
+  // Winter boxes swapped: «Uscita · maglioni» at the back, a weekly L box in D2.
+  await db.boxes.update('UI8W', { slot: { row: 1, col: 0 } });
+  await db.boxes.update('UF3P', { slot: { row: 0, col: 0 } });
+  await db.boxes.update('LB6R', { frequency: 'weekly' });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -22,15 +26,21 @@ describe('RotationBanner', () => {
     const user = userEvent.setup();
     renderApp('/');
     const banner = await screen.findByTestId('rotation-banner');
-    expect(banner).toHaveTextContent('Inverno: porta «Uscita invernale» più avanti');
+    expect(banner).toHaveTextContent('Inverno: porta «Uscita · maglioni» più avanti');
     await user.click(within(banner).getByRole('button', { name: 'Applica' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Scambia' }));
     await waitFor(async () =>
-      expect(await db.boxes.get('UI8W')).toMatchObject({ compartmentId: 'VALTO', slotIndex: 1 }),
+      expect(await db.boxes.get('UI8W')).toMatchObject({
+        compartmentId: 'D2',
+        slot: { row: 0, col: 0 },
+      }),
     );
-    expect(await db.boxes.get('CA3M')).toMatchObject({ compartmentId: 'VMEDIO', slotIndex: 2 });
+    expect(await db.boxes.get('LB6R')).toMatchObject({
+      compartmentId: 'A2',
+      slot: { row: 1, col: 0 },
+    });
     await waitFor(() => expect(screen.queryByTestId('rotation-banner')).not.toBeInTheDocument());
-    expect(screen.getByText(/Fatto: scambio con «Calcio»/)).toBeInTheDocument();
+    expect(screen.getByText(/Fatto: scambio con «Lavoro · pantaloni»/)).toBeInTheDocument();
   });
 
   it('"Non ora" hides the suggestion for this session', async () => {

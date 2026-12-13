@@ -29,7 +29,7 @@ describe('ScanPage', () => {
     const { router } = renderApp('/scansiona');
     await waitFor(() => expect(scanner.onText).not.toBeNull());
     await screen.findByText(/Inquadra il QR/);
-    await waitFor(async () => expect(await db.boxes.count()).toBe(9));
+    await waitFor(async () => expect(await db.boxes.count()).toBe(12));
     // Let the live query deliver the boxes to the page.
     await act(async () => new Promise((r) => setTimeout(r, 50)));
     act(() => scanner.onText?.('https://altro.host/#/box/JE5H'));
@@ -83,7 +83,7 @@ describe('ScanPage', () => {
     await user.type(screen.getByLabelText('Inserisci il codice a mano'), 'zz{Enter}');
     expect(await screen.findByText(/Nessuna box con codice o etichetta «zz»/)).toBeInTheDocument();
     await user.clear(screen.getByLabelText('Inserisci il codice a mano'));
-    await user.type(screen.getByLabelText('Inserisci il codice a mano'), 'm3{Enter}');
+    await user.type(screen.getByLabelText('Inserisci il codice a mano'), 'a2 0{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/box/UI8W'));
   });
 });

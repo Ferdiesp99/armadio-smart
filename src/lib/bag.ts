@@ -22,9 +22,10 @@ export interface BagPlan {
 }
 
 /**
- * Plans how to collect a set of boxes: per compartment, remove the unwanted boxes in front of
- * the deepest wanted one (front to back), take the wanted ones, then put the others back in
- * reverse order. Compartments are visited starting with the fewest boxes to move.
+ * Plans how to collect a set of boxes: per compartment (and per column of boxes), remove the
+ * unwanted boxes in front of the deepest wanted one (front to back), take the wanted ones, then
+ * put the others back in reverse order. Compartments are visited starting with the fewest boxes
+ * to move.
  */
 export function planBag(
   wantedIds: readonly string[],
@@ -34,26 +35,30 @@ export function planBag(
   const wanted = new Set(wantedIds);
   const plans: CompartmentPlan[] = [];
   for (const compartment of compartments) {
-    const row = boxes
-      .filter((b) => b.compartmentId === compartment.id && b.slotIndex !== null)
-      .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0));
-    const deepest = row.reduce(
-      (m, b) => (wanted.has(b.id) ? Math.max(m, b.slotIndex ?? 0) : m),
-      -1,
-    );
-    if (deepest < 0) continue;
     const steps: BagStep[] = [];
-    const aside: Box[] = [];
-    for (const b of row) {
-      if ((b.slotIndex ?? 0) > deepest) break;
-      if (wanted.has(b.id)) steps.push({ kind: 'take', box: b });
-      else {
-        steps.push({ kind: 'remove', box: b });
-        aside.push(b);
+    let toMove = 0;
+    for (let col = 0; col < compartment.cols; col++) {
+      const line = boxes
+        .filter((b) => b.compartmentId === compartment.id && b.slot !== null && b.slot.col === col)
+        .sort((a, b) => (a.slot?.row ?? 0) - (b.slot?.row ?? 0));
+      const deepest = line.reduce(
+        (m, b) => (wanted.has(b.id) ? Math.max(m, b.slot?.row ?? 0) : m),
+        -1,
+      );
+      if (deepest < 0) continue;
+      const aside: Box[] = [];
+      for (const b of line) {
+        if ((b.slot?.row ?? 0) > deepest) break;
+        if (wanted.has(b.id)) steps.push({ kind: 'take', box: b });
+        else {
+          steps.push({ kind: 'remove', box: b });
+          aside.push(b);
+        }
       }
+      for (const b of aside.reverse()) steps.push({ kind: 'putBack', box: b });
+      toMove += aside.length;
     }
-    for (const b of aside.reverse()) steps.push({ kind: 'putBack', box: b });
-    plans.push({ compartment, steps, toMove: aside.length });
+    if (steps.length > 0) plans.push({ compartment, steps, toMove });
   }
   plans.sort((a, b) => a.toMove - b.toMove || a.compartment.order - b.compartment.order);
   return {
@@ -65,7 +70,7 @@ export function planBag(
 
 /** Italian sentence for a step, e.g. "Togli «Palestra» (A1, davanti)". */
 export function describeStep(step: BagStep, compartment: Compartment): string {
-  const where = `${step.box.label}, ${slotName(step.box.slotIndex ?? 0, compartment.slots)}`;
+  const where = `${step.box.label}, ${slotName(step.box.slot ?? { row: 0, col: 0 }, compartment)}`;
   switch (step.kind) {
     case 'remove':
       return `Togli «${step.box.name}» (${where}) e appoggiala da parte`;

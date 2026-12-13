@@ -11,16 +11,16 @@ test('export e poi import in modalità "sostituisci" → dati identici', async (
   // Some real changes first: quantity, photo, move (swap).
   await page.goto('/#/box/JE5H');
   await page.getByRole('button', { name: 'Aumenta jeans' }).click();
-  await expect(page.getByTestId('quantity')).toHaveText('11');
+  await expect(page.getByTestId('quantity')).toHaveText('6');
   await page
     .locator('input[type=file]')
     .setInputFiles({ name: 'f.png', mimeType: 'image/png', buffer: PNG });
-  await expect(page.getByRole('img', { name: 'Contenuto della box Jeans' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Contenuto della box Jeans 1' })).toBeVisible();
   await page.goto('/');
   await page.getByRole('button', { name: 'Sposta Neve' }).click();
-  await page.getByRole('button', { name: /Scambia con A1 Palestra/ }).click();
+  await page.getByRole('button', { name: /Scambia con A3·0 Palestra/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Scambia' }).click();
-  await expect(page.locator('[data-position="VALTO:0"]')).toContainText('Neve');
+  await expect(page.locator('[data-position="A3:0"]')).toContainText('Neve');
 
   await page.goto('/#/impostazioni');
   await page.getByLabel(/da verificare/).fill('45');
@@ -46,7 +46,7 @@ test('export e poi import in modalità "sostituisci" → dati identici', async (
     buffer: Buffer.from(json),
   });
   await expect(page.getByTestId('import-preview')).toContainText(
-    '9 box, 14 capi, 1 foto, 2 spostamenti',
+    '12 box, 15 capi, 1 foto, 2 spostamenti',
   );
   await page.getByRole('radio', { name: /Sostituisci/ }).check();
   await page.getByTestId('import-preview').getByRole('button', { name: 'Importa' }).click();
@@ -55,6 +55,6 @@ test('export e poi import in modalità "sostituisci" → dati identici', async (
 
   expect(await dumpDb(page)).toEqual(before);
   await page.goto('/#/box/JE5H');
-  await expect(page.getByTestId('quantity')).toHaveText('11');
-  await expect(page.getByRole('img', { name: 'Contenuto della box Jeans' })).toBeVisible();
+  await expect(page.getByTestId('quantity')).toHaveText('6');
+  await expect(page.getByRole('img', { name: 'Contenuto della box Jeans 1' })).toBeVisible();
 });

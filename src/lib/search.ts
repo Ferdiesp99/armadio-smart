@@ -1,5 +1,5 @@
 import type { Box, Compartment, Item } from '../db/types';
-import { boxesToMove, describePosition } from './positions';
+import { boxesToMove, describePosition, positionOf } from './positions';
 import { normalizeText, words, editDistance } from './text';
 import { IDEAL_REACH_CM } from './ergonomics';
 
@@ -81,7 +81,7 @@ function accessCost(box: Box, compartments: readonly Compartment[]): [number, nu
   const c = compartments.find((x) => x.id === box.compartmentId);
   if (!c) return [0, 0];
   const mid = (c.heightFromFloorCm[0] + c.heightFromFloorCm[1]) / 2;
-  return [boxesToMove(box.slotIndex), Math.abs(mid - IDEAL_REACH_CM)];
+  return [boxesToMove(box.slot), Math.abs(mid - IDEAL_REACH_CM)];
 }
 
 /**
@@ -106,8 +106,8 @@ export function search(query: string, data: SearchData): SearchResult[] {
     box,
     tier: m.tier,
     field: m.field,
-    where: describePosition(box, data.compartments, false),
-    boxesToMove: boxesToMove(box.slotIndex),
+    where: describePosition(positionOf(box), data.compartments, false),
+    boxesToMove: boxesToMove(box.slot),
   });
 
   for (const item of data.items) {

@@ -6,7 +6,7 @@ const PAGES: [string, string][] = [
   ['/#/cerca?q=maglie', 'Cerca'],
   ['/#/scansiona', 'Scansiona'],
   ['/#/box', 'Box'],
-  ['/#/box/JE5H', 'B2 · Jeans'],
+  ['/#/box/JE5H', 'D1·1 · Jeans 1'],
   ['/#/impostazioni', 'Impostazioni'],
   ['/#/stampa', 'Stampa etichette'],
   ['/#/vani', 'Vani'],
@@ -82,13 +82,13 @@ test('accessibilità degli stati interattivi: spostamento, dialogo, moduli', asy
       r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
     ).toEqual([]);
   };
-  await page.clock.setFixedTime(new Date(2026, 11, 9, 10));
+  await page.clock.setFixedTime(new Date(2026, 6, 15, 10));
   await page.goto('/');
   await expect(page.getByTestId('rotation-banner')).toBeVisible();
   await check();
   await page.getByRole('button', { name: 'Sposta Neve' }).click();
   await check();
-  await page.getByRole('button', { name: /Scambia con A1 Palestra/ }).click();
+  await page.getByRole('button', { name: /Scambia con A3·0 Palestra/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await check();
   await page.goto('/#/box/JE5H');
@@ -101,7 +101,7 @@ test('accessibilità degli stati interattivi: spostamento, dialogo, moduli', asy
 });
 
 test('accessibilità del toast «Annulla»', async ({ page }) => {
-  await open(page, '/#/box/CA3M', 'A2 · Calcio');
+  await open(page, '/#/box/CA3M', 'A3·1 · Calcio');
   await page
     .getByRole('button', { name: /^Aumenta / })
     .first()

@@ -38,7 +38,7 @@ describe('Indirizzo pubblico per le etichette', () => {
     const user = userEvent.setup();
     renderApp('/box/JE5H');
     await user.click(await screen.findByText('QR della box'));
-    expect(screen.getByRole('img', { name: 'QR della box B2' })).toHaveAttribute(
+    expect(screen.getByRole('img', { name: 'QR della box D1·1' })).toHaveAttribute(
       'data-qr-text',
       'https://armadio-smart.pages.dev/#/box/JE5H',
     );

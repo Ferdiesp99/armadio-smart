@@ -1,7 +1,7 @@
 import type { DragEvent } from 'react';
 import type { Box, Compartment, Position } from '../../db/types';
 import type { ErgoWarning } from '../../lib/ergonomics';
-import { slotName } from '../../lib/positions';
+import { OUTSIDE, formatPositionKey, positionOf, slotName, slotsOf } from '../../lib/positions';
 import { BoxTile } from './BoxTile';
 
 interface Props {
@@ -14,8 +14,6 @@ interface Props {
   onTarget: (target: Position) => void;
   onDropBox: (boxId: string, target: Position) => void;
 }
-
-const OUTSIDE: Position = { compartmentId: null, slotIndex: null };
 
 function dropHandlers(target: Position, onDropBox: Props['onDropBox']) {
   return {
@@ -97,54 +95,57 @@ export function WardrobeMap(props: Props) {
         </span>
       </div>
       <ol className="space-y-3" aria-label="Vani dell’armadio">
-        {compartments.map((c) => (
-          <li
-            key={c.id}
-            className="grid grid-cols-[4.5rem_1fr] gap-2 rounded-xl bg-slate-200/70 p-2"
-          >
-            <div className="flex flex-col justify-center">
-              <h2 className="text-sm leading-tight font-semibold">{c.name}</h2>
-              <span className="text-[11px] text-slate-600">
-                {c.heightFromFloorCm[0]}–{c.heightFromFloorCm[1]} cm
-              </span>
-            </div>
-            <ul
-              className="grid gap-2"
-              style={{ gridTemplateColumns: `repeat(${c.slots}, minmax(0, 1fr))` }}
+        {compartments
+          .filter((c) => c.available)
+          .map((c) => (
+            <li
+              key={c.id}
+              className="grid grid-cols-[4.5rem_1fr] gap-2 rounded-xl bg-slate-200/70 p-2"
             >
-              {Array.from({ length: c.slots }, (_, slot) => {
-                const pos: Position = { compartmentId: c.id, slotIndex: slot };
-                const box = boxes.find((b) => b.compartmentId === c.id && b.slotIndex === slot);
-                const label = `${c.name} → ${slotName(slot, c.slots)}`;
-                const isMovingHere = box && box.id === movingBoxId;
-                return (
-                  <li
-                    key={slot}
-                    data-testid="slot"
-                    data-position={`${c.id}:${slot}`}
-                    className="flex flex-col"
-                    {...dropHandlers(pos, onDropBox)}
-                  >
-                    <span className="mb-0.5 text-center text-[11px] text-slate-600">
-                      {slotName(slot, c.slots)}
-                    </span>
-                    <div className="flex-1">
-                      {moving && !isMovingHere ? (
-                        targetButton(pos, label, box)
-                      ) : box ? (
-                        renderBox(box)
-                      ) : (
-                        <div className="flex h-full min-h-24 items-center justify-center rounded-lg border border-dashed border-slate-400 text-xs text-slate-600">
-                          libera
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
-        ))}
+              <div className="flex flex-col justify-center">
+                <h2 className="text-sm leading-tight font-semibold">{c.name}</h2>
+                <span className="text-[11px] text-slate-600">
+                  {c.heightFromFloorCm[0]}–{c.heightFromFloorCm[1]} cm
+                </span>
+              </div>
+              <ul
+                className="grid gap-2"
+                style={{ gridTemplateColumns: `repeat(${c.rows}, minmax(0, 1fr))` }}
+              >
+                {slotsOf(c).map((slot) => {
+                  const pos: Position = { compartmentId: c.id, slot };
+                  const key = formatPositionKey(pos);
+                  const box = boxes.find((b) => formatPositionKey(positionOf(b)) === key);
+                  const label = `${c.name} → ${slotName(slot, c)}`;
+                  const isMovingHere = box && box.id === movingBoxId;
+                  return (
+                    <li
+                      key={key}
+                      data-testid="slot"
+                      data-position={key}
+                      className="flex flex-col"
+                      {...dropHandlers(pos, onDropBox)}
+                    >
+                      <span className="mb-0.5 text-center text-[11px] text-slate-600">
+                        {slotName(slot, c)}
+                      </span>
+                      <div className="flex-1">
+                        {moving && !isMovingHere ? (
+                          targetButton(pos, label, box)
+                        ) : box ? (
+                          renderBox(box)
+                        ) : (
+                          <div className="flex h-full min-h-24 items-center justify-center rounded-lg border border-dashed border-slate-400 text-xs text-slate-600">
+                            libera
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
       </ol>
 
       <section

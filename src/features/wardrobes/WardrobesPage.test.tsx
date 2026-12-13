@@ -16,7 +16,9 @@ const SIZE = {
   heightFromFloorCm: [100, 130] as [number, number],
   innerSizeCm: { width: 38, height: 30, depth: 83 },
   openingWidthCm: 36,
-  slots: 2,
+  rows: 2,
+  cols: 1,
+  boxModel: null,
 };
 
 describe('multiple wardrobes', () => {
@@ -41,13 +43,13 @@ describe('multiple wardrobes', () => {
     const user = userEvent.setup();
     const w = await createWardrobe(db, 'Ingresso');
     await addCompartment(db, w.id, { name: 'Ripiano alto', ...SIZE });
-    await db.boxes.update('RI4Z', { compartmentId: null, slotIndex: null });
+    await db.boxes.update('RI4Z', { compartmentId: null, slot: null });
     renderApp('/');
     expect(await screen.findByText('Ripiano alto')).toBeInTheDocument();
-    expect(screen.queryByText('Vano alto')).not.toBeInTheDocument();
-    expect(screen.getByText('Riserva')).toBeInTheDocument(); // outside: shared
+    expect(screen.queryByText('Vano A3')).not.toBeInTheDocument();
+    expect(screen.getByText('Riserva casa')).toBeInTheDocument(); // outside: shared
     await user.selectOptions(screen.getByLabelText('Armadio'), 'Armadio camera');
-    expect(await screen.findByText('Vano alto')).toBeInTheDocument();
+    expect(await screen.findByText('Vano A3')).toBeInTheDocument();
     expect(screen.queryByText('Ripiano alto')).not.toBeInTheDocument();
   });
 
@@ -60,7 +62,7 @@ describe('multiple wardrobes', () => {
   it('positions name the wardrobe when there is more than one', async () => {
     await createWardrobe(db, 'Ingresso');
     renderApp('/box/JE5H');
-    expect(await screen.findByText(/Armadio camera · Vano basso → centro/)).toBeInTheDocument();
+    expect(await screen.findByText(/Armadio camera · Vano D1 → centro/)).toBeInTheDocument();
   });
 
   it('"Vedi sulla mappa" switches to the wardrobe of the box', async () => {
@@ -68,7 +70,7 @@ describe('multiple wardrobes', () => {
     await createWardrobe(db, 'Ingresso');
     renderApp('/?evidenzia=JE5H');
     await waitFor(async () => expect((await getWardrobeState(db)).active?.id).toBe(first.id));
-    expect(await screen.findByText('Vano basso')).toBeInTheDocument();
+    expect(await screen.findByText('Vano D1')).toBeInTheDocument();
   });
 
   it('renames and refuses to delete a wardrobe with boxes', async () => {

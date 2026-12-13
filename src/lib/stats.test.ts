@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeedData } from '../db/seedData';
+import { buildLegacyV2Data as buildSeedData } from '../test/legacySeed';
 import { computeStats } from './stats';
 import { DAY_MS } from './time';
 

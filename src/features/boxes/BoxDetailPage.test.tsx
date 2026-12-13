@@ -16,7 +16,7 @@ describe('BoxDetailPage', () => {
   it('shows the position in plain words and the items', async () => {
     renderApp('/box/LB6R');
     expect(await screen.findByTestId('box-position')).toHaveTextContent(
-      'Vano medio → centro (1 box da spostare)',
+      'Vano D2 → davanti (nessuna box da spostare)',
     );
     expect(screen.getByText('pantaloni lavoro')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Vedi sulla mappa' })).toHaveAttribute(
@@ -29,11 +29,11 @@ describe('BoxDetailPage', () => {
     const user = userEvent.setup();
     renderApp('/box/JE5H');
     await user.click(await screen.findByRole('button', { name: 'Aumenta jeans' }));
-    await waitFor(async () => expect((await db.items.get('JE5H-1'))?.quantity).toBe(11));
+    await waitFor(async () => expect((await db.items.get('JE5H-1'))?.quantity).toBe(6));
     await user.click(screen.getByRole('button', { name: 'Diminuisci jeans' }));
     await user.click(screen.getByRole('button', { name: 'Diminuisci jeans' }));
-    await waitFor(async () => expect((await db.items.get('JE5H-1'))?.quantity).toBe(9));
-    expect(screen.getByTestId('quantity')).toHaveTextContent('9');
+    await waitFor(async () => expect((await db.items.get('JE5H-1'))?.quantity).toBe(4));
+    expect(screen.getByTestId('quantity')).toHaveTextContent('4');
   });
 
   it('quick-adds "nome ×N"', async () => {
@@ -77,7 +77,9 @@ describe('BoxDetailPage', () => {
         notes: 'piegati',
       }),
     );
-    expect(await screen.findByRole('heading', { name: 'B2 · Jeans e chino' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'D1·1 · Jeans e chino' }),
+    ).toBeInTheDocument();
   });
 
   it('edits item name and tags, and deletes an item', async () => {
@@ -111,7 +113,7 @@ describe('BoxesPage', () => {
   it('lists boxes with counts and creates a new one', async () => {
     const user = userEvent.setup();
     const { router } = renderApp('/box');
-    expect(await screen.findByText(/Vano basso → centro · 10 capi/)).toBeInTheDocument();
+    expect(await screen.findByText(/Vano D1 → centro · 5 capi/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Nuova box' }));
     await user.type(screen.getByLabelText('Nome della nuova box'), 'Mare{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/box\/\w{4}$/));
@@ -136,6 +138,6 @@ describe('SettingsPage', () => {
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Ripristina' }),
     );
     expect(await screen.findByText('Dati di esempio ripristinati.')).toBeInTheDocument();
-    expect((await db.items.get('JE5H-1'))?.quantity).toBe(10);
+    expect((await db.items.get('JE5H-1'))?.quantity).toBe(5);
   });
 });

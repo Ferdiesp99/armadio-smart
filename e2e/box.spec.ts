@@ -8,11 +8,11 @@ const PNG = Buffer.from(
 
 test('"+1" su un capo persiste dopo un reload', async ({ page }) => {
   await page.goto('/#/box/JE5H');
-  await expect(page.getByTestId('quantity')).toHaveText('10');
+  await expect(page.getByTestId('quantity')).toHaveText('5');
   await page.getByRole('button', { name: 'Aumenta jeans' }).click();
-  await expect(page.getByTestId('quantity')).toHaveText('11');
+  await expect(page.getByTestId('quantity')).toHaveText('6');
   await page.reload();
-  await expect(page.getByTestId('quantity')).toHaveText('11');
+  await expect(page.getByTestId('quantity')).toHaveText('6');
 });
 
 test('aggiunta rapida e foto compressa salvata', async ({ page }) => {
@@ -26,7 +26,7 @@ test('aggiunta rapida e foto compressa salvata', async ({ page }) => {
     mimeType: 'image/png',
     buffer: PNG,
   });
-  const img = page.getByRole('img', { name: 'Contenuto della box Riserva' });
+  const img = page.getByRole('img', { name: 'Contenuto della box Riserva casa' });
   await expect(img).toBeVisible();
   await page.reload();
   await expect(img).toBeVisible();

@@ -21,11 +21,17 @@ const comp = (id: string, wardrobeId: string, order: number): Compartment => ({
   heightFromFloorCm: [0, 10],
   innerSizeCm: { width: 1, height: 1, depth: 1 },
   openingWidthCm: 1,
+  code: id,
+  available: true,
+  pocket: null,
+  rows: 3,
+  cols: 1,
+  boxModel: null,
   slots: 3,
 });
 const C = [comp('V3', 'W1', 2), comp('V1', 'W1', 0), comp('VX', 'W2', 1)];
 const box = (id: string, compartmentId: string | null) =>
-  ({ id, compartmentId, slotIndex: compartmentId ? 0 : null }) as Box;
+  ({ id, compartmentId, slot: compartmentId ? { row: 0, col: 0 } : null }) as Box;
 
 describe('wardrobes', () => {
   it('sorts by creation, the seeded one first', () => {

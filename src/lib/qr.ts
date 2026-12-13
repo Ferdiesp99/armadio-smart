@@ -23,13 +23,18 @@ export function boxUrl(base: string, boxId: string): string {
 
 export type ScanResult = { kind: 'box'; boxId: string } | { kind: 'unknown'; text: string };
 
-/** Finds a box by id or label, case-insensitively. */
+/** Label without separators: "D1·0", "d1 0", "D1.0" all become "D10". */
+const compactLabel = (s: string) => s.toUpperCase().replace(/[^0-9A-Z]/g, '');
+
+/** Finds a box by id or label, case-insensitively; labels also without the "·". */
 export function findBox(input: string, boxes: readonly Box[]): Box | undefined {
   const key = input.trim().toUpperCase();
   if (!key) return undefined;
+  const compact = compactLabel(key);
   return (
     boxes.find((b) => b.id.toUpperCase() === key) ??
-    boxes.find((b) => b.label.toUpperCase() === key)
+    boxes.find((b) => b.label.toUpperCase() === key) ??
+    (compact ? boxes.find((b) => compactLabel(b.label) === compact) : undefined)
   );
 }
 

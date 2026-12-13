@@ -33,7 +33,9 @@ describe('qr', () => {
       boxId: 'JE5H',
     });
     expect(parseScannedText(' je5h ', boxes)).toEqual({ kind: 'box', boxId: 'JE5H' });
-    expect(parseScannedText('b2', boxes)).toEqual({ kind: 'box', boxId: 'JE5H' });
+    expect(parseScannedText('d1·1', boxes)).toEqual({ kind: 'box', boxId: 'JE5H' });
+    expect(parseScannedText('D1 1', boxes)).toEqual({ kind: 'box', boxId: 'JE5H' });
+    expect(parseScannedText('d1.1', boxes)).toEqual({ kind: 'box', boxId: 'JE5H' });
   });
 
   it('reports unknown codes', () => {

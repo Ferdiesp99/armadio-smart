@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 
 test('annulla uno spostamento dalla mappa', async ({ page }) => {
   await page.goto('/');
-  const first = page.locator('[data-position="VALTO:0"]');
+  const first = page.locator('[data-position="A3:0"]');
   await page.getByRole('button', { name: 'Sposta Neve' }).click();
-  await page.getByRole('button', { name: /Scambia con A1 Palestra/ }).click();
+  await page.getByRole('button', { name: /Scambia con A3·0 Palestra/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Scambia' }).click();
   const toast = page.getByTestId('undo-toast');
   await expect(toast).toContainText('Neve spostata in');

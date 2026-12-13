@@ -21,9 +21,9 @@ describe('BagPage', () => {
       .getAllByRole('listitem')
       .map((li) => li.textContent);
     expect(steps).toEqual([
-      '1.Togli «Palestra» (A1, davanti) e appoggiala da parte',
-      '2.Apri «Calcio» (A2, centro) e prendi quello che serve',
-      '3.Rimetti «Palestra» al suo posto (A1, davanti)',
+      '1.Togli «Palestra» (A3·0, davanti) e appoggiala da parte',
+      '2.Apri «Calcio» (A3·1, centro) e prendi quello che serve',
+      '3.Rimetti «Palestra» al suo posto (A3·0, davanti)',
     ]);
   });
 

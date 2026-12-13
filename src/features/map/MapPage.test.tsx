@@ -15,44 +15,62 @@ const tileOf = async (boxId: string) => {
 };
 
 describe('MapPage', () => {
-  it('renders 3 compartments with 9 boxes, front to back', async () => {
+  it('renders the available compartments with 12 boxes, front to back', async () => {
     renderApp('/');
-    expect(await screen.findAllByTestId('box-tile')).toHaveLength(9);
-    const slots = screen.getAllByTestId('slot');
-    expect(slots[0]).toHaveTextContent('davanti');
-    expect(slots[0]).toHaveTextContent('Palestra');
-    expect(slots[2]).toHaveTextContent('fondo');
-    expect(slots[2]).toHaveTextContent('Neve');
+    expect(await screen.findAllByTestId('box-tile')).toHaveLength(12);
+    const slot = (key: string) => document.querySelector(`[data-position="${key}"]`);
+    expect(slot('A3:0')).toHaveTextContent('davanti');
+    expect(slot('A3:0')).toHaveTextContent('Palestra');
+    expect(slot('A3:2')).toHaveTextContent('fondo');
+    expect(slot('A3:2')).toHaveTextContent('Neve');
     expect(screen.getByText('Nessuna box fuori dall’armadio.')).toBeInTheDocument();
   });
 
   it('moves a box to a free slot with "Sposta" + tap, and logs it', async () => {
     const user = userEvent.setup();
-    await db.boxes.update('RI4Z', { compartmentId: null, slotIndex: null });
     renderApp('/');
-    await user.click(await screen.findByRole('button', { name: 'Sposta Jeans' }));
+    await user.click(await screen.findByRole('button', { name: 'Sposta Pigiami' }));
     expect(screen.getByText(/Scegli dove spostare/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Sposta qui: Vano basso → fondo' }));
-    await waitFor(async () =>
-      expect(await db.boxes.get('JE5H')).toMatchObject({ compartmentId: 'VBASSO', slotIndex: 2 }),
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Sposta qui: Vano G (sotto gli appesi) → davanti a sinistra',
+      }),
     );
-    expect(await screen.findByText('Jeans spostata in Vano basso → fondo.')).toBeInTheDocument();
-    expect(await db.moveLogs.where('boxId').equals('JE5H').count()).toBe(1);
+    await waitFor(async () =>
+      expect(await db.boxes.get('PI2T')).toMatchObject({
+        compartmentId: 'G',
+        slot: { row: 0, col: 0 },
+      }),
+    );
+    expect(
+      await screen.findByText(
+        'Pigiami spostata in Vano G (sotto gli appesi) → davanti a sinistra.',
+      ),
+    ).toBeInTheDocument();
+    expect(await db.moveLogs.where('boxId').equals('PI2T').count()).toBe(1);
   });
 
   it('asks for confirmation before swapping, then swaps', async () => {
     const user = userEvent.setup();
     renderApp('/');
     await user.click(await screen.findByRole('button', { name: 'Sposta Neve' }));
-    await user.click(screen.getByRole('button', { name: /Scambia con A1 Palestra/ }));
+    await user.click(screen.getByRole('button', { name: /Scambia con A3·0 Palestra/ }));
     const dialog = screen.getByRole('dialog', { name: 'Scambiare le box?' });
-    expect(dialog).toHaveTextContent('«Palestra» andrà in Vano alto → fondo');
+    expect(dialog).toHaveTextContent('«Palestra» andrà in Vano A3 → fondo');
     await user.click(within(dialog).getByRole('button', { name: 'Scambia' }));
     await waitFor(async () => {
-      expect(await db.boxes.get('NE9V')).toMatchObject({ compartmentId: 'VALTO', slotIndex: 0 });
-      expect(await db.boxes.get('PA7K')).toMatchObject({ compartmentId: 'VALTO', slotIndex: 2 });
+      expect(await db.boxes.get('NE9V')).toMatchObject({
+        compartmentId: 'A3',
+        slot: { row: 0, col: 0 },
+      });
+      expect(await db.boxes.get('PA7K')).toMatchObject({
+        compartmentId: 'A3',
+        slot: { row: 2, col: 0 },
+      });
     });
-    await waitFor(() => expect(screen.getAllByTestId('slot')[0]).toHaveTextContent('Neve'));
+    await waitFor(() =>
+      expect(document.querySelector('[data-position="A3:0"]')).toHaveTextContent('Neve'),
+    );
     expect(await db.moveLogs.count()).toBe(2);
   });
 
@@ -60,10 +78,10 @@ describe('MapPage', () => {
     const user = userEvent.setup();
     renderApp('/');
     await user.click(await screen.findByRole('button', { name: 'Sposta Neve' }));
-    await user.click(screen.getByRole('button', { name: /Scambia con A1 Palestra/ }));
+    await user.click(screen.getByRole('button', { name: /Scambia con A3·0 Palestra/ }));
     await user.click(screen.getByRole('button', { name: 'Annulla' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(await db.boxes.get('NE9V')).toMatchObject({ slotIndex: 2 });
+    expect(await db.boxes.get('NE9V')).toMatchObject({ slot: { row: 2, col: 0 } });
     expect(await db.moveLogs.count()).toBe(0);
   });
 
@@ -88,17 +106,20 @@ describe('MapPage', () => {
     fireEvent.dragStart(tile, { dataTransfer });
     fireEvent.drop(screen.getByTestId('outside-area'), { dataTransfer });
     await waitFor(async () =>
-      expect(await db.boxes.get('JE5H')).toMatchObject({ compartmentId: null, slotIndex: null }),
+      expect(await db.boxes.get('JE5H')).toMatchObject({ compartmentId: null, slot: null }),
     );
     const outside = screen.getByTestId('outside-area');
-    await waitFor(() => expect(outside).toHaveTextContent('Jeans'));
+    await waitFor(() => expect(outside).toHaveTextContent('Jeans 1'));
     // Drop back on the now free slot: plain move, no confirmation.
     fireEvent.dragStart(await tileOf('JE5H'), { dataTransfer });
-    const slot = document.querySelector('[data-position="VBASSO:1"]') as HTMLElement;
+    const slot = document.querySelector('[data-position="D1:1"]') as HTMLElement;
     fireEvent.dragOver(slot, { dataTransfer });
     fireEvent.drop(slot, { dataTransfer });
     await waitFor(async () =>
-      expect(await db.boxes.get('JE5H')).toMatchObject({ compartmentId: 'VBASSO', slotIndex: 1 }),
+      expect(await db.boxes.get('JE5H')).toMatchObject({
+        compartmentId: 'D1',
+        slot: { row: 1, col: 0 },
+      }),
     );
   });
 
@@ -110,11 +131,11 @@ describe('MapPage', () => {
       getData: (k: string) => data.get(k) ?? '',
     };
     fireEvent.dragStart(await tileOf('JE5H'), { dataTransfer });
-    fireEvent.drop(document.querySelector('[data-position="VALTO:0"]') as HTMLElement, {
+    fireEvent.drop(document.querySelector('[data-position="A3:0"]') as HTMLElement, {
       dataTransfer,
     });
     expect(await screen.findByRole('dialog')).toHaveTextContent(
-      'Scambiare «Jeans» con «Palestra»?',
+      'Scambiare «Jeans 1» con «Palestra»?',
     );
   });
 

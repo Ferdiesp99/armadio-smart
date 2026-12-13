@@ -13,15 +13,21 @@ describe('moveBox', () => {
   it('swaps two boxes atomically and logs both moves', async () => {
     db = await freshDb();
     await seedIfNeeded(db);
-    const plan = await moveBox(db, 'NE9V', { compartmentId: 'VALTO', slotIndex: 0 }, 5000);
+    const plan = await moveBox(db, 'NE9V', { compartmentId: 'A3', slot: { row: 0, col: 0 } }, 5000);
     expect(plan.kind).toBe('swap');
-    expect(await db.boxes.get('NE9V')).toMatchObject({ compartmentId: 'VALTO', slotIndex: 0 });
-    expect(await db.boxes.get('PA7K')).toMatchObject({ compartmentId: 'VALTO', slotIndex: 2 });
+    expect(await db.boxes.get('NE9V')).toMatchObject({
+      compartmentId: 'A3',
+      slot: { row: 0, col: 0 },
+    });
+    expect(await db.boxes.get('PA7K')).toMatchObject({
+      compartmentId: 'A3',
+      slot: { row: 2, col: 0 },
+    });
     const logs = await db.moveLogs.orderBy('at').toArray();
     expect(logs.map((l) => [l.boxId, l.from, l.to])).toEqual(
       expect.arrayContaining([
-        ['NE9V', 'VALTO:2', 'VALTO:0'],
-        ['PA7K', 'VALTO:0', 'VALTO:2'],
+        ['NE9V', 'A3:2', 'A3:0'],
+        ['PA7K', 'A3:0', 'A3:2'],
       ]),
     );
   });
@@ -29,20 +35,20 @@ describe('moveBox', () => {
   it('moves outside and back without touching content timestamp', async () => {
     db = await freshDb();
     await seedIfNeeded(db, 1);
-    await moveBox(db, 'RI4Z', { compartmentId: null, slotIndex: null }, 10);
+    await moveBox(db, 'RI4Z', { compartmentId: null, slot: null }, 10);
     expect(await db.boxes.get('RI4Z')).toMatchObject({
       compartmentId: null,
-      slotIndex: null,
+      slot: null,
       updatedAt: 1,
     });
-    await moveBox(db, 'RI4Z', { compartmentId: 'VBASSO', slotIndex: 2 }, 20);
+    await moveBox(db, 'RI4Z', { compartmentId: 'B1', slot: { row: 1, col: 0 } }, 20);
     expect(await db.moveLogs.count()).toBe(2);
   });
 
   it('noop does not log', async () => {
     db = await freshDb();
     await seedIfNeeded(db);
-    const plan = await moveBox(db, 'JE5H', { compartmentId: 'VBASSO', slotIndex: 1 });
+    const plan = await moveBox(db, 'JE5H', { compartmentId: 'D1', slot: { row: 1, col: 0 } });
     expect(plan.kind).toBe('noop');
     expect(await db.moveLogs.count()).toBe(0);
   });

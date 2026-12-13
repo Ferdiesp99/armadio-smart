@@ -11,16 +11,16 @@ beforeEach(async () => {
 });
 
 describe('CompartmentsPage', () => {
-  it('reducing slots sends excess boxes outside', async () => {
+  it('reducing rows sends excess boxes outside', async () => {
     const user = userEvent.setup();
     renderApp('/vani');
-    await user.click(await screen.findByRole('button', { name: 'Modifica Vano basso' }));
-    const slots = screen.getByLabelText('Posizioni');
-    await user.clear(slots);
-    await user.type(slots, '2');
+    await user.click(await screen.findByRole('button', { name: 'Modifica Vano B1' }));
+    const rows = screen.getByLabelText('File (davanti → fondo)');
+    await user.clear(rows);
+    await user.type(rows, '1');
     await user.click(screen.getByRole('button', { name: 'Salva' }));
     expect(
-      await screen.findByText('Vano basso aggiornato. 1 box spostate «Fuori dall’armadio».'),
+      await screen.findByText('Vano B1 aggiornato. 1 box spostate «Fuori dall’armadio».'),
     ).toBeInTheDocument();
     expect(await db.boxes.get('RI4Z')).toMatchObject({ compartmentId: null });
   });
@@ -28,14 +28,14 @@ describe('CompartmentsPage', () => {
   it('blocks deleting a compartment that contains boxes', async () => {
     const user = userEvent.setup();
     renderApp('/vani');
-    await user.click(await screen.findByRole('button', { name: 'Elimina Vano alto' }));
+    await user.click(await screen.findByRole('button', { name: 'Elimina Vano A3' }));
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('l’eliminazione verrà bloccata');
     await user.click(within(dialog).getByRole('button', { name: 'Elimina' }));
     expect(
-      await screen.findByText(/Impossibile eliminare Vano alto: contiene 3 box/),
+      await screen.findByText(/Impossibile eliminare Vano A3: contiene 3 box/),
     ).toBeInTheDocument();
-    expect(await db.compartments.count()).toBe(3);
+    expect(await db.compartments.count()).toBe(12);
   });
 
   it('adds, validates, reorders and deletes an empty compartment', async () => {
@@ -47,10 +47,10 @@ describe('CompartmentsPage', () => {
     await user.type(screen.getByLabelText('Nome'), 'Vano terra');
     await user.click(screen.getByRole('button', { name: 'Salva' }));
     expect(await screen.findByText('Vano terra aggiunto.')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getAllByTestId('compartment-row')).toHaveLength(4));
+    await waitFor(() => expect(screen.getAllByTestId('compartment-row')).toHaveLength(13));
     await user.click(screen.getByRole('button', { name: 'Sposta su Vano terra' }));
     await waitFor(() =>
-      expect(screen.getAllByTestId('compartment-row')[2]).toHaveTextContent('Vano terra'),
+      expect(screen.getAllByTestId('compartment-row')[11]).toHaveTextContent('Vano terra'),
     );
     await user.click(screen.getByRole('button', { name: 'Elimina Vano terra' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Elimina' }));
@@ -68,12 +68,13 @@ describe('StatsPage', () => {
     ]);
     renderApp('/statistiche');
     expect(await screen.findByText('96 capi in totale')).toBeInTheDocument();
-    expect(screen.getByText(/— aggiornata/).parentElement).toHaveTextContent('B2 Jeans');
-    expect(screen.getByText('A3 Neve: 2 spostamenti')).toBeInTheDocument();
-    expect(screen.getByText(/uso quotidiano in fondo/)).toBeInTheDocument();
+    expect(screen.getByText(/— aggiornata/).parentElement).toHaveTextContent('D1·1 Jeans 1');
+    expect(screen.getByText('A3·2 Neve: 2 spostamenti')).toBeInTheDocument();
+    expect(screen.getAllByText(/uso quotidiano in fondo/).length).toBeGreaterThan(0);
   });
 
   it('shows empty states', async () => {
+    await db.boxes.update('LF8D', { frequency: 'weekly' });
     renderApp('/statistiche');
     expect(await screen.findByText(/Nessuna: tutte aggiornate/)).toBeInTheDocument();
     expect(screen.getByText('Nessuno spostamento registrato.')).toBeInTheDocument();
@@ -95,14 +96,14 @@ describe('BackupSection', () => {
     await screen.findByText('Backup');
     await upload(user, JSON.stringify(backup));
     const preview = await screen.findByTestId('import-preview');
-    expect(preview).toHaveTextContent('Contiene: 3 vani, 9 box, 14 capi, 0 foto, 0 spostamenti.');
+    expect(preview).toHaveTextContent('Contiene: 12 vani, 12 box, 15 capi, 0 foto, 0 spostamenti.');
     await user.click(within(preview).getByRole('radio', { name: /Sostituisci/ }));
     await user.click(within(preview).getByRole('button', { name: 'Importa' }));
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Sostituisci' }),
     );
     expect(await screen.findByText('Backup importato.')).toBeInTheDocument();
-    expect((await db.items.get('JE5H-1'))?.quantity).toBe(10);
+    expect((await db.items.get('JE5H-1'))?.quantity).toBe(5);
   });
 
   it('shows validation errors for bad files', async () => {

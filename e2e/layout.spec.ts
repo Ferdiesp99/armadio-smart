@@ -5,7 +5,7 @@ const PAGES: [string, string][] = [
   ['/#/cerca?q=a', 'Cerca'],
   ['/#/scansiona', 'Scansiona'],
   ['/#/box', 'Box'],
-  ['/#/box/UI8W', 'M3 · Uscita invernale'],
+  ['/#/box/UI8W', 'A2·0 · Uscita · maglioni'],
   ['/#/impostazioni', 'Impostazioni'],
   ['/#/stampa', 'Stampa etichette'],
   ['/#/vani', 'Vani'],
@@ -49,7 +49,7 @@ test('nessun overflow orizzontale negli stati interattivi', async ({ page }) => 
   await page.goto('/');
   await page.getByRole('button', { name: 'Sposta Neve' }).click();
   expect(await overflow(page)).toEqual([]);
-  await page.getByRole('button', { name: /Scambia con A1 Palestra/ }).click();
+  await page.getByRole('button', { name: /Scambia con A3·0 Palestra/ }).click();
   expect(await overflow(page)).toEqual([]);
   await page.getByRole('dialog').getByRole('button', { name: 'Scambia' }).click();
   await expect(page.getByTestId('undo-toast')).toBeVisible();

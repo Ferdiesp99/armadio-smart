@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSeedData } from '../db/seedData';
+import { buildLegacyV2Data as buildSeedData } from '../test/legacySeed';
 import type { Box } from '../db/types';
 import {
   bestReachCompartment,
@@ -39,7 +39,7 @@ describe('ergonomics', () => {
   });
 
   it('warns when medium front is free', () => {
-    const list = set('Lavoro A', { compartmentId: null, slotIndex: null });
+    const list = set('Lavoro A', { compartmentId: null, slot: null });
     const w = ergonomicWarnings(list, compartments);
     expect(w[0]!.message).toContain('libera');
   });
@@ -47,7 +47,7 @@ describe('ergonomics', () => {
   it('ignores boxes outside and non-daily boxes', () => {
     const list = set(
       'Pigiami',
-      { compartmentId: null, slotIndex: null },
+      { compartmentId: null, slot: null },
       set('Lavoro A', { frequency: 'rare' }),
     );
     expect(ergonomicWarnings(list, compartments)).toEqual([]);
@@ -65,9 +65,9 @@ describe('ergonomics', () => {
   });
 
   it('single-slot compartments never warn about the back', () => {
-    const comps = compartments.map((c) => ({ ...c, slots: 1 }));
+    const comps = compartments.map((c) => ({ ...c, rows: 1, cols: 1, slots: 1 }));
     const list = boxes
-      .filter((b) => b.slotIndex === 0)
+      .filter((b) => b.slot?.row === 0)
       .map((b) => ({ ...b, frequency: 'daily' as const }));
     expect(ergonomicWarnings(list, comps).filter((w) => w.kind === 'daily-at-back')).toEqual([]);
   });

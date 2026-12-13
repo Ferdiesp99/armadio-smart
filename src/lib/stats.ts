@@ -1,5 +1,5 @@
 import type { Box, Compartment, Item, MoveLog } from '../db/types';
-import { ergonomicWarnings, type ErgoWarning } from './ergonomics';
+import { ergonomicWarnings, type ErgoOptions, type ErgoWarning } from './ergonomics';
 import { isStale } from './time';
 
 export interface BoxCount {
@@ -23,6 +23,7 @@ export function computeStats(
   compartments: readonly Compartment[],
   staleDays: number,
   now: number,
+  ergo: ErgoOptions = {},
 ): Stats {
   const byId = new Map(boxes.map((b) => [b.id, b]));
   const perBox = boxes
@@ -55,7 +56,7 @@ export function computeStats(
       .filter((b) => isStale(b.updatedAt, now, staleDays))
       .sort((a, b) => a.updatedAt - b.updatedAt),
     mostMoved,
-    warnings: ergonomicWarnings(boxes, compartments).flatMap((w) => {
+    warnings: ergonomicWarnings(boxes, compartments, ergo).flatMap((w) => {
       const box = byId.get(w.boxId);
       return box ? [{ ...w, box }] : [];
     }),

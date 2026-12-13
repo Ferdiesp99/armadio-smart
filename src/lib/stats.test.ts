@@ -38,7 +38,7 @@ describe('computeStats', () => {
   it('includes active ergonomic warnings', () => {
     const list = boxes.map((b) => (b.name === 'Neve' ? { ...b, frequency: 'daily' as const } : b));
     const s = computeStats(list, items, [], compartments, 60, 0);
-    expect(s.warnings).toHaveLength(1);
+    expect(s.warnings.filter((w) => w.box.name === 'Neve')).toHaveLength(1);
     expect(s.warnings[0]?.box.name).toBe('Neve');
   });
 });

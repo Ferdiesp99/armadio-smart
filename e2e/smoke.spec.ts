@@ -16,5 +16,7 @@ test('primo avvio: seed e mappa con 12 box', async ({ page }) => {
 test('il link del QR apre il dettaglio della box', async ({ page }) => {
   await page.goto('/#/box/JE5H');
   await expect(page.getByRole('heading', { name: 'D1·1 · Jeans 1' })).toBeVisible();
-  await expect(page.getByText('Vano D1 → centro (1 box da spostare)')).toBeVisible();
+  await expect(
+    page.getByText('Vano D1 · 91–123 cm da terra · zona verde · centro · 1 box da spostare'),
+  ).toBeVisible();
 });

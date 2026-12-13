@@ -7,7 +7,8 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { db } from '../../db/schema';
 import { useDisplayCompartments } from '../../db/wardrobes';
 import { deleteBox, markVerified } from '../../db/actions';
-import { describePosition } from '../../lib/positions';
+import { positionOf } from '../../lib/positions';
+import { describeAccess } from '../../lib/ergonomics';
 import { FREQUENCY_LABEL, SEASON_LABEL } from '../../lib/labels';
 import { formatRelative, isStale } from '../../lib/time';
 import { ItemRow } from './ItemRow';
@@ -55,7 +56,7 @@ export function BoxDetailPage() {
       />
       <PageHeader title={`${box.label} · ${box.name}`} />
       <p className="mb-1 text-lg font-medium text-slate-800" data-testid="box-position">
-        {describePosition(box, compartments)}
+        {describeAccess(positionOf(box), compartments, settings.userHeightCm)}
       </p>
       <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-slate-600">
         <span>{FREQUENCY_LABEL[box.frequency]}</span>·<span>{SEASON_LABEL[box.season]}</span>·

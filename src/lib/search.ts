@@ -1,7 +1,12 @@
 import type { Box, Compartment, Item } from '../db/types';
-import { boxesToMove, describePosition, positionOf } from './positions';
+import { boxesToMove, positionOf } from './positions';
 import { normalizeText, words, editDistance } from './text';
-import { IDEAL_REACH_CM } from './ergonomics';
+import {
+  DEFAULT_USER_HEIGHT_CM,
+  comfortDistance,
+  compartmentZone,
+  describeAccess,
+} from './ergonomics';
 
 /** Minimum word length for typo tolerance. */
 export const FUZZY_MIN_LENGTH = 5;
@@ -25,7 +30,7 @@ export interface SearchResult {
   tier: MatchTier;
   /** Where the match was found. */
   field: 'name' | 'tag' | 'box' | 'notes' | 'label';
-  /** "Vano basso → centro" or "Fuori dall’armadio". */
+  /** "Vano D1 · 91–123 cm · zona verde · centro · 1 box da spostare" or "Fuori dall’armadio". */
   where: string;
   boxesToMove: number;
 }
@@ -34,6 +39,8 @@ export interface SearchData {
   boxes: readonly Box[];
   items: readonly Item[];
   compartments: readonly Compartment[];
+  /** Height of the user (cm), for the comfort zones. */
+  userHeightCm?: number;
 }
 
 type WordTier = MatchTier.Words | MatchTier.Partial | MatchTier.Fuzzy;
@@ -76,12 +83,13 @@ function best(
   return out;
 }
 
-/** Accessibility cost of a box: boxes to move first, then distance from comfortable height. */
-function accessCost(box: Box, compartments: readonly Compartment[]): [number, number] {
+const ZONE_COST = { green: 0, yellow: 1, red: 2 } as const;
+
+/** Accessibility cost of a box: boxes to move, then comfort zone, then distance from comfort. */
+function accessCost(box: Box, compartments: readonly Compartment[], h: number): number[] {
   const c = compartments.find((x) => x.id === box.compartmentId);
-  if (!c) return [0, 0];
-  const mid = (c.heightFromFloorCm[0] + c.heightFromFloorCm[1]) / 2;
-  return [boxesToMove(box.slot), Math.abs(mid - IDEAL_REACH_CM)];
+  if (!c) return [0, 0, 0];
+  return [boxesToMove(box.slot), ZONE_COST[compartmentZone(c, h)], comfortDistance(c, h)];
 }
 
 /**
@@ -91,6 +99,7 @@ function accessCost(box: Box, compartments: readonly Compartment[]): [number, nu
  */
 export function search(query: string, data: SearchData): SearchResult[] {
   if (words(query).length === 0) return [];
+  const h = data.userHeightCm ?? DEFAULT_USER_HEIGHT_CM;
   const boxById = new Map(data.boxes.map((b) => [b.id, b]));
   const results: SearchResult[] = [];
   const boxesWithItemHits = new Set<string>();
@@ -106,7 +115,7 @@ export function search(query: string, data: SearchData): SearchResult[] {
     box,
     tier: m.tier,
     field: m.field,
-    where: describePosition(positionOf(box), data.compartments, false),
+    where: describeAccess(positionOf(box), data.compartments, h, false),
     boxesToMove: boxesToMove(box.slot),
   });
 
@@ -134,10 +143,10 @@ export function search(query: string, data: SearchData): SearchResult[] {
 
   return results.sort((a, b) => {
     if (a.tier !== b.tier) return a.tier - b.tier;
-    const [am, ah] = accessCost(a.box, data.compartments);
-    const [bm, bh] = accessCost(b.box, data.compartments);
-    if (am !== bm) return am - bm;
-    if (ah !== bh) return ah - bh;
+    const ac = accessCost(a.box, data.compartments, h);
+    const bc = accessCost(b.box, data.compartments, h);
+    const diff = ac.map((v, i) => v - (bc[i] ?? 0)).find((d) => d !== 0);
+    if (diff !== undefined) return diff;
     const an = a.item?.name ?? a.box.name;
     const bn = b.item?.name ?? b.box.name;
     return an.localeCompare(bn, 'it');

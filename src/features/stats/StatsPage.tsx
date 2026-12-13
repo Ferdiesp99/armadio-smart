@@ -6,6 +6,7 @@ import { useNow } from '../../components/useNow';
 import { db } from '../../db/schema';
 import { getSettings } from '../../db/settings';
 import { computeStats } from '../../lib/stats';
+import { seasonForMonth } from '../../lib/rotation';
 import { formatRelative } from '../../lib/time';
 
 const card = 'mb-4 rounded-xl bg-white p-4 shadow-sm';
@@ -32,6 +33,10 @@ export function StatsPage() {
         data.compartments,
         data.settings.staleDays,
         now,
+        {
+          userHeightCm: data.settings.userHeightCm,
+          season: seasonForMonth(new Date(now).getMonth() + 1, data.settings),
+        },
       ),
     [data, now],
   );

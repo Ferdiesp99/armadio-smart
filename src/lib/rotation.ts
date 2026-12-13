@@ -8,14 +8,23 @@ import {
   positionOf,
   slotsOf,
 } from './positions';
-import { IDEAL_REACH_CM } from './ergonomics';
+import {
+  DEFAULT_USER_HEIGHT_CM,
+  comfortDistance,
+  compartmentZone,
+  type ComfortZone,
+} from './ergonomics';
 
 export type ActiveSeason = Exclude<Season, 'all'>;
 
 export interface SeasonMonths {
   winterMonths: readonly number[];
   summerMonths: readonly number[];
+  /** Height of the user (cm): the comfort zones decide where to bring a box. */
+  userHeightCm?: number;
 }
+
+const ZONE_COST: Record<ComfortZone, number> = { green: 0, yellow: 1, red: 3 };
 
 export const SEASON_NAME: Record<ActiveSeason, string> = { winter: 'Inverno', summer: 'Estate' };
 
@@ -39,8 +48,6 @@ export interface RotationSuggestion {
   /** "Scambio con «Calcio» (Vano alto → centro)". */
   detail: string;
 }
-
-const mid = (c: Compartment) => (c.heightFromFloorCm[0] + c.heightFromFloorCm[1]) / 2;
 
 function isOutOfSeason(box: Box, season: ActiveSeason): boolean {
   return box.season !== 'all' && box.season !== season;
@@ -83,6 +90,7 @@ export function suggestRotations(
   date: Date,
 ): RotationSuggestion[] {
   const season = seasonForMonth(date.getMonth() + 1, months);
+  const h = months.userHeightCm ?? DEFAULT_USER_HEIGHT_CM;
   if (!season) return [];
   const positions = allPositions(boxes, compartments);
   const used = new Set<string>();
@@ -126,7 +134,8 @@ export function suggestRotations(
       const rank = (c: Candidate) =>
         Number(c.comp.id !== comp.id) * 100 +
         (c.comp.rows - 2 - (c.pos.slot?.row ?? 0)) * 10 +
-        Math.abs(mid(c.comp) - IDEAL_REACH_CM) / 100;
+        ZONE_COST[compartmentZone(c.comp, h)] +
+        comfortDistance(c.comp, h) / 1000;
       const primary = front
         .filter(
           (c) =>

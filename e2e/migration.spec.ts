@@ -76,5 +76,7 @@ test('vecchio database → aggiornamento → «Armadio aggiornato» → nuova ma
 
   await page.getByRole('navigation').getByRole('link', { name: 'Cerca' }).click();
   await page.getByLabel('Cerca un capo o una box').fill('jeans');
-  await expect(page.getByTestId('search-result').first()).toContainText('Vano D1 → centro');
+  await expect(page.getByTestId('search-result').first()).toHaveText(
+    /Vano D1 · 91–123 cm · zona verde · centro · 1 box da spostare/,
+  );
 });

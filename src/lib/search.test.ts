@@ -44,7 +44,11 @@ describe('matchText', () => {
 describe('search', () => {
   it('1. finds jeans with position and boxes to move', () => {
     const [r] = search('jeans', data);
-    expect(r).toMatchObject({ kind: 'item', where: 'Vano basso → centro', boxesToMove: 1 });
+    expect(r).toMatchObject({
+      kind: 'item',
+      where: 'Vano basso · 40–70 cm · zona gialla · centro · 1 box da spostare',
+      boxesToMove: 1,
+    });
     expect(r?.item?.name).toBe('jeans');
   });
 
@@ -95,7 +99,7 @@ describe('search', () => {
     expect(r[0]).toMatchObject({
       kind: 'box',
       field: 'box',
-      where: 'Vano basso → fondo',
+      where: 'Vano basso · 40–70 cm · zona gialla · fondo · 2 box da spostare',
       boxesToMove: 2,
     });
   });

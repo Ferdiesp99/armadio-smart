@@ -12,7 +12,7 @@ import { resetToSampleData } from '../../db/seed';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getSettings, saveSettings } from '../../db/settings';
 import { MONTH_SHORT, toggleMonth, type ActiveSeason, SEASON_NAME } from '../../lib/rotation';
-import type { AppSettings } from '../../lib/settings';
+import { USER_HEIGHT_RANGE, type AppSettings } from '../../lib/settings';
 
 const card = 'mb-4 rounded-xl bg-white p-4 shadow-sm';
 
@@ -52,6 +52,15 @@ export function SettingsPage() {
       <div className={card}>
         <h2 className="mb-2 font-semibold">Inventario</h2>
         {settings && <StaleDaysField initial={settings.staleDays} />}
+      </div>
+
+      <div className={card}>
+        <h2 className="mb-1 font-semibold">Comodità</h2>
+        <p className="mb-2 text-sm text-slate-600">
+          Dall’altezza dipendono le zone: verde tra metà e tre quarti della tua altezza, gialla più
+          in basso o fino alla testa, rossa sopra la testa o vicino a terra.
+        </p>
+        {settings && <UserHeightField initial={settings.userHeightCm} />}
       </div>
 
       {settings && <SeasonMonthsField settings={settings} />}
@@ -119,6 +128,31 @@ function StaleDaysField({ initial }: { initial: number }) {
           setValue(e.target.value);
           const n = Number(e.target.value);
           if (Number.isInteger(n) && n > 0 && n <= 3650) void saveSettings(db, { staleDays: n });
+        }}
+        className="min-h-12 w-24 rounded-lg border border-slate-300 px-3"
+      />
+    </label>
+  );
+}
+
+function UserHeightField({ initial }: { initial: number }) {
+  const [value, setValue] = useState(String(initial));
+  const [min, max] = USER_HEIGHT_RANGE;
+  return (
+    <label className="flex items-center justify-between gap-3 text-sm">
+      <span>La tua altezza (cm)</span>
+      <input
+        type="number"
+        min={min}
+        max={max}
+        inputMode="numeric"
+        value={value}
+        onChange={(e) => {
+          setValue(e.target.value);
+          const n = Number(e.target.value);
+          if (Number.isInteger(n) && n >= min && n <= max) {
+            void saveSettings(db, { userHeightCm: n });
+          }
         }}
         className="min-h-12 w-24 rounded-lg border border-slate-300 px-3"
       />

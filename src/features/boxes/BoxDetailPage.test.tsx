@@ -16,7 +16,7 @@ describe('BoxDetailPage', () => {
   it('shows the position in plain words and the items', async () => {
     renderApp('/box/LB6R');
     expect(await screen.findByTestId('box-position')).toHaveTextContent(
-      'Vano D2 → davanti (nessuna box da spostare)',
+      'Vano D2 · 48–89 cm da terra · zona gialla · davanti · nessuna box da spostare',
     );
     expect(screen.getByText('pantaloni lavoro')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Vedi sulla mappa' })).toHaveAttribute(

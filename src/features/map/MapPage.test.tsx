@@ -145,7 +145,9 @@ describe('MapPage', () => {
     renderApp('/');
     const btn = await screen.findByRole('button', { name: 'Avviso ergonomico per Neve' });
     await user.click(btn);
-    expect(screen.getByRole('note')).toHaveTextContent('uso quotidiano in fondo');
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'uso quotidiano non davanti: ogni volta devi spostarne 2',
+    );
   });
 
   it('highlights the box passed in ?evidenzia', async () => {

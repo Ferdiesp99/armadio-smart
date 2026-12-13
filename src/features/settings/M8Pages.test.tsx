@@ -70,7 +70,7 @@ describe('StatsPage', () => {
     expect(await screen.findByText('96 capi in totale')).toBeInTheDocument();
     expect(screen.getByText(/— aggiornata/).parentElement).toHaveTextContent('D1·1 Jeans 1');
     expect(screen.getByText('A3·2 Neve: 2 spostamenti')).toBeInTheDocument();
-    expect(screen.getAllByText(/uso quotidiano in fondo/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/uso quotidiano non davanti/).length).toBeGreaterThan(0);
   });
 
   it('shows empty states', async () => {
@@ -124,5 +124,30 @@ describe('BackupSection', () => {
     await upload(user, JSON.stringify(backup));
     await user.click(await screen.findByRole('button', { name: 'Importa' }));
     expect(await screen.findByText('Backup importato.')).toBeInTheDocument();
+  });
+});
+
+describe('La tua altezza', () => {
+  it('saves the height and the zones follow it', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderApp('/impostazioni');
+    const field = await screen.findByLabelText('La tua altezza (cm)');
+    expect(field).toHaveValue(173);
+    await user.clear(field);
+    await user.type(field, '50');
+    await user.clear(field);
+    await user.type(field, '200');
+    await waitFor(async () =>
+      expect((await db.meta.get('settings'))?.value).toMatchObject({ userHeightCm: 200 }),
+    );
+    unmount();
+    // A2 (171–212 cm) is red for 173 cm, yellow for 200 cm.
+    renderApp('/box/UI8W');
+    await screen.findByTestId('box-position');
+    await waitFor(() =>
+      expect(screen.getByTestId('box-position')).toHaveTextContent(
+        'Vano A2 · 171–212 cm da terra · zona gialla · davanti · nessuna box da spostare',
+      ),
+    );
   });
 });

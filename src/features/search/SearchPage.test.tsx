@@ -15,7 +15,9 @@ describe('SearchPage', () => {
     renderApp('/cerca');
     await user.type(screen.getByLabelText('Cerca un capo o una box'), 'jeans');
     const [first] = await screen.findAllByTestId('search-result');
-    expect(first).toHaveTextContent('Vano D1 → centro, 1 box da spostare');
+    expect(first).toHaveTextContent(
+      'Vano D1 · 91–123 cm · zona verde · centro · 1 box da spostare',
+    );
     expect(screen.getByText('2 risultati')).toBeInTheDocument();
   });
 

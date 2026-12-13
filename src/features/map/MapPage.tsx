@@ -16,6 +16,8 @@ import { FrontView } from './FrontView';
 import { AssignDialog } from './AssignDialog';
 import { RotationBanner } from './RotationBanner';
 import { useNow } from '../../components/useNow';
+import { useSettings } from '../../db/settings';
+import { seasonForMonth } from '../../lib/rotation';
 
 interface PendingSwap {
   boxId: string;
@@ -42,10 +44,19 @@ export function MapPage() {
   const [assignTarget, setAssignTarget] = useState<Position | null>(null);
   const showUndo = useUndo();
   const now = useNow();
+  const settings = useSettings();
 
   const warnings = useMemo(
-    () => warningsByBox(boxes && compartments ? ergonomicWarnings(boxes, compartments) : []),
-    [boxes, compartments],
+    () =>
+      warningsByBox(
+        boxes && compartments
+          ? ergonomicWarnings(boxes, compartments, {
+              userHeightCm: settings.userHeightCm,
+              season: seasonForMonth(new Date(now).getMonth() + 1, settings),
+            })
+          : [],
+      ),
+    [boxes, compartments, settings, now],
   );
 
   // "Vedi sulla mappa" for a box in another wardrobe: switch to that wardrobe.

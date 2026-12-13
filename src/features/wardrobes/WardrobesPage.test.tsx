@@ -62,7 +62,11 @@ describe('multiple wardrobes', () => {
   it('positions name the wardrobe when there is more than one', async () => {
     await createWardrobe(db, 'Ingresso');
     renderApp('/box/JE5H');
-    expect(await screen.findByText(/Armadio camera · Vano D1 → centro/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /Armadio camera · Vano D1 · 91–123 cm da terra · zona verde · centro/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it('"Vedi sulla mappa" switches to the wardrobe of the box', async () => {

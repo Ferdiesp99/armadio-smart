@@ -5,7 +5,7 @@ import { withWardrobeNames } from '../../lib/wardrobes';
 import { PageHeader } from '../../components/PageHeader';
 import { db } from '../../db/schema';
 import { search, type SearchResult } from '../../lib/search';
-import { boxesToMoveText } from '../../lib/positions';
+import { getSettings } from '../../db/settings';
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
@@ -18,7 +18,13 @@ export function SearchPage() {
       db.compartments.toArray(),
       db.wardrobes.toArray(),
     ]);
-    return { boxes, items, compartments: withWardrobeNames(compartments, wardrobes) };
+    const { userHeightCm } = await getSettings(db);
+    return {
+      boxes,
+      items,
+      compartments: withWardrobeNames(compartments, wardrobes),
+      userHeightCm,
+    };
   }, []);
   const results = useMemo(() => (data ? search(deferred, data) : []), [data, deferred]);
 
@@ -80,9 +86,8 @@ function ResultRow({ r }: { r: SearchResult }) {
             {r.box.label} · {r.item ? r.box.name : 'box'}
           </span>
         </span>
-        <span className="block text-slate-800">
+        <span className="block text-slate-800" data-testid="search-where">
           {r.where}
-          {r.box.compartmentId !== null && `, ${boxesToMoveText(r.boxesToMove)}`}
         </span>
         {r.field === 'tag' && r.item && (
           <span className="block text-xs text-slate-600">

@@ -32,7 +32,9 @@ test('più armadi: crea, aggiungi un vano, sposta una box e cambia armadio', asy
 
   // Elsewhere positions name the wardrobe.
   await page.goto('/#/cerca?q=riserva');
-  await expect(page.getByText(/Ingresso · Ripiano · .* · davanti · nessuna box da spostare/).first()).toBeVisible();
+  await expect(
+    page.getByText(/Ingresso · Ripiano · .* · davanti · nessuna box da spostare/).first(),
+  ).toBeVisible();
 
   const r = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

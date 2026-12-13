@@ -80,3 +80,16 @@ test('vecchio database → aggiornamento → «Armadio aggiornato» → nuova ma
     /Vano D1 · 91–123 cm · zona verde · centro · 1 box da spostare/,
   );
 });
+
+test('dopo l’aggiornamento si stampano solo le etichette cambiate', async ({ page }) => {
+  await installV1Database(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Stampa le etichette cambiate' }).click();
+  await expect(page).toHaveURL(/#\/stampa\?cambiate=1$/);
+  await expect(
+    page.getByRole('checkbox', { name: /Solo etichette cambiate dopo l’aggiornamento \(12\)/ }),
+  ).toBeChecked();
+  const label = page.getByRole('article', { name: 'Etichetta A2·0 Uscita · maglioni' });
+  await expect(label.getByTestId('label-model')).toHaveText('L');
+  await expect(label.getByTestId('label-qr')).toHaveAttribute('data-qr-text', /\/#\/box\/UI8W$/);
+});

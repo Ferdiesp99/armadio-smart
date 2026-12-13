@@ -24,3 +24,16 @@ test('in stampa le etichette misurano 9 × 6 cm e l’interfaccia è nascosta', 
   const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: true });
   expect(pdf.byteLength).toBeGreaterThan(1000);
 });
+
+test('il codice di ogni etichetta entra per intero accanto al QR', async ({ page }) => {
+  await page.goto('/#/stampa');
+  await expect(page.getByRole('article').first()).toBeVisible();
+  const clipped = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.print-label')].flatMap((label) => {
+      const text = label.lastElementChild as HTMLElement;
+      const code = text.firstElementChild as HTMLElement;
+      return code.scrollWidth > text.clientWidth ? [code.textContent] : [];
+    }),
+  );
+  expect(clipped).toEqual([]);
+});

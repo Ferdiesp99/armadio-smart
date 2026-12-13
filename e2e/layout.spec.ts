@@ -24,8 +24,14 @@ async function overflow(page: Page): Promise<string[]> {
       out.push(`pagina larga ${document.documentElement.scrollWidth}px su ${width}px`);
     }
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
-      // The print preview is scaled with a transform inside a clipped container.
-      if (el.closest('.label-preview') || el.closest('.sr-only')) continue;
+      // The print preview is scaled inside a clipped container; the zoomed front view
+      // scrolls inside its own box.
+      if (
+        el.closest('.label-preview') ||
+        el.closest('.sr-only') ||
+        el.closest('[data-testid="front-view-scroll"] > *')
+      )
+        continue;
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.right > width + 1) {
         out.push(
@@ -47,6 +53,10 @@ for (const [path, heading] of PAGES) {
 
 test('nessun overflow orizzontale negli stati interattivi', async ({ page }) => {
   await page.goto('/');
+  // Zoomed in, the front view scrolls inside its own box.
+  await page.getByRole('button', { name: 'Ingrandisci la vista' }).click();
+  await page.getByRole('button', { name: 'Ingrandisci la vista' }).click();
+  expect(await overflow(page)).toEqual([]);
   await page.getByRole('button', { name: 'Sposta Neve' }).click();
   expect(await overflow(page)).toEqual([]);
   await page.getByRole('button', { name: /Scambia con A3·0 Palestra/ }).click();

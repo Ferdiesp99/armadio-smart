@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db } from '../../db/schema';
@@ -152,5 +152,104 @@ describe('MapPage', () => {
     renderApp('/?evidenzia=JE5H');
     const tile = await tileOf('JE5H');
     expect(tile.className).toContain('ring-amber-500');
+  });
+
+  it('draws the proportional front view with unavailable compartments and zoom', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+    await screen.findAllByTestId('box-tile');
+    const view = screen.getByTestId('front-view');
+    const part = (id: string) => view.querySelector(`[data-compartment="${id}"]`) as HTMLElement;
+    for (const id of ['A1', 'B2', 'B3', 'D3', 'C', 'GH']) {
+      expect(part(id).tagName).toBe('DIV');
+      expect(part(id)).toHaveTextContent('non disponibile');
+    }
+    expect(part('D1').tagName).toBe('BUTTON');
+    expect(
+      within(view).getByRole('button', {
+        name: /^D1\s?: Vano D1, 3 box su 3, 91–123 cm da terra, box S$/,
+      }),
+    ).toBeInTheDocument();
+    expect(part('G')).toHaveAccessibleName(/Vano G \(sotto gli appesi\), 0 box su 4/);
+    // D1 is drawn below A3 and to the right of C.
+    expect(parseFloat(part('D1').style.top)).toBeGreaterThan(parseFloat(part('A3').style.top));
+    expect(parseFloat(part('D1').style.left)).toBeGreaterThan(parseFloat(part('C').style.left));
+    expect(part('D1').querySelectorAll('[data-testid="front-cell"]')).toHaveLength(3);
+
+    const smaller = screen.getByRole('button', { name: 'Riduci la vista' });
+    expect(smaller).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Ingrandisci la vista' }));
+    expect(view.style.width).toBe('150%');
+    await user.click(smaller);
+    expect(view.style.width).toBe('100%');
+
+    const scroll = vi.fn();
+    document.getElementById('vano-D1')!.scrollIntoView = scroll;
+    await user.click(part('D1'));
+    expect(scroll).toHaveBeenCalled();
+  });
+
+  it('shows the S/L badge on every box', async () => {
+    renderApp('/');
+    expect(within(await tileOf('UI8W')).getByText('L')).toBeInTheDocument();
+    expect(within(await tileOf('JE5H')).getByText('S')).toBeInTheDocument();
+  });
+
+  it('refuses a large box in a small compartment with a clear message', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+    await user.click(await screen.findByRole('button', { name: 'Sposta Uscita · maglioni' }));
+    // While moving, compartments where it does not fit are marked in the front view too.
+    expect(
+      within(screen.getByTestId('front-view')).getByRole('button', {
+        name: /^D1.*qui questa box non entra$/,
+      }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Non entra: Vano G (sotto gli appesi) → davanti a sinistra',
+      }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Questa box è grande: entra solo in A2 e D2.',
+    );
+    expect(await db.boxes.get('UI8W')).toMatchObject({ compartmentId: 'A2' });
+  });
+
+  it('assigns a compatible box to an empty position', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Assegna una box: Vano G (sotto gli appesi) → davanti a sinistra',
+      }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Quale box metti qui?' });
+    expect(within(dialog).queryByText('Uscita · maglioni')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Pigiami/ }));
+    await waitFor(async () =>
+      expect(await db.boxes.get('PI2T')).toMatchObject({
+        compartmentId: 'G',
+        slot: { row: 0, col: 0 },
+      }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes the assign dialog with Annulla or Escape', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+    const open = async () =>
+      user.click(
+        await screen.findByRole('button', {
+          name: 'Assegna una box: Vano G (sotto gli appesi) → fondo a destra',
+        }),
+      );
+    await open();
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Annulla' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await open();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

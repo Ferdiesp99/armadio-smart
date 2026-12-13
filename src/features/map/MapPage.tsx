@@ -10,8 +10,10 @@ import { moveBox, undoMove } from '../../db/actions';
 import { useUndo } from '../../components/undoContext';
 import type { Position } from '../../db/types';
 import { ergonomicWarnings, warningsByBox } from '../../lib/ergonomics';
-import { describePosition, planMove } from '../../lib/positions';
+import { ModelMismatchError, describePosition, planMove } from '../../lib/positions';
 import { WardrobeMap } from './WardrobeMap';
+import { FrontView } from './FrontView';
+import { AssignDialog } from './AssignDialog';
 import { RotationBanner } from './RotationBanner';
 import { useNow } from '../../components/useNow';
 
@@ -36,6 +38,8 @@ export function MapPage() {
   const [movingBoxId, setMovingBoxId] = useState<string | null>(null);
   const [pendingSwap, setPendingSwap] = useState<PendingSwap | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [assignTarget, setAssignTarget] = useState<Position | null>(null);
   const showUndo = useUndo();
   const now = useNow();
 
@@ -68,6 +72,7 @@ export function MapPage() {
       const plan = await moveBox(db, boxId, target);
       if (plan.kind !== 'noop') {
         setStatus(null);
+        setError(null);
         showUndo({
           message: `${name} spostata in ${describePosition(target, compartments, false)}.`,
           undo: () => undoMove(db, plan),
@@ -84,10 +89,12 @@ export function MapPage() {
       let plan;
       try {
         plan = planMove(boxId, target, boxes, compartments);
-      } catch {
-        setStatus('Spostamento non valido.');
+      } catch (e) {
+        setStatus(null);
+        setError(e instanceof ModelMismatchError ? e.message : 'Spostamento non valido.');
         return;
       }
+      setError(null);
       if (plan.kind === 'noop') return;
       if (plan.kind === 'swap') {
         const a = boxes.find((b) => b.id === boxId);
@@ -140,6 +147,11 @@ export function MapPage() {
           {status}
         </p>
       )}
+      {error && !moving && (
+        <p role="alert" className="mb-3 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
+          {error}
+        </p>
+      )}
       {!moving && (
         <RotationBanner
           boxes={boxes}
@@ -156,6 +168,16 @@ export function MapPage() {
           </Link>
         </p>
       )}
+      <FrontView
+        compartments={compartments}
+        boxes={boxes}
+        movingModel={moving?.model ?? null}
+        onSelect={(c) =>
+          document
+            .getElementById(`vano-${c.id}`)
+            ?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+        }
+      />
       <WardrobeMap
         compartments={compartments}
         boxes={boxes}
@@ -164,10 +186,23 @@ export function MapPage() {
         highlightId={highlightId}
         onStartMove={(id) => {
           setStatus(null);
+          setError(null);
           setMovingBoxId(id);
         }}
         onTarget={(target) => movingBoxId && requestMove(movingBoxId, target)}
         onDropBox={requestMove}
+        onAssign={setAssignTarget}
+      />
+      <AssignDialog
+        target={assignTarget}
+        boxes={boxes}
+        compartments={compartments}
+        onCancel={() => setAssignTarget(null)}
+        onPick={(boxId) => {
+          const target = assignTarget;
+          setAssignTarget(null);
+          if (target) requestMove(boxId, target);
+        }}
       />
       <ConfirmDialog
         open={pendingSwap !== null}

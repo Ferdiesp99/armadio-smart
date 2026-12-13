@@ -1,7 +1,14 @@
 import type { DragEvent } from 'react';
 import type { Box, Compartment, Position } from '../../db/types';
 import type { ErgoWarning } from '../../lib/ergonomics';
-import { OUTSIDE, formatPositionKey, positionOf, slotName, slotsOf } from '../../lib/positions';
+import {
+  OUTSIDE,
+  fitsModel,
+  formatPositionKey,
+  positionOf,
+  slotName,
+  slotsOf,
+} from '../../lib/positions';
 import { BoxTile } from './BoxTile';
 
 interface Props {
@@ -13,6 +20,24 @@ interface Props {
   onStartMove: (boxId: string) => void;
   onTarget: (target: Position) => void;
   onDropBox: (boxId: string, target: Position) => void;
+  onAssign: (target: Position) => void;
+}
+
+const POCKET_SIDE = { left: 'a sinistra', right: 'a destra' } as const;
+
+/** "Box S · tasca a sinistra 25 cm, profonda 83 cm, 3 ripiani" */
+function compartmentDetails(c: Compartment): string {
+  const parts = [`${c.heightFromFloorCm[0]}–${c.heightFromFloorCm[1]} cm da terra`];
+  if (c.boxModel) parts.push(`box ${c.boxModel}`);
+  if (c.pocket) {
+    const p = c.pocket;
+    parts.push(
+      `tasca ${POCKET_SIDE[p.side]} ${p.widthCm} cm, profonda ${p.depthCm} cm${
+        p.shelves ? `, ${p.shelves} ripiani` : ''
+      }`,
+    );
+  }
+  return parts.join(' · ');
 }
 
 function dropHandlers(target: Position, onDropBox: Props['onDropBox']) {
@@ -30,8 +55,8 @@ function dropHandlers(target: Position, onDropBox: Props['onDropBox']) {
 }
 
 /**
- * Side section of the wardrobe: compartments stacked top to bottom,
- * positions from front (left, the door) to back (right).
+ * Detail of each available compartment: its positions seen from above,
+ * columns left → right and rows from the front (bottom, by the door) to the back (top).
  */
 export function WardrobeMap(props: Props) {
   const {
@@ -43,6 +68,7 @@ export function WardrobeMap(props: Props) {
     onStartMove,
     onTarget,
     onDropBox,
+    onAssign,
   } = props;
   const moving = movingBoxId ? boxes.find((b) => b.id === movingBoxId) : undefined;
   const outside = boxes.filter((b) => b.compartmentId === null);
@@ -57,60 +83,66 @@ export function WardrobeMap(props: Props) {
     />
   );
 
-  const targetButton = (target: Position, label: string, occupant?: Box) => (
-    <button
-      type="button"
-      onClick={() => onTarget(target)}
-      className={`flex h-full min-h-24 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed p-1 text-xs font-medium ${
-        occupant
-          ? 'border-amber-500 bg-amber-50 text-amber-900'
-          : 'border-link bg-brand-50 text-link'
-      }`}
-    >
-      {occupant ? (
-        <>
-          <span className="rounded bg-amber-200 px-1">Scambia con</span>{' '}
-          <span className="mt-1 font-bold">{occupant.label}</span>{' '}
-          <span className="text-center leading-tight">{occupant.name}</span>
-          <span className="sr-only"> ({label})</span>
-        </>
-      ) : (
-        <span>
-          Sposta qui<span className="sr-only">: {label}</span>
-        </span>
-      )}
-    </button>
-  );
+  const targetButton = (target: Position, label: string, occupant?: Box) =>
+    moving && !fitsModel(moving.model, target, compartments) ? (
+      <button
+        type="button"
+        onClick={() => onTarget(target)}
+        aria-label={`Non entra: ${label}`}
+        className="flex h-full min-h-24 w-full items-center justify-center rounded-lg border border-dashed border-slate-400 bg-slate-100 p-1 text-center text-xs text-slate-600"
+      >
+        Non entra
+      </button>
+    ) : (
+      <button
+        type="button"
+        onClick={() => onTarget(target)}
+        className={`flex h-full min-h-24 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed p-1 text-xs font-medium ${
+          occupant
+            ? 'border-amber-500 bg-amber-50 text-amber-900'
+            : 'border-link bg-brand-50 text-link'
+        }`}
+      >
+        {occupant ? (
+          <>
+            <span className="rounded bg-amber-200 px-1">Scambia con</span>{' '}
+            <span className="mt-1 font-bold">{occupant.label}</span>{' '}
+            <span className="text-center leading-tight">{occupant.name}</span>
+            <span className="sr-only"> ({label})</span>
+          </>
+        ) : (
+          <span>
+            Sposta qui<span className="sr-only">: {label}</span>
+          </span>
+        )}
+      </button>
+    );
 
   return (
     <div>
-      <div
-        className="mb-1 grid grid-cols-[4.5rem_1fr] gap-2 text-[11px] text-slate-500"
-        aria-hidden="true"
-      >
-        <span />
-        <span className="flex justify-between">
-          <span>← anta</span>
-          <span>parete →</span>
-        </span>
-      </div>
       <ol className="space-y-3" aria-label="Vani dell’armadio">
         {compartments
           .filter((c) => c.available)
           .map((c) => (
             <li
               key={c.id}
-              className="grid grid-cols-[4.5rem_1fr] gap-2 rounded-xl bg-slate-200/70 p-2"
+              id={`vano-${c.id}`}
+              className="scroll-mt-20 rounded-xl bg-slate-200/70 p-2"
             >
-              <div className="flex flex-col justify-center">
+              <div className="mb-1 flex flex-wrap items-baseline gap-x-2">
                 <h2 className="text-sm leading-tight font-semibold">{c.name}</h2>
-                <span className="text-[11px] text-slate-600">
-                  {c.heightFromFloorCm[0]}–{c.heightFromFloorCm[1]} cm
-                </span>
+                <span className="text-[11px] text-slate-600">{compartmentDetails(c)}</span>
               </div>
+              <p className="mb-1 text-[11px] text-slate-600" aria-hidden="true">
+                Visto dall’alto: in basso davanti (anta), in alto il fondo
+              </p>
+              {/* DOM order front → back; visually the front row sits at the bottom, by the door. */}
               <ul
                 className="grid gap-2"
-                style={{ gridTemplateColumns: `repeat(${c.rows}, minmax(0, 1fr))` }}
+                style={{
+                  gridTemplateColumns: `repeat(${c.cols}, minmax(0, 1fr))`,
+                  gridTemplateRows: `repeat(${c.rows}, auto)`,
+                }}
               >
                 {slotsOf(c).map((slot) => {
                   const pos: Position = { compartmentId: c.id, slot };
@@ -123,10 +155,11 @@ export function WardrobeMap(props: Props) {
                       key={key}
                       data-testid="slot"
                       data-position={key}
-                      className="flex flex-col"
+                      className="flex min-w-0 flex-col"
+                      style={{ gridRow: c.rows - slot.row, gridColumn: slot.col + 1 }}
                       {...dropHandlers(pos, onDropBox)}
                     >
-                      <span className="mb-0.5 text-center text-[11px] text-slate-600">
+                      <span className="mb-0.5 truncate text-center text-[11px] text-slate-600">
                         {slotName(slot, c)}
                       </span>
                       <div className="flex-1">
@@ -135,9 +168,14 @@ export function WardrobeMap(props: Props) {
                         ) : box ? (
                           renderBox(box)
                         ) : (
-                          <div className="flex h-full min-h-24 items-center justify-center rounded-lg border border-dashed border-slate-400 text-xs text-slate-600">
-                            libera
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onAssign(pos)}
+                            aria-label={`Assegna una box: ${label}`}
+                            className="flex h-full min-h-24 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-400 text-xs text-slate-600"
+                          >
+                            <span className="font-medium text-link">Assegna</span>
+                          </button>
                         )}
                       </div>
                     </li>

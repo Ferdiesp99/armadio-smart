@@ -50,7 +50,7 @@
   - schermata e sezione Impostazioni;
   - e2e su IndexedDB v1 creato a mano.
 
-- [ ] **M2 – Mappa reale**
+- [x] **M2 – Mappa reale**: vista frontale in proporzione 148 × 260 cm, generata dai dati (`lib/frontView.ts`): G e colonna A in alto, B, cassettiera C e D in basso, zoccolo e bastone. I vani non disponibili sono grigi e non si toccano. Ogni vano disponibile mostra la sua mini-griglia vista dall'alto, con i colori delle box; toccandolo si scorre al dettaglio. Zoom con − / + dentro un riquadro scorrevole, senza overflow sull'iPhone SE. Nel dettaglio la fila davanti sta in basso; le tessere hanno il badge S/L. Una posizione libera ha «Assegna», che elenca solo le box compatibili, prima quelle fuori. Durante lo spostamento i vani incompatibili mostrano «Non entra» e il messaggio chiaro («Questa box è grande: entra solo in A2 e D2.»). Scambio, annulla e «Fuori» invariati.
 - [ ] **M3 – Ergonomia dall'altezza da terra**
 - [ ] **M4 – Etichette**
 - [ ] **M5 – Vista 3D (facoltativa)**

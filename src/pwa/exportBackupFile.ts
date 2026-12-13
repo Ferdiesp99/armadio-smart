@@ -26,7 +26,10 @@ export const EXPORT_MESSAGE: Record<DeliveryResult, string> = {
 /** Shares or downloads the automatic backup taken before the real-wardrobe update. */
 export async function exportPreUpdateBackupFile(backup: StoredBackup): Promise<DeliveryResult> {
   const data = await exportPreUpdateBackup(backup);
-  const name = backupFileName(new Date(backup.createdAt)).replace('.json', '-pre-aggiornamento.json');
+  const name = backupFileName(new Date(backup.createdAt)).replace(
+    '.json',
+    '-pre-aggiornamento.json',
+  );
   const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
   return shareOrDownload(file, 'Backup pre-aggiornamento Armadio Smart');
 }

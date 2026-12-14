@@ -88,9 +88,9 @@ occupano il posto migliore mentre una box più usata sta peggio.
 
 ## Flusso consigliato
 
-1. **Sistema i vani** (Impostazioni → Gestisci i vani) e **le box** (pagina Box: rinomina,
+1. **Sistema i vani** (Impostazioni → Gestisci i vani) e **le box** (Armadio → Elenco box: rinomina,
    aggiungi, scegli frequenza d'uso, stagione e colore).
-2. **Stampa le etichette** (Box → Stampa etichette): foglio A4, etichette 9 × 6 cm con QR, codice
+2. **Stampa le etichette** (Armadio → Elenco box → Stampa etichette): foglio A4, etichette 9 × 6 cm con QR, codice
    grande (D1·0…), nome, badge S/L e banda colorata. In stampa scegli scala 100% e ritaglia lungo le linee
    tratteggiate.
 3. **Attaccale** sul fronte di ogni box.
@@ -117,6 +117,45 @@ compare il selettore «Armadio». Per portare una box da un armadio all'altro sp
 armadio e mettila al suo posto.
 
 Il tema scuro si attiva da solo se il telefono è impostato in modalità scura.
+
+## Inventario e prelievi
+
+Ogni capo è registrato singolarmente: tipo (con icona), colore, secondo colore, vestibilità
+(Oversize, Regular, Slim), marca, taglia, tag, note, foto, **box di casa** e **posizione attuale**
+(in una box, fuori, da lavare, pronto da riporre, appeso). I capi uguali compaiono come «×N».
+All'aggiornamento i vecchi capi «nome ×N» diventano N capi singoli segnati «da completare»: prima
+l'app salva un backup automatico (Impostazioni → «Esporta backup pre-inventario»), e i codici delle
+box non cambiano, quindi i QR stampati continuano a funzionare.
+
+- **Capi** (barra in basso): riepilogo («142 capi · 118 nelle box · 9 fuori · 6 da lavare…»),
+  ricerca a parole («felpa nera oversize», «nike») e filtri a chip combinabili (posizione, da
+  completare, tipo, colore, vestibilità, marca, box) con i conteggi. Un tocco apre la scheda del
+  capo: foto, attributi da modificare (per tutti gli uguali o solo per quello), box di casa,
+  storico e le azioni Preleva, Deposita, Da lavare, Elimina. Mappa ed elenco delle box sono sotto
+  **Armadio**.
+- **Aggiungere capi**: «Aggiungi capi» (o, nella box, «Aggiungi con le icone»): tipo, colore,
+  vestibilità, marca, «Quanti uguali?» e box. «Salva e aggiungi un altro simile» tiene tipo, marca
+  e box. Funziona ancora anche l'aggiunta a testo nella box («5 t-shirt nere regular Nike»).
+- **Completare i capi migrati**: «Completa (N)» mostra un capo alla volta a schermo intero
+  («12 di 87»); con «Questi 5 sono uguali» la scelta vale per tutto il gruppo. «Avanti» o uno
+  scorrimento a sinistra passano al successivo.
+- **Importare da un foglio di calcolo**: Capi → «Importa CSV» → «Scarica il modello». Colonne
+  `tipo, colore, colore2, vestibilita, marca, taglia, tag, box, quantita, note`; vanno bene
+  maiuscole, accenti, sinonimi («nera», «tshirt») e il punto e virgola di Excel. L'anteprima
+  segnala gli errori riga per riga («Riga 3: colore «verdone» sconosciuto»); il testo si può
+  correggere nella pagina e nulla viene importato finché c'è un errore.
+- **Prendere e rimettere**: scansiona il QR → **Preleva** → tocca il capo (un tocco = uno in più,
+  pressione lunga o «Tutti» = tutto il gruppo) → **Conferma**. **Deposita** propone prima i capi di
+  quella box (quelli puliti in testa), poi gli altri fuori, con ricerca. Se un capo di solito sta
+  altrove l'app avvisa («Di solito sta in Calcio (A3 · centro)») e puoi depositarlo comunque o
+  renderla la sua box. Ogni azione si può annullare dal toast.
+- **Bucato**: nella card **Fuori adesso** della pagina iniziale «Da lavare» sposta un capo tra
+  quelli da lavare; «Ho fatto il bucato» li rende pronti da riporre; **Rimetti a posto** riporta
+  ogni capo pulito nella sua box e riassume dove («D1·1: 2 capi, A3·1: 1 capo»).
+- **Storico e statistiche**: ogni box mostra «Ultimi 30 giorni: X prelievi» e gli ultimi
+  movimenti; Statistiche aggiunge i capi più usati, quelli mai prelevati in 6 mesi, la
+  distribuzione per tipo, colore e marca e le box più aperte, con il consiglio di spostare in un
+  posto più comodo quelle scomode. La ricerca trova anche i capi fuori («è fuori da 2 giorni»).
 
 ## Backup
 

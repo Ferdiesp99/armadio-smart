@@ -30,7 +30,9 @@ const data: SearchData = { ...seed, garments: [...seed.garments, ...extra] };
 /** "Title ×N [box]" of each result; boxes alone as "[box]". */
 const names = (q: string, d: SearchData = data) =>
   search(q, d).map((r) =>
-    r.group ? `${r.title} ×${r.group.garments.length} [${r.box.name}]` : `[${r.box.name}]`,
+    r.group
+      ? `${r.title} ×${r.group.garments.length} [${r.box?.name ?? 'fuori'}]`
+      : `[${r.box?.name}]`,
   );
 
 describe('text helpers', () => {
@@ -212,16 +214,59 @@ describe('search', () => {
     });
   });
 
-  it('20. ignores garments out of a box or in a box that does not exist', () => {
+  it('20. ignores garments in a box that does not exist; finds garments out of the boxes', () => {
+    const DAY = 86_400_000;
     const d = {
       ...data,
+      now: 10 * DAY,
       garments: [
         garment('o', 'GONE', { typeId: 'altro', notes: 'orfano' }),
-        { ...garment('f', 'RI4Z', { typeId: 'altro', notes: 'fuori' }), location: { kind: 'out' } },
+        {
+          ...garment('f', 'JE5H', {
+            typeId: 'felpa',
+            colorId: 'nero',
+            fit: 'oversize',
+            brand: 'Nike',
+          }),
+          location: { kind: 'out' },
+          lastMovedAt: 8 * DAY,
+        },
+        {
+          ...garment('l', 'JE5H', { typeId: 'tshirt' }),
+          location: { kind: 'laundry' },
+          homeBoxId: null,
+        },
+        { ...garment('r', 'JE5H', { typeId: 'tshirt', notes: 'x' }), location: { kind: 'ready' } },
+        { ...garment('h', 'JE5H', { typeId: 'camicia' }), location: { kind: 'hanging' } },
+        {
+          ...garment('y', 'JE5H', { typeId: 'pigiama' }),
+          location: { kind: 'out' },
+          lastMovedAt: 9 * DAY,
+        },
+        {
+          ...garment('z', 'JE5H', { typeId: 'pigiama', colorId: 'rosso' }),
+          location: { kind: 'out' },
+          lastMovedAt: 10 * DAY,
+        },
       ] satisfies Garment[],
-    };
+    } satisfies SearchData;
     expect(search('orfano', d)).toEqual([]);
-    expect(search('fuori', d)).toEqual([]);
+    const [felpa] = search('felpa nera oversize', d);
+    expect(felpa).toMatchObject({
+      box: null,
+      title: 'Felpa nera oversize Nike',
+      where: 'È fuori da 2 giorni · di solito in B2 Jeans',
+    });
+    expect(search('t-shirt', d).map((r) => r.where)).toEqual([
+      'È da lavare',
+      'È pronto da riporre · di solito in B2 Jeans',
+    ]);
+    expect(search('camicia', d)[0]?.where).toBe('È appeso · di solito in B2 Jeans');
+    expect(
+      search('pigiama', d)
+        .filter((r) => !r.box)
+        .map((r) => r.where.split(' · ')[0]),
+    ).toEqual(['È fuori da ieri', 'È fuori da oggi']);
   });
 
   it('21. "Altro" shows what the notes say', () => {

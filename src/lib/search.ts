@@ -3,6 +3,7 @@ import { DEFAULT_CATALOGS, type Catalogs } from './catalog';
 import { garmentTitle, groupGarments, typeOf, type GarmentGroup } from './garments';
 import { boxesToMove, positionOf } from './positions';
 import { normalizeText, words, editDistance } from './text';
+import { daysBetween } from './time';
 import {
   DEFAULT_USER_HEIGHT_CM,
   comfortDistance,
@@ -31,11 +32,15 @@ export interface SearchResult {
   group?: GarmentGroup;
   /** "Felpa nera oversize Nike". */
   title: string;
-  box: Box;
+  /** null for garments out of the boxes (out, to wash, ready, hung up). */
+  box: Box | null;
   tier: MatchTier;
   /** Where the match was found. */
   field: 'name' | 'tag' | 'box' | 'notes' | 'label';
-  /** "Vano D1 · 91–123 cm · zona verde · centro · 1 box da spostare" or "Fuori dall’armadio". */
+  /**
+   * "Vano D1 · 91–123 cm · zona verde · centro · 1 box da spostare", "Fuori dall’armadio",
+   * or for a garment out of the boxes "È fuori da 2 giorni · di solito in D1·1 Jeans 1".
+   */
   where: string;
   boxesToMove: number;
 }
@@ -47,6 +52,24 @@ export interface SearchData {
   catalogs?: Catalogs;
   /** Height of the user (cm), for the comfort zones. */
   userHeightCm?: number;
+  /** For "È fuori da 2 giorni". */
+  now?: number;
+}
+
+/** "È fuori da 2 giorni", "È da lavare", "È pronto da riporre", "È appeso". */
+function outWhere(g: Garment, boxById: ReadonlyMap<string, Box>, now: number): string {
+  const loc = g.location;
+  let state: string;
+  if (loc.kind === 'out') {
+    const days = daysBetween(g.lastMovedAt ?? g.updatedAt, now);
+    state =
+      days === 0 ? 'è fuori da oggi' : days === 1 ? 'è fuori da ieri' : `è fuori da ${days} giorni`;
+  } else if (loc.kind === 'laundry') state = 'è da lavare';
+  else if (loc.kind === 'ready') state = 'è pronto da riporre';
+  else state = 'è appeso';
+  const home = g.homeBoxId ? boxById.get(g.homeBoxId) : undefined;
+  const text = home ? `${state} · di solito in ${home.label} ${home.name}` : state;
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 type WordTier = MatchTier.Words | MatchTier.Partial | MatchTier.Fuzzy;
@@ -126,6 +149,7 @@ export function search(query: string, data: SearchData): SearchResult[] {
   const results: SearchResult[] = [];
   const boxesWithItemHits = new Set<string>();
 
+  const now = data.now ?? Date.now();
   const make = (
     kind: SearchResult['kind'],
     box: Box,
@@ -142,20 +166,35 @@ export function search(query: string, data: SearchData): SearchResult[] {
     boxesToMove: boxesToMove(box.slot),
   });
 
-  const inBoxes = data.garments.filter((g) => g.location.kind === 'box');
-  const groups = groupGarments(inBoxes, (g) => (g.location.kind === 'box' ? g.location.boxId : ''));
+  // Identical garments in the same place are one result; garments out are found too.
+  const groups = groupGarments(data.garments, (g) =>
+    g.location.kind === 'box' ? g.location.boxId : `${g.location.kind}|${g.homeBoxId ?? ''}`,
+  );
   for (const group of groups) {
     const g = group.sample;
+    const inBox = g.location.kind === 'box';
     const box = g.location.kind === 'box' ? boxById.get(g.location.boxId) : undefined;
-    if (!box) continue;
+    if (inBox && !box) continue;
     const m = best(query, [
       ['name', garmentTitle(g, catalogs)],
       ['name', garmentWords(g, catalogs)],
       ...g.tags.map((t): [SearchResult['field'], string] => ['tag', t]),
     ]);
-    if (m) {
+    if (!m) continue;
+    if (box) {
       results.push(make('garment', box, m, group));
       boxesWithItemHits.add(box.id);
+    } else {
+      results.push({
+        kind: 'garment',
+        group,
+        title: garmentTitle(g, catalogs),
+        box: null,
+        tier: m.tier,
+        field: m.field,
+        where: outWhere(g, boxById, now),
+        boxesToMove: 0,
+      });
     }
   }
   for (const box of data.boxes) {
@@ -170,6 +209,9 @@ export function search(query: string, data: SearchData): SearchResult[] {
 
   return results.sort((a, b) => {
     if (a.tier !== b.tier) return a.tier - b.tier;
+    // Garments out of the boxes last: they are not in the wardrobe.
+    if (!a.box || !b.box)
+      return (a.box ? 0 : 1) - (b.box ? 0 : 1) || a.title.localeCompare(b.title, 'it');
     const ac = accessCost(a.box, data.compartments, h);
     const bc = accessCost(b.box, data.compartments, h);
     const diff = ac.map((v, i) => v - (bc[i] ?? 0)).find((d) => d !== 0);

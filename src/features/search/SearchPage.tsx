@@ -7,11 +7,13 @@ import { db } from '../../db/schema';
 import { search, type SearchResult } from '../../lib/search';
 import { getSettings } from '../../db/settings';
 import { getCatalogs } from '../../db/garments';
+import { useNow } from '../../components/useNow';
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const deferred = useDeferredValue(query);
+  const now = useNow();
   const data = useLiveQuery(async () => {
     const [boxes, garments, compartments, wardrobes, catalogs] = await Promise.all([
       db.boxes.toArray(),
@@ -29,7 +31,10 @@ export function SearchPage() {
       userHeightCm,
     };
   }, []);
-  const results = useMemo(() => (data ? search(deferred, data) : []), [data, deferred]);
+  const results = useMemo(
+    () => (data ? search(deferred, { ...data, now }) : []),
+    [data, deferred, now],
+  );
 
   return (
     <section>
@@ -67,15 +72,36 @@ export function SearchPage() {
       )}
       <ul className="space-y-2">
         {results.map((r) => (
-          <ResultRow key={r.group ? `${r.box.id}:${r.group.key}` : `box-${r.box.id}`} r={r} />
+          <ResultRow key={r.group ? `g:${r.group.key}` : `box-${r.box?.id}`} r={r} />
         ))}
       </ul>
     </section>
   );
 }
 
+/** A garment out of the boxes: opens its card. */
+function OutRow({ r, group }: { r: SearchResult; group: NonNullable<SearchResult['group']> }) {
+  return (
+    <li className="flex overflow-hidden rounded-xl bg-white shadow-sm" data-testid="search-result">
+      <span className="w-2 shrink-0 bg-slate-300" aria-hidden="true" />
+      <Link to={`/capi/${group.sample.id}`} className="block min-h-14 flex-1 p-3">
+        <span className="font-semibold break-words">
+          {r.title}
+          {group.garments.length > 1 && (
+            <span className="ml-1 font-normal text-slate-600">×{group.garments.length}</span>
+          )}
+        </span>
+        <span className="block text-slate-800" data-testid="search-where">
+          {r.where}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function ResultRow({ r }: { r: SearchResult }) {
   const { title, group } = r;
+  if (!r.box) return group ? <OutRow r={r} group={group} /> : null;
   return (
     <li className="flex overflow-hidden rounded-xl bg-white shadow-sm" data-testid="search-result">
       <span className="w-2 shrink-0" style={{ backgroundColor: r.box.color }} aria-hidden="true" />

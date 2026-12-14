@@ -18,6 +18,7 @@ import { QrCode } from '../../components/QrCode';
 import { usePublicUrl, useSettings } from '../../db/settings';
 import { boxUrl } from '../../lib/qr';
 import { QuickAdd } from './QuickAdd';
+import { BoxHistory } from './BoxHistory';
 import { PhotoSection } from './PhotoSection';
 import { BoxEditForm } from './BoxEditForm';
 
@@ -134,6 +135,7 @@ export function BoxDetailPage() {
       >
         Aggiungi con le icone
       </Link>
+      <BoxHistory boxId={box.id} />
 
       {box.notes && !editing && (
         <p className="mt-4 rounded-xl bg-white p-3 text-sm whitespace-pre-line shadow-sm">

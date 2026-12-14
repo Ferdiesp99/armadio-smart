@@ -8,20 +8,22 @@ import { getSettings } from '../../db/settings';
 import { computeStats } from '../../lib/stats';
 import { seasonForMonth } from '../../lib/rotation';
 import { formatRelative } from '../../lib/time';
+import { GarmentStats } from './GarmentStats';
 
 const card = 'mb-4 rounded-xl bg-white p-4 shadow-sm';
 
 export function StatsPage() {
   const now = useNow();
   const data = useLiveQuery(async () => {
-    const [boxes, garments, moveLogs, compartments, settings] = await Promise.all([
+    const [boxes, garments, moveLogs, compartments, settings, garmentMoves] = await Promise.all([
       db.boxes.toArray(),
       db.garments.toArray(),
       db.moveLogs.toArray(),
       db.compartments.toArray(),
       getSettings(db),
+      db.garmentMoves.toArray(),
     ]);
-    return { boxes, garments, moveLogs, compartments, settings };
+    return { boxes, garments, moveLogs, compartments, settings, garmentMoves };
   }, []);
   const stats = useMemo(
     () =>
@@ -70,6 +72,15 @@ export function StatsPage() {
           ))}
         </ul>
       </div>
+
+      <GarmentStats
+        garments={data.garments}
+        moves={data.garmentMoves}
+        boxes={data.boxes}
+        compartments={data.compartments}
+        userHeightCm={data.settings.userHeightCm}
+        now={now}
+      />
 
       <div className={card}>
         <h2 className="mb-2 font-semibold">Box da verificare</h2>

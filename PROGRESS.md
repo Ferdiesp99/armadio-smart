@@ -65,6 +65,16 @@
 
 - [x] **M4 – Preleva e deposita**: pulsanti grandi «Preleva» e «Deposita» nella pagina della box. Preleva: selezione multipla (un tocco = un capo in più, pressione lunga o «Tutti» = tutto il gruppo), «Conferma» → fuori, toast «2 capi prelevati · Annulla». Deposita: prima i capi di questa box che sono fuori (pronti da riporre in testa), poi gli altri, con ricerca; avviso «Di solito sta in Calcio (A3 · centro)» con «Deposita qui comunque» e «Rendila la sua box». Bucato: «Da lavare» con un tocco, «Ho fatto il bucato» → pronti da riporre. Card «Fuori adesso» nella pagina iniziale con «Rimetti a posto» e riepilogo per box («D1·1: 2 capi, A3·1: 1 capo»). Ogni azione scrive un movimento, «Annulla» ripristina lo stato esatto, breve vibrazione. e2e dalla scansione reale del QR.
 
+- [x] **M5 – Storico e statistiche**: storico per capo (scheda) e per box («Ultimi 30 giorni: 2 prelievi» e ultimi movimenti). Statistiche: capi più usati, mai prelevati negli ultimi 6 mesi, distribuzione per tipo, colore e marca a barre HTML, box più aperte incrociate con le zone di comodità («Valuta di spostarla in un posto più comodo»). La ricerca globale trova anche i capi fuori («È fuori da 2 giorni · di solito in D1·1 Jeans 1»). Sezione README «Inventario e prelievi».
+
+### Definizione di fatto (inventario)
+
+- [x] M1–M5 completate, un commit per milestone
+- [x] Migrazione testata: conteggi identici box per box, ID delle box invariati, backup `pre-v3` creato; annullata se i conti non tornano
+- [x] e2e: QR → Preleva 2 → Annulla → Preleva → «Fuori adesso» mostra 2 → «Rimetti a posto»; deposito in un'altra box → avviso → «Deposita qui comunque»; aggiunta rapida «5 × T-shirt nera regular Nike» → «×5»; completamento guidato di 3 capi; import CSV con errore sulla riga giusta → correzione → importati; ricerca «felpa nera oversize»
+- [x] lint, test, test:e2e (iPhone 13, Pixel 7, iPhone SE per il layout) e build verdi; nessun overflow su iPhone SE, axe senza violazioni in tema chiaro e scuro anche sulle pagine nuove
+- [x] README: sezione «Inventario e prelievi»
+
 ## Checklist finale
 
 - [x] M1–M10 completate, più i 5 miglioramenti extra

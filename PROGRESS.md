@@ -61,6 +61,8 @@
 
 - [x] **M2 – Inventario**: nuova scheda «Capi» nella barra in basso (Mappa ed Elenco box unite sotto «Armadio»). Riga di riepilogo («96 capi · 95 nelle box · 1 fuori…»), ricerca a parole («felpa nera oversize»), chip combinabili con conteggi dal vivo (posizione, da completare, tipo, colore, vestibilità, marca, box) salvati nell'URL, elenco raggruppato per tipo con icona, campione di colore, posizione («A3 · centro», «Fuori da 2 giorni», «Da lavare») e «×N». Scheda del capo: foto, attributi a chip modificabili (per tutti gli uguali o solo per questo), box di casa, posizione, storico, azioni Preleva / Deposita / Da lavare / Elimina (con conferma) e «Annulla». Test unitari (filtri, conteggi, movimenti, annullamento) e di componente, e2e su iPhone e Android, nessun overflow su iPhone SE, axe in tema chiaro e scuro.
 
+- [x] **M3 – Inserimento veloce**: «Aggiungi capi» (anche dalla pagina della box, «Aggiungi con le icone») con griglia di icone per il tipo, campioni di colore, 3 chip di vestibilità, marca con suggerimenti, «Quanti uguali?» 1–20 e box di casa preselezionata; «Salva e aggiungi un altro simile» tiene tipo, marca e box. «Completa (N)» apre il completamento guidato a schermo intero: avanzamento «12 di 87», «Questi N sono uguali», «Avanti» o scorrimento a sinistra. «Importa CSV»: modello scaricabile (`tipo, colore, colore2, vestibilita, marca, taglia, tag, box, quantita, note`), file o testo incollato, anteprima riga per riga, errori chiari sulla riga giusta («Riga 3: colore «verdone» sconosciuto»), conferma e «Annulla». Confronto senza maiuscole e accenti, con sinonimi. Test unitari del CSV, test di componente delle tre pagine, e2e dei tre flussi.
+
 ## Checklist finale
 
 - [x] M1–M10 completate, più i 5 miglioramenti extra

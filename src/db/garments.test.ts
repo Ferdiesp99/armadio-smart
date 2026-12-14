@@ -8,6 +8,7 @@ import {
   deleteGarments,
   duplicateGarment,
   getCatalogs,
+  importGarmentRows,
   quickAddGarments,
   restoreGroup,
   saveCatalogs,
@@ -98,5 +99,42 @@ describe('+ e − su un gruppo', () => {
       [...before].sort((a, b) => a.id.localeCompare(b.id)),
     );
     await expect(duplicateGarment(db, 'nope')).rejects.toThrow();
+  });
+});
+
+describe('importGarmentRows', () => {
+  it('creates each row × quantity; rows without a colour are to complete', async () => {
+    const created = await importGarmentRows(
+      db,
+      [
+        {
+          line: 2,
+          typeId: 'tshirt',
+          colorId: 'nero',
+          brand: 'Nike',
+          tags: [],
+          homeBoxId: 'JE5H',
+          quantity: 3,
+        },
+        { line: 3, typeId: 'felpa', colorId: null, tags: ['uscita'], homeBoxId: null, quantity: 1 },
+      ],
+      5,
+    );
+    expect(created).toHaveLength(4);
+    expect(created[0]).toMatchObject({
+      typeId: 'tshirt',
+      brand: 'Nike',
+      homeBoxId: 'JE5H',
+      location: { kind: 'box', boxId: 'JE5H' },
+      incomplete: false,
+      createdAt: 5,
+    });
+    expect(created[0]).not.toHaveProperty('line');
+    expect(created[0]).not.toHaveProperty('quantity');
+    expect(created[3]).toMatchObject({
+      location: { kind: 'out' },
+      incomplete: true,
+      tags: ['uscita'],
+    });
   });
 });

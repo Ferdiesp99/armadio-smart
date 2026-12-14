@@ -37,6 +37,8 @@ function ChipRow({ label, children }: { label: string; children: ReactNode[] }) 
   );
 }
 
+const linkButton = 'inline-flex min-h-12 items-center rounded-lg border px-4 font-semibold';
+
 /** Chip count; read as "Nome: 3" by screen readers. */
 function Count({ n }: { n: number }) {
   return (
@@ -95,6 +97,7 @@ export function InventoryPage() {
   const brandCounts = counts('brands');
   const locationCounts = counts('locations');
   const boxCounts = counts('boxIds');
+  const allIncomplete = garments.filter((g) => g.incomplete).length;
   const toComplete = incompleteCount(garments, { ...effective, incomplete: false }, catalogs);
   const sortedBoxes = [...places.boxes].sort((a, b) =>
     a.label.localeCompare(b.label, 'it', { numeric: true }),
@@ -107,6 +110,22 @@ export function InventoryPage() {
       <p className="mb-2 text-sm text-slate-700" data-testid="inventory-summary">
         {summaryLine(summarize(garments))}
       </p>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Link
+          to="/capi/nuovo"
+          className={`${linkButton} border-brand-600 bg-brand-600 text-on-accent`}
+        >
+          Aggiungi capi
+        </Link>
+        {allIncomplete > 0 && (
+          <Link to="/capi/completa" className={`${linkButton} border-slate-300 bg-white`}>
+            Completa ({allIncomplete})
+          </Link>
+        )}
+        <Link to="/capi/importa" className={`${linkButton} border-slate-300 bg-white`}>
+          Importa CSV
+        </Link>
+      </div>
 
       <form
         role="search"

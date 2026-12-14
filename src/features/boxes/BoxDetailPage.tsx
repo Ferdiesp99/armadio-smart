@@ -114,6 +114,12 @@ export function BoxDetailPage() {
         </ul>
       )}
       <QuickAdd boxId={box.id} />
+      <Link
+        to={`/capi/nuovo?box=${box.id}`}
+        className="mt-2 inline-flex min-h-12 items-center rounded-lg border border-slate-300 bg-white px-4 font-medium"
+      >
+        Aggiungi con le icone
+      </Link>
 
       {box.notes && !editing && (
         <p className="mt-4 rounded-xl bg-white p-3 text-sm whitespace-pre-line shadow-sm">

@@ -4,6 +4,7 @@ import { db as appDb } from './schema';
 import type { Garment, GarmentLocation } from './types';
 import { UndoConflictError } from './actions';
 import { DEFAULT_CATALOGS, normalizeCatalogs, OTHER_TYPE_ID, type Catalogs } from '../lib/catalog';
+import type { CsvGarmentRow } from '../lib/csv';
 import { parseQuickGarment } from '../lib/garmentQuery';
 import { identityKey } from '../lib/garments';
 import { uid } from '../lib/id';
@@ -29,7 +30,7 @@ export async function saveCatalogs(db: ArmadioDB, catalogs: Catalogs): Promise<v
 
 /** Attributes chosen when adding garments. */
 export type GarmentAttrs = Pick<Garment, 'typeId' | 'colorId' | 'tags'> &
-  Partial<Pick<Garment, 'color2Id' | 'fit' | 'brand' | 'size' | 'notes'>>;
+  Partial<Pick<Garment, 'color2Id' | 'fit' | 'brand' | 'size' | 'notes' | 'incomplete'>>;
 
 /** Garments in a box change its contents: the box counts as checked now. */
 async function touchBoxes(
@@ -62,7 +63,7 @@ export async function addGarments(
   const n = Math.min(MAX_ADD, Math.max(1, Math.floor(count)));
   const location: GarmentLocation =
     where.location ?? (where.homeBoxId ? { kind: 'box', boxId: where.homeBoxId } : { kind: 'out' });
-  const { typeId, colorId, tags, ...optional } = attrs;
+  const { typeId, colorId, tags, incomplete = false, ...optional } = attrs;
   const created = Array.from({ length: n }, (): Garment => ({
     id: uid(),
     typeId,
@@ -71,7 +72,7 @@ export async function addGarments(
     ...clean({ ...optional, brand: optional.brand?.trim(), size: optional.size?.trim() }),
     homeBoxId: where.homeBoxId,
     location,
-    incomplete: false,
+    incomplete,
     createdAt: now,
     updatedAt: now,
   }));
@@ -248,4 +249,26 @@ export function useGarmentsInBox(boxId: string): Garment[] | undefined {
 /** All garments, live. */
 export function useGarments(): Garment[] | undefined {
   return useLiveQuery(() => appDb.garments.toArray(), []);
+}
+
+/** Rows of a checked CSV: each becomes `quantity` identical garments, all in one transaction. */
+export async function importGarmentRows(
+  db: ArmadioDB,
+  rows: readonly CsvGarmentRow[],
+  now = Date.now(),
+): Promise<Garment[]> {
+  return db.transaction('rw', [db.garments, db.boxes], async () => {
+    const out: Garment[] = [];
+    for (const row of rows) {
+      const attrs: GarmentAttrs & Partial<CsvGarmentRow> = {
+        ...row,
+        incomplete: row.colorId === null,
+      };
+      delete attrs.line;
+      delete attrs.quantity;
+      delete attrs.homeBoxId;
+      out.push(...(await addGarments(db, attrs, row.quantity, { homeBoxId: row.homeBoxId }, now)));
+    }
+    return out;
+  });
 }

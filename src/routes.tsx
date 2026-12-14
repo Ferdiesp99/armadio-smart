@@ -4,6 +4,9 @@ import { MapPage } from './features/map/MapPage';
 import { SearchPage } from './features/search/SearchPage';
 import { InventoryPage } from './features/inventory/InventoryPage';
 import { GarmentPage } from './features/inventory/GarmentPage';
+import { AddGarmentPage } from './features/inventory/AddGarmentPage';
+import { CompletePage } from './features/inventory/CompletePage';
+import { ImportCsvPage } from './features/inventory/ImportCsvPage';
 import { ScanPage } from './features/scan/ScanPage';
 import { BoxesPage } from './features/boxes/BoxesPage';
 import { BoxDetailPage } from './features/boxes/BoxDetailPage';
@@ -33,6 +36,9 @@ export const routes: RouteObject[] = [
       },
       { path: 'aggiornamento', element: <LayoutUpdatePage /> },
       { path: 'capi', element: <InventoryPage /> },
+      { path: 'capi/nuovo', element: <AddGarmentPage /> },
+      { path: 'capi/completa', element: <CompletePage /> },
+      { path: 'capi/importa', element: <ImportCsvPage /> },
       { path: 'capi/:garmentId', element: <GarmentPage /> },
       { path: 'cerca', element: <SearchPage /> },
       // English aliases used by the home-screen shortcuts and old links.

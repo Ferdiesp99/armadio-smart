@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ArmadioDB } from './schema';
 import { resetToSampleData, seedIfNeeded } from './seed';
-import { buildSeedData } from './seedData';
+import { buildSeedData, buildSeedItems } from './seedData';
 import { freshDb } from '../test/db';
 import { findConflicts } from '../lib/positions';
 
 let db: ArmadioDB;
+const SEED_GARMENTS = buildSeedItems(0).reduce((s, i) => s + i.quantity, 0);
 afterEach(async () => {
   await db.delete();
 });
@@ -17,7 +18,8 @@ describe('seed', () => {
     expect(await db.wardrobes.count()).toBe(1);
     expect(await db.compartments.count()).toBe(12);
     expect(await db.boxes.count()).toBe(12);
-    expect(await db.items.count()).toBe(15);
+    expect(await db.garments.count()).toBe(SEED_GARMENTS);
+    expect(SEED_GARMENTS).toBe(96);
     const wardrobe = await db.wardrobes.toArray();
     expect(wardrobe[0]?.name).toBe('Armadio camera');
   });
@@ -25,11 +27,10 @@ describe('seed', () => {
   it('is idempotent: a second run writes nothing', async () => {
     db = await freshDb();
     await seedIfNeeded(db, 1000);
-    await db.items.update('JE5H-1', { quantity: 11 });
+    await db.garments.delete('JE5H-1-1');
     expect(await seedIfNeeded(db, 2000)).toBe(false);
     expect(await db.boxes.count()).toBe(12);
-    expect(await db.items.count()).toBe(15);
-    expect((await db.items.get('JE5H-1'))?.quantity).toBe(11);
+    expect(await db.garments.count()).toBe(SEED_GARMENTS - 1);
   });
 
   it('runs safely when called concurrently', async () => {
@@ -67,7 +68,7 @@ describe('seed', () => {
       frequency: 'rare',
       season: 'winter',
     });
-    expect(await db.items.where('boxId').equals('RI4Z').count()).toBe(0);
+    expect(await db.garments.where('location.boxId').equals('RI4Z').count()).toBe(0);
     const comps = await db.compartments.orderBy('order').toArray();
     expect(comps.find((c) => c.id === 'D1')).toMatchObject({
       code: 'D1',
@@ -102,11 +103,13 @@ describe('seed', () => {
       slot: null,
     });
     await db.moveLogs.add({ id: 'l1', boxId: 'PA7K', from: 'a', to: 'b', at: 1 });
-    await db.items.update('JE5H-1', { quantity: 1 });
+    await db.garments.bulkDelete(['JE5H-1-1', 'JE5H-1-2']);
+    await db.garmentMoves.add({ id: 'g1', garmentId: 'JE5H-1-3', action: 'withdraw', at: 1 });
     await resetToSampleData(db);
     expect((await db.boxes.toArray()).map((b) => b.id).sort()).toEqual(ids);
     expect(await db.moveLogs.count()).toBe(0);
-    expect((await db.items.get('JE5H-1'))?.quantity).toBe(5);
+    expect(await db.garmentMoves.count()).toBe(0);
+    expect(await db.garments.where('location.boxId').equals('JE5H').count()).toBe(5);
   });
 });
 
@@ -116,6 +119,6 @@ describe('buildSeedData', () => {
     expect(findConflicts(data.boxes, data.compartments)).toEqual([]);
     expect(new Set(data.boxes.map((b) => b.id)).size).toBe(12);
     expect(new Set(data.boxes.map((b) => b.label)).size).toBe(12);
-    expect(new Set(data.items.map((i) => i.id)).size).toBe(data.items.length);
+    expect(new Set(data.garments.map((g) => g.id)).size).toBe(data.garments.length);
   });
 });

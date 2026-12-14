@@ -23,13 +23,16 @@ export const EXPORT_MESSAGE: Record<DeliveryResult, string> = {
   cancelled: 'Condivisione annullata: nessun backup salvato.',
 };
 
-/** Shares or downloads the automatic backup taken before the real-wardrobe update. */
-export async function exportPreUpdateBackupFile(backup: StoredBackup): Promise<DeliveryResult> {
+/**
+ * Shares or downloads an automatic backup taken before an update.
+ * `label` names the update in the file name, e.g. "pre-aggiornamento" or "pre-inventario".
+ */
+export async function exportPreUpdateBackupFile(
+  backup: StoredBackup,
+  label = 'pre-aggiornamento',
+): Promise<DeliveryResult> {
   const data = await exportPreUpdateBackup(backup);
-  const name = backupFileName(new Date(backup.createdAt)).replace(
-    '.json',
-    '-pre-aggiornamento.json',
-  );
+  const name = backupFileName(new Date(backup.createdAt)).replace('.json', `-${label}.json`);
   const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
-  return shareOrDownload(file, 'Backup pre-aggiornamento Armadio Smart');
+  return shareOrDownload(file, `Backup ${label} Armadio Smart`);
 }

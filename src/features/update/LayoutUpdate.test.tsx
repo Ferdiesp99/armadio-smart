@@ -4,36 +4,23 @@ import userEvent from '@testing-library/user-event';
 import { db } from '../../db/schema';
 import { resetToSampleData } from '../../db/seed';
 import { LAYOUT_UPDATE_KEY, PRE_UPDATE_BACKUP_ID } from '../../db/migrations';
-import { reapplyRealLayout } from '../../db/preUpdate';
-import { buildLegacySeedData, buildLegacyV2Data } from '../../test/legacySeed';
+import { reapplyRealLayout, restorePreUpdateBackup } from '../../db/preUpdate';
+import { buildLegacySeedData, type LegacySeedData } from '../../test/legacySeed';
 import { renderApp } from '../../test/render';
 
 /** The app database as right after the automatic update from the old sample data. */
-async function simulateUpdate() {
-  const legacy = buildLegacyV2Data(1);
-  await db.transaction(
-    'rw',
-    [db.wardrobes, db.compartments, db.boxes, db.items, db.moveLogs],
-    async () => {
-      await Promise.all([
-        db.compartments.clear(),
-        db.boxes.clear(),
-        db.items.clear(),
-        db.moveLogs.clear(),
-      ]);
-      await db.wardrobes.bulkPut(legacy.wardrobes);
-      await db.compartments.bulkPut(legacy.compartments);
-      await db.boxes.bulkPut(legacy.boxes);
-      await db.items.bulkPut(legacy.items);
-    },
-  );
+async function simulateUpdate(change: (raw: LegacySeedData) => void = () => {}) {
   const raw = buildLegacySeedData(1);
+  change(raw);
   await db.backups.put({
     id: PRE_UPDATE_BACKUP_ID,
     createdAt: new Date(2026, 11, 1).getTime(),
     schemaVersion: 1,
     data: { ...raw, moveLogs: [], meta: [] },
   });
+  // The old data first, then the update applied on them.
+  await restorePreUpdateBackup(db, 5);
+  await db.meta.delete(LAYOUT_UPDATE_KEY);
   await reapplyRealLayout(db, 10);
 }
 
@@ -75,21 +62,10 @@ describe('Armadio aggiornato', () => {
 
   it('lists the boxes sent outside and leads to the labels to reprint', async () => {
     const user = userEvent.setup();
-    await resetToSampleData(db);
-    await simulateUpdate();
-    await db.meta.delete(LAYOUT_UPDATE_KEY);
-    // Start again from the old data with a renamed box.
-    await db.backups.clear();
-    const legacy = buildLegacyV2Data(1);
-    await db.transaction('rw', [db.compartments, db.boxes, db.items], async () => {
-      await Promise.all([db.compartments.clear(), db.boxes.clear(), db.items.clear()]);
-      await db.compartments.bulkPut(legacy.compartments);
-      await db.boxes.bulkPut(
-        legacy.boxes.map((b) => (b.id === 'CA3M' ? { ...b, name: 'Pallone' } : b)),
-      );
-      await db.items.bulkPut(legacy.items);
+    await simulateUpdate((raw) => {
+      const calcio = raw.boxes.find((x) => x.id === 'CA3M');
+      if (calcio) calcio.name = 'Pallone';
     });
-    await reapplyRealLayout(db, 10);
     const { router } = renderApp('/aggiornamento');
     expect(
       await screen.findByRole('region', { name: 'Box messe «Fuori dall’armadio»' }),

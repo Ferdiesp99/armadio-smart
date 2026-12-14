@@ -10,7 +10,7 @@ beforeEach(async () => {
 });
 
 describe('SearchPage', () => {
-  it('shows where an item is and how many boxes to move', async () => {
+  it('shows where a garment is and how many boxes to move', async () => {
     const user = userEvent.setup();
     renderApp('/cerca');
     await user.type(screen.getByLabelText('Cerca un capo o una box'), 'jeans');
@@ -26,7 +26,7 @@ describe('SearchPage', () => {
     const { router } = renderApp('/cerca?q=neve');
     const results = await screen.findAllByTestId('search-result');
     expect(results).toHaveLength(3);
-    await user.click(screen.getByRole('link', { name: /guanti neve/ }));
+    await user.click(screen.getByRole('link', { name: /^Guanti×1/ }));
     await waitFor(() => expect(router.state.location.search).toBe('?evidenzia=NE9V'));
     const tile = await screen.findByText('Neve');
     expect(tile.closest('[data-box-id]')?.className).toContain('ring-amber-500');

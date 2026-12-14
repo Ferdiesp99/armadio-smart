@@ -1,6 +1,15 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Box, Compartment, Item, Meta, MoveLog, StoredBackup, Wardrobe } from './types';
-import { upgradeToV2 } from './migrations';
+import type {
+  Box,
+  Compartment,
+  Garment,
+  GarmentMove,
+  Meta,
+  MoveLog,
+  StoredBackup,
+  Wardrobe,
+} from './types';
+import { upgradeToV2, upgradeToV3 } from './migrations';
 
 export const DB_NAME = 'armadio-smart';
 
@@ -12,7 +21,8 @@ export class ArmadioDB extends Dexie {
   wardrobes!: EntityTable<Wardrobe, 'id'>;
   compartments!: EntityTable<Compartment, 'id'>;
   boxes!: EntityTable<Box, 'id'>;
-  items!: EntityTable<Item, 'id'>;
+  garments!: EntityTable<Garment, 'id'>;
+  garmentMoves!: EntityTable<GarmentMove, 'id'>;
   moveLogs!: EntityTable<MoveLog, 'id'>;
   meta!: EntityTable<Meta, 'key'>;
   backups!: EntityTable<StoredBackup, 'id'>;
@@ -41,6 +51,30 @@ export class ArmadioDB extends Dexie {
             compartments: tx.table('compartments'),
             boxes: tx.table('boxes'),
             items: tx.table('items'),
+            moveLogs: tx.table('moveLogs'),
+            meta: tx.table('meta'),
+            backups: tx.table('backups'),
+          },
+          Date.now(),
+        ),
+      );
+    // v3: single garments instead of "name ×N" items. Backup first; `items` is dropped only
+    // after the garments have been counted box by box (see upgradeToV3).
+    this.version(3)
+      .stores({
+        items: null,
+        garments: 'id, typeId, colorId, homeBoxId, location.kind, location.boxId, updatedAt',
+        garmentMoves: 'id, garmentId, at, fromBoxId, toBoxId',
+      })
+      .upgrade((tx) =>
+        upgradeToV3(
+          {
+            wardrobes: tx.table('wardrobes'),
+            compartments: tx.table('compartments'),
+            boxes: tx.table('boxes'),
+            items: tx.table('items'),
+            garments: tx.table('garments'),
+            garmentMoves: tx.table('garmentMoves'),
             moveLogs: tx.table('moveLogs'),
             meta: tx.table('meta'),
             backups: tx.table('backups'),

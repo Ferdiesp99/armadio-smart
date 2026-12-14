@@ -6,22 +6,25 @@ import { PageHeader } from '../../components/PageHeader';
 import { db } from '../../db/schema';
 import { search, type SearchResult } from '../../lib/search';
 import { getSettings } from '../../db/settings';
+import { getCatalogs } from '../../db/garments';
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const deferred = useDeferredValue(query);
   const data = useLiveQuery(async () => {
-    const [boxes, items, compartments, wardrobes] = await Promise.all([
+    const [boxes, garments, compartments, wardrobes, catalogs] = await Promise.all([
       db.boxes.toArray(),
-      db.items.toArray(),
+      db.garments.toArray(),
       db.compartments.toArray(),
       db.wardrobes.toArray(),
+      getCatalogs(db),
     ]);
     const { userHeightCm } = await getSettings(db);
     return {
       boxes,
-      items,
+      garments,
+      catalogs,
       compartments: withWardrobeNames(compartments, wardrobes),
       userHeightCm,
     };
@@ -64,7 +67,7 @@ export function SearchPage() {
       )}
       <ul className="space-y-2">
         {results.map((r) => (
-          <ResultRow key={r.item?.id ?? `box-${r.box.id}`} r={r} />
+          <ResultRow key={r.group ? `${r.box.id}:${r.group.key}` : `box-${r.box.id}`} r={r} />
         ))}
       </ul>
     </section>
@@ -72,7 +75,7 @@ export function SearchPage() {
 }
 
 function ResultRow({ r }: { r: SearchResult }) {
-  const title = r.item ? r.item.name : r.box.name;
+  const { title, group } = r;
   return (
     <li className="flex overflow-hidden rounded-xl bg-white shadow-sm" data-testid="search-result">
       <span className="w-2 shrink-0" style={{ backgroundColor: r.box.color }} aria-hidden="true" />
@@ -80,18 +83,20 @@ function ResultRow({ r }: { r: SearchResult }) {
         <span className="flex items-baseline justify-between gap-2">
           <span className="font-semibold break-words">
             {title}
-            {r.item && <span className="ml-1 font-normal text-slate-600">×{r.item.quantity}</span>}
+            {group && (
+              <span className="ml-1 font-normal text-slate-600">×{group.garments.length}</span>
+            )}
           </span>
           <span className="shrink-0 text-sm text-slate-600">
-            {r.box.label} · {r.item ? r.box.name : 'box'}
+            {r.box.label} · {group ? r.box.name : 'box'}
           </span>
         </span>
         <span className="block text-slate-800" data-testid="search-where">
           {r.where}
         </span>
-        {r.field === 'tag' && r.item && (
+        {r.field === 'tag' && group && (
           <span className="block text-xs text-slate-600">
-            {r.item.tags.map((t) => `#${t}`).join(' ')}
+            {group.sample.tags.map((t) => `#${t}`).join(' ')}
           </span>
         )}
       </Link>

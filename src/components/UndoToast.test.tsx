@@ -16,34 +16,33 @@ afterEach(() => {
 const toast = () => screen.findByTestId('undo-toast');
 
 describe('undo toast', () => {
-  it('undoes a burst of quantity changes back to the start', async () => {
+  const inCalcio = async () =>
+    (await db.garments.where('location.boxId').equals('CA3M').toArray()).filter(
+      (g) => g.typeId === 'maglia-calcio',
+    );
+
+  it('undoes a burst of "+" back to the start', async () => {
     const user = userEvent.setup();
     renderApp('/box/CA3M');
-    const item = (await db.items.where('boxId').equals('CA3M').first())!;
-    const plus = await screen.findByRole('button', { name: `Aumenta ${item.name}` });
+    const before = await inCalcio();
+    const plus = await screen.findByRole('button', { name: 'Aumenta Maglia calcio' });
     await user.click(plus);
-    await waitFor(async () =>
-      expect((await db.items.get(item.id))!.quantity).toBe(item.quantity + 1),
-    );
+    await waitFor(async () => expect(await inCalcio()).toHaveLength(before.length + 1));
     await user.click(plus);
-    expect(await toast()).toHaveTextContent(`${item.name}: ora ×${item.quantity + 2}`);
+    expect(await toast()).toHaveTextContent(`Maglia calcio: ora ×${before.length + 2}`);
     await user.click(within(await toast()).getByRole('button', { name: 'Annulla' }));
-    expect(await toast()).toHaveTextContent('Annullato.');
-    expect((await db.items.get(item.id))!.quantity).toBe(item.quantity);
+    await waitFor(async () => expect(await toast()).toHaveTextContent('Annullato.'));
+    expect(await inCalcio()).toEqual(before);
   });
 
-  it('undoes a deleted item', async () => {
+  it('undoes a removed garment', async () => {
     const user = userEvent.setup();
     renderApp('/box/CA3M');
-    const item = (await db.items.where('boxId').equals('CA3M').first())!;
-    await user.click(await screen.findByRole('button', { name: `Modifica ${item.name}` }));
-    await user.click(screen.getByRole('button', { name: 'Elimina capo' }));
-    expect(await toast()).toHaveTextContent(`«${item.name}» eliminato.`);
+    const before = await inCalcio();
+    await user.click(await screen.findByRole('button', { name: 'Diminuisci Maglia calcio' }));
+    expect(await toast()).toHaveTextContent(`Maglia calcio: ora ×${before.length - 1}`);
     await user.click(within(await toast()).getByRole('button', { name: 'Annulla' }));
-    await waitFor(async () => expect(await db.items.get(item.id)).toEqual(item));
-    expect(
-      await screen.findByRole('button', { name: `Modifica ${item.name}` }),
-    ).toBeInTheDocument();
+    await waitFor(async () => expect(await inCalcio()).toEqual(before));
   });
 
   it('undoes a move from the map', async () => {
@@ -61,8 +60,7 @@ describe('undo toast', () => {
   it('explains when the undo is no longer possible', async () => {
     const user = userEvent.setup();
     renderApp('/box/CA3M');
-    const item = (await db.items.where('boxId').equals('CA3M').first())!;
-    await user.click(await screen.findByRole('button', { name: `Aumenta ${item.name}` }));
+    await user.click(await screen.findByRole('button', { name: 'Diminuisci Maglia calcio' }));
     await toast();
     await act(() => db.boxes.delete('CA3M'));
     await user.click(within(await toast()).getByRole('button', { name: 'Annulla' }));
@@ -76,8 +74,7 @@ describe('undo toast', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderApp('/box/CA3M');
-    const item = (await db.items.where('boxId').equals('CA3M').first())!;
-    await user.click(await screen.findByRole('button', { name: `Aumenta ${item.name}` }));
+    await user.click(await screen.findByRole('button', { name: 'Aumenta Maglia calcio' }));
     await toast();
     act(() => vi.advanceTimersByTime(UNDO_TIMEOUT_MS + 100));
     expect(screen.queryByTestId('undo-toast')).not.toBeInTheDocument();

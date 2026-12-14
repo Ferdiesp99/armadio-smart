@@ -23,7 +23,8 @@ test('da telefono: condividi il backup e importalo da «Trasferisci i dati», fo
   });
 
   await page.goto('/#/box/JE5H');
-  await page.getByRole('button', { name: 'Aumenta jeans' }).click();
+  await page.getByRole('button', { name: 'Aumenta Jeans' }).click();
+  await expect(page.getByTestId('quantity')).toHaveText('×6');
   await page
     .locator('input[type=file]')
     .setInputFiles({ name: 'f.png', mimeType: 'image/png', buffer: PNG });

@@ -91,19 +91,21 @@ describe('BackupSection', () => {
   it('previews counts and imports in replace mode after confirmation', async () => {
     const user = userEvent.setup({ applyAccept: false });
     const backup = await exportBackup(db);
-    await db.items.update('JE5H-1', { quantity: 1 });
+    await db.garments.bulkDelete(['JE5H-1-1', 'JE5H-1-2']);
     renderApp('/impostazioni');
     await screen.findByText('Backup');
     await upload(user, JSON.stringify(backup));
     const preview = await screen.findByTestId('import-preview');
-    expect(preview).toHaveTextContent('Contiene: 12 vani, 12 box, 15 capi, 0 foto, 0 spostamenti.');
+    expect(preview).toHaveTextContent(
+      'Contiene: 12 vani, 12 box, 96 capi, 0 foto, 0 spostamenti di box, 0 movimenti dei capi.',
+    );
     await user.click(within(preview).getByRole('radio', { name: /Sostituisci/ }));
     await user.click(within(preview).getByRole('button', { name: 'Importa' }));
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Sostituisci' }),
     );
     expect(await screen.findByText('Backup importato.')).toBeInTheDocument();
-    expect((await db.items.get('JE5H-1'))?.quantity).toBe(5);
+    expect(await db.garments.where('location.boxId').equals('JE5H').count()).toBe(5);
   });
 
   it('shows validation errors for bad files', async () => {

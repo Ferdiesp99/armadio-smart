@@ -55,8 +55,10 @@ describe('voice dictation', () => {
     expect(rec).toMatchObject({ lang: 'it-IT', started: true, interimResults: false });
     expect(screen.getByText(/In ascolto/)).toBeInTheDocument();
     act(() => rec.say('tre calzini'));
-    expect(await screen.findByText('Aggiunto: calzini ×3')).toBeInTheDocument();
-    await waitFor(async () => expect(await db.items.where('boxId').equals('RI4Z').count()).toBe(1));
+    expect(await screen.findByText('Aggiunti 3 × Calze')).toBeInTheDocument();
+    await waitFor(async () =>
+      expect(await db.garments.where('location.boxId').equals('RI4Z').count()).toBe(3),
+    );
   });
 
   it('explains a denied microphone', async () => {

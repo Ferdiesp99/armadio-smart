@@ -86,6 +86,54 @@ export interface Item {
   updatedAt: number;
 }
 
+export type Fit = 'oversize' | 'regular' | 'slim';
+
+/** Where a garment is now. */
+export type GarmentLocation =
+  | { kind: 'box'; boxId: string }
+  /** Taken out, in use. */
+  | { kind: 'out' }
+  /** To be washed. */
+  | { kind: 'laundry' }
+  /** Washed, waiting to be put back in its box. */
+  | { kind: 'ready' }
+  /** Hanging in zone G. */
+  | { kind: 'hanging' };
+
+/** A single physical garment. Identical garments are grouped only in the lists. */
+export interface Garment {
+  id: string;
+  typeId: string;
+  /** Main colour; null until set (garments created by the migration). */
+  colorId: string | null;
+  color2Id?: string;
+  fit?: Fit;
+  brand?: string;
+  size?: string;
+  tags: string[];
+  notes?: string;
+  photoBlob?: Blob;
+  /** The box where it usually lives. */
+  homeBoxId: string | null;
+  location: GarmentLocation;
+  /** Created by the migration from an old item: colour, fit and brand to fill in. */
+  incomplete: boolean;
+  createdAt: number;
+  updatedAt: number;
+  lastMovedAt?: number;
+}
+
+export type GarmentAction = 'withdraw' | 'deposit' | 'laundry' | 'hang' | 'relocate';
+
+export interface GarmentMove {
+  id: string;
+  garmentId: string;
+  action: GarmentAction;
+  fromBoxId?: string;
+  toBoxId?: string;
+  at: number;
+}
+
 export interface MoveLog {
   id: string;
   boxId: string;
@@ -118,7 +166,10 @@ export interface StoredBackup {
     wardrobes: unknown[];
     compartments: unknown[];
     boxes: unknown[];
-    items: unknown[];
+    /** Old item records (schema 1 and 2). */
+    items?: unknown[];
+    garments?: unknown[];
+    garmentMoves?: unknown[];
     moveLogs: unknown[];
     meta: unknown[];
   };

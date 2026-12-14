@@ -14,15 +14,32 @@ import { DEFAULT_SETTINGS } from './settings';
 const seed = buildSeedData(0);
 const file = (): BackupFile => ({
   app: BACKUP_APP,
-  format: 1,
+  format: 3,
   exportedAt: 5,
-  data: { ...structuredClone(seed), moveLogs: [], settings: DEFAULT_SETTINGS },
+  data: {
+    wardrobes: structuredClone(seed.wardrobes),
+    compartments: structuredClone(seed.compartments),
+    boxes: structuredClone(seed.boxes),
+    garments: structuredClone(seed.garments),
+    garmentMoves: [],
+    moveLogs: [],
+    settings: DEFAULT_SETTINGS,
+  },
 });
+const TOTAL = seed.items.reduce((s, i) => s + i.quantity, 0);
 
 describe('validateBackup', () => {
-  it('accepts a valid file and counts records', () => {
+  it('accepts a valid file and counts records, photos of boxes and garments', () => {
     const f = file();
     f.data.boxes[0]!.photoBase64 = 'AAAA';
+    f.data.garments[0]!.photoBase64 = 'AAAA';
+    f.data.garmentMoves.push({
+      id: 'm',
+      garmentId: 'x',
+      action: 'withdraw',
+      fromBoxId: 'b',
+      at: 1,
+    });
     const r = validateBackup(f);
     expect(r.ok).toBe(true);
     if (r.ok) {
@@ -30,11 +47,43 @@ describe('validateBackup', () => {
         wardrobes: 1,
         compartments: 3,
         boxes: 9,
-        items: 14,
-        photos: 1,
+        garments: TOTAL,
+        photos: 2,
         moveLogs: 0,
+        garmentMoves: 1,
       });
     }
+  });
+
+  it('converts the items of older files (format 1 and 2) to single garments', () => {
+    for (const format of [1, 2]) {
+      const old = {
+        app: BACKUP_APP,
+        format,
+        exportedAt: 7,
+        data: { ...structuredClone(seed), garments: undefined, moveLogs: [], settings: {} },
+      };
+      const r = validateBackup(JSON.parse(JSON.stringify(old)));
+      expect(r.ok).toBe(true);
+      if (r.ok) {
+        expect(r.counts.garments).toBe(TOTAL);
+        expect(r.counts.garmentMoves).toBe(0);
+        expect(r.file.data.garments.find((g) => g.id === 'LA4X-1-12')).toMatchObject({
+          typeId: 'tshirt',
+          tags: ['lavoro'],
+          incomplete: true,
+          homeBoxId: 'LA4X',
+          location: { kind: 'box', boxId: 'LA4X' },
+          createdAt: 7,
+        });
+      }
+    }
+    const bad = {
+      app: BACKUP_APP,
+      format: 2,
+      data: { ...structuredClone(seed), items: [{}], moveLogs: [] },
+    };
+    expect(validateBackup(bad)).toMatchObject({ ok: false, errors: ['1 capi non validi.'] });
   });
 
   it('rejects other files and versions', () => {
@@ -55,22 +104,40 @@ describe('validateBackup', () => {
 
   it('reports missing lists and invalid records', () => {
     const f = file() as unknown as { data: Record<string, unknown> };
-    delete f.data.items;
+    delete f.data.garments;
     (f.data.boxes as Record<string, unknown>[])[0]!.frequency = 'sometimes';
+    (f.data.garmentMoves as unknown[]).push({ id: 'm', action: 'fly' });
     const r = validateBackup(f);
-    expect(r).toEqual({ ok: false, errors: ['1 box non validi.', 'Manca l’elenco «capi».'] });
+    expect(r).toEqual({
+      ok: false,
+      errors: ['1 box non validi.', 'Manca l’elenco «capi».', '1 movimenti dei capi non validi.'],
+    });
+    const g = file();
+    g.data.garments[0] = { ...g.data.garments[0]!, fit: 'baggy' as 'slim' };
+    g.data.garments[1] = { ...g.data.garments[1]!, location: { kind: 'moon' } as never };
+    expect(validateBackup(g)).toMatchObject({ ok: false, errors: ['2 capi non validi.'] });
   });
 
   it('reports duplicates, orphans and position conflicts', () => {
     const f = file();
-    f.data.items.push({ ...f.data.items[0]!, id: 'zz', boxId: 'GONE' });
+    f.data.garments.push({
+      ...f.data.garments[0]!,
+      id: 'zz',
+      location: { kind: 'box', boxId: 'GONE' },
+    });
+    f.data.garments.push({
+      ...f.data.garments[0]!,
+      id: 'zy',
+      homeBoxId: 'GONE',
+      location: { kind: 'out' },
+    });
     f.data.boxes[1]!.slot = { row: 0, col: 0 };
     f.data.boxes[2]!.slot = { row: 7, col: 0 };
     const r = validateBackup(f);
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.errors).toEqual([
-        '1 capi appartengono a box inesistenti.',
+        '2 capi appartengono a box inesistenti.',
         'Due box nella stessa posizione (A2).',
         'La box A3 ha una posizione non valida.',
       ]);

@@ -6,20 +6,21 @@ const PNG = Buffer.from(
   'base64',
 );
 
-test('"+1" su un capo persiste dopo un reload', async ({ page }) => {
+test('"+1" su un gruppo di capi persiste dopo un reload', async ({ page }) => {
   await page.goto('/#/box/JE5H');
-  await expect(page.getByTestId('quantity')).toHaveText('5');
-  await page.getByRole('button', { name: 'Aumenta jeans' }).click();
-  await expect(page.getByTestId('quantity')).toHaveText('6');
+  await expect(page.getByTestId('quantity')).toHaveText('×5');
+  await page.getByRole('button', { name: 'Aumenta Jeans' }).click();
+  await expect(page.getByTestId('quantity')).toHaveText('×6');
   await page.reload();
-  await expect(page.getByTestId('quantity')).toHaveText('6');
+  await expect(page.getByTestId('quantity')).toHaveText('×6');
 });
 
 test('aggiunta rapida e foto compressa salvata', async ({ page }) => {
   await page.goto('/#/box/RI4Z');
-  await page.getByLabel('Aggiungi un capo').fill('calzini ×3');
+  await page.getByLabel('Aggiungi un capo').fill('calzini bianchi ×3');
   await page.getByRole('button', { name: 'Aggiungi', exact: true }).click();
-  await expect(page.getByText('Aggiunto: calzini ×3')).toBeVisible();
+  await expect(page.getByText('Aggiunti 3 × Calze bianche')).toBeVisible();
+  await expect(page.getByTestId('quantity')).toHaveText('×3');
 
   await page.locator('input[type=file]').setInputFiles({
     name: 'foto.png',

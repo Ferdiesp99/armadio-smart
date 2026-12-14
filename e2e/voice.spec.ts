@@ -24,7 +24,7 @@ test('dettatura vocale aggiunge un capo (API simulata)', async ({ page }) => {
   });
   await page.goto('/#/box/RI4Z');
   await page.getByRole('button', { name: 'Detta un capo' }).click();
-  await expect(page.getByText('Aggiunto: cinture ×2')).toBeVisible();
+  await expect(page.getByText('Aggiunti 2 × Accessorio')).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { __lang: string }).__lang)).toBe('it-IT');
 });
 

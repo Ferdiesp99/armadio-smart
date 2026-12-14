@@ -1,4 +1,5 @@
-import type { Box, Compartment, Frequency, Item, Season, Wardrobe } from './types';
+import type { Box, Compartment, Frequency, Garment, Item, Season, Wardrobe } from './types';
+import { itemsToGarments } from '../lib/garments';
 import { buildRealCompartments } from '../lib/realWardrobe';
 import { positionCode } from '../lib/positions';
 
@@ -155,7 +156,21 @@ export interface SeedData {
   wardrobes: Wardrobe[];
   compartments: Compartment[];
   boxes: Box[];
-  items: Item[];
+  garments: Garment[];
+}
+
+/** The sample contents as old "name ×N" items (schema 2): the migration tests start from these. */
+export function buildSeedItems(now: number): Item[] {
+  return BOXES.flatMap((b) =>
+    b.items.map(([name, quantity], i) => ({
+      id: `${b.id}-${i + 1}`,
+      boxId: b.id,
+      name,
+      quantity,
+      tags: [],
+      updatedAt: now,
+    })),
+  );
 }
 
 /** Pure builder for the sample data. Ids are deterministic, so repeated puts never duplicate. */
@@ -176,15 +191,7 @@ export function buildSeedData(now: number): SeedData {
         updatedAt: now,
       };
     }),
-    items: BOXES.flatMap((b) =>
-      b.items.map(([name, quantity], i) => ({
-        id: `${b.id}-${i + 1}`,
-        boxId: b.id,
-        name,
-        quantity,
-        tags: [],
-        updatedAt: now,
-      })),
-    ),
+    // Same conversion as the v3 migration: the seed equals migrated sample data.
+    garments: itemsToGarments(buildSeedItems(now), now),
   };
 }

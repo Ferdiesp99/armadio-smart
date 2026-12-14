@@ -10,7 +10,7 @@ interface Stamped {
 
 /**
  * Changes since a moment, counted from the data itself (no fragile counters):
- * edited or added items, moves, and box edits that are not just the echo of an item change.
+ * edited or added garments, moves, and box edits that are not just the echo of a garment change.
  */
 export function countChangesSince(
   since: number,

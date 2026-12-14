@@ -1,10 +1,13 @@
-import type { Box, Compartment, Item, MoveLog } from '../db/types';
+import type { Box, Compartment, Garment, MoveLog } from '../db/types';
+import { groupGarments } from './garments';
 import { ergonomicWarnings, type ErgoOptions, type ErgoWarning } from './ergonomics';
 import { isStale } from './time';
 
 export interface BoxCount {
   box: Box;
-  items: number;
+  /** Groups of identical garments ("×N" rows). */
+  kinds: number;
+  /** Garments in the box. */
   pieces: number;
 }
 
@@ -18,7 +21,7 @@ export interface Stats {
 
 export function computeStats(
   boxes: readonly Box[],
-  items: readonly Item[],
+  garments: readonly Garment[],
   moveLogs: readonly MoveLog[],
   compartments: readonly Compartment[],
   staleDays: number,
@@ -28,8 +31,8 @@ export function computeStats(
   const byId = new Map(boxes.map((b) => [b.id, b]));
   const perBox = boxes
     .map((box) => {
-      const own = items.filter((i) => i.boxId === box.id);
-      return { box, items: own.length, pieces: own.reduce((s, i) => s + i.quantity, 0) };
+      const own = garments.filter((g) => g.location.kind === 'box' && g.location.boxId === box.id);
+      return { box, kinds: groupGarments(own).length, pieces: own.length };
     })
     .sort(
       (a, b) =>

@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { db } from '../../db/schema';
 import { resetToSampleData } from '../../db/seed';
 import { LAST_BACKUP_KEY } from '../../db/backupStatus';
-import { changeQuantity } from '../../db/actions';
 import { renderApp } from '../../test/render';
 import { BACKUP_SNOOZE_KEY } from '../../components/BackupReminder';
 import { DAY_MS } from '../../lib/time';
@@ -89,14 +88,14 @@ describe('backup from a phone', () => {
 describe('backup reminder', () => {
   it('appears after 20 changes and "Fai backup ora" exports', async () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const item = (await db.items.toArray())[0]!;
+    const garment = (await db.garments.toArray())[0]!;
     const later = Date.now() + 1000;
-    for (let i = 0; i < 10; i++) await changeQuantity(db, item.id, 1, later + i);
+    for (let i = 0; i < 10; i++) await db.garments.update(garment.id, { updatedAt: later + i });
     renderApp('/');
     await screen.findByRole('heading', { name: 'Mappa' });
     expect(screen.queryByTestId('backup-reminder')).not.toBeInTheDocument();
 
-    // One item changed 10 times is one change; 20 moves are 20 more.
+    // One garment changed 10 times is one change; 20 moves are 20 more.
     await db.moveLogs.bulkAdd(
       Array.from({ length: 20 }, (_, i) => ({
         id: `m${i}`,

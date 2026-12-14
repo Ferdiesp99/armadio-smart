@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { db } from '../../db/schema';
-import { quickAddItem } from '../../db/actions';
+import { getCatalogs, quickAddGarments } from '../../db/garments';
+import { garmentTitle } from '../../lib/garments';
 import { normalizeSpokenItem } from '../../lib/spoken';
 import { MicIcon } from '../../components/icons';
 import { useSpeech } from './useSpeech';
@@ -11,16 +12,15 @@ export function QuickAdd({ boxId }: { boxId: string }) {
   const inputId = useId();
 
   async function add(value: string) {
-    const res = await quickAddItem(db, boxId, value);
-    if (res.kind === 'invalid') {
-      setFeedback('Scrivi il nome del capo, per esempio «maglie ×3».');
+    const res = await quickAddGarments(db, boxId, value);
+    const first = res.kind === 'added' ? res.garments[0] : undefined;
+    if (!first) {
+      setFeedback('Scrivi il capo, per esempio «3 t-shirt nere».');
       return;
     }
-    setFeedback(
-      res.kind === 'added'
-        ? `Aggiunto: ${res.item.name} ×${res.item.quantity}`
-        : `${res.item.name}: ora ×${res.item.quantity}`,
-    );
+    const name = garmentTitle(first, await getCatalogs(db));
+    const n = res.kind === 'added' ? res.garments.length : 0;
+    setFeedback(n === 1 ? `Aggiunto: ${name}` : `Aggiunti ${n} × ${name}`);
     setText('');
   }
 
@@ -45,7 +45,7 @@ export function QuickAdd({ boxId }: { boxId: string }) {
           id={inputId}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="es. maglie ×3"
+          placeholder="es. 3 t-shirt nere Nike"
           autoComplete="off"
           enterKeyHint="done"
           className="min-h-12 min-w-0 flex-1 rounded-lg border border-slate-300 px-3"

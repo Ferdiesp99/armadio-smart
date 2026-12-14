@@ -12,9 +12,10 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 const COUNT_LABELS: [keyof BackupCounts, string][] = [
   ['compartments', 'vani'],
   ['boxes', 'box'],
-  ['items', 'capi'],
+  ['garments', 'capi'],
   ['photos', 'foto'],
-  ['moveLogs', 'spostamenti'],
+  ['moveLogs', 'spostamenti di box'],
+  ['garmentMoves', 'movimenti dei capi'],
 ];
 
 /**

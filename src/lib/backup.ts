@@ -1,4 +1,15 @@
-import type { Box, Compartment, Frequency, Item, MoveLog, Season, Wardrobe } from '../db/types';
+import type {
+  Box,
+  Compartment,
+  Frequency,
+  Garment,
+  GarmentMove,
+  Item,
+  MoveLog,
+  Season,
+  Wardrobe,
+} from '../db/types';
+import { itemsToGarments } from './garments';
 import { FREQUENCIES, SEASONS } from './labels';
 import type { AppSettings } from './settings';
 import { normalizeSettings } from './settings';
@@ -6,19 +17,31 @@ import { fitsModel, formatPositionKey, isValidPosition, positionOf } from './pos
 import { upgradeBox, upgradeCompartments } from './migration';
 
 export const BACKUP_APP = 'armadio-smart';
-/** 2 = real wardrobe configuration (codes, rows × columns, box models). Format 1 is still read. */
-export const BACKUP_FORMAT = 2;
+/**
+ * 3 = single garments with their moves. 2 = real wardrobe configuration (codes, rows × columns,
+ * box models). Formats 1 and 2 are still read: their items become garments.
+ */
+export const BACKUP_FORMAT = 3;
 
 /** A box as stored in the backup file: the photo is base64. */
 export type BackupBox = Omit<Box, 'photoBlob'> & { photoBase64?: string; photoType?: string };
+
+/** A garment as stored in the backup file: the photo is base64. */
+export type BackupGarment = Omit<Garment, 'photoBlob'> & {
+  photoBase64?: string;
+  photoType?: string;
+};
 
 export interface BackupData {
   wardrobes: Wardrobe[];
   compartments: Compartment[];
   boxes: BackupBox[];
-  items: Item[];
+  garments: BackupGarment[];
+  garmentMoves: GarmentMove[];
   moveLogs: MoveLog[];
   settings: AppSettings;
+  /** Editable catalogs (types and colours), if they were changed. */
+  catalogs?: unknown;
 }
 
 export interface BackupFile {
@@ -32,9 +55,10 @@ export interface BackupCounts {
   wardrobes: number;
   compartments: number;
   boxes: number;
-  items: number;
+  garments: number;
   photos: number;
   moveLogs: number;
+  garmentMoves: number;
 }
 
 export type ValidationResult =
@@ -65,6 +89,36 @@ function checkList(
   const ids = list.filter(isRec).map((r) => r.id ?? r.key);
   if (new Set(ids).size !== ids.length) errors.push(`${label}: identificativi duplicati.`);
   return list.filter(isRec);
+}
+
+const GARMENT_ACTIONS: readonly string[] = ['withdraw', 'deposit', 'laundry', 'hang', 'relocate'];
+const LOCATION_KINDS: readonly string[] = ['box', 'out', 'laundry', 'ready', 'hanging'];
+const FIT_IDS: readonly string[] = ['oversize', 'regular', 'slim'];
+
+function isGarmentRecord(r: Rec): boolean {
+  const loc = r.location;
+  return (
+    isStr(r.id) &&
+    isStr(r.typeId) &&
+    (r.colorId === null || isStr(r.colorId)) &&
+    optStr(r.color2Id) &&
+    (r.fit === undefined || FIT_IDS.includes(r.fit as string)) &&
+    optStr(r.brand) &&
+    optStr(r.size) &&
+    Array.isArray(r.tags) &&
+    r.tags.every(isStr) &&
+    optStr(r.notes) &&
+    optStr(r.photoBase64) &&
+    optStr(r.photoType) &&
+    (r.homeBoxId === null || isStr(r.homeBoxId)) &&
+    isRec(loc) &&
+    LOCATION_KINDS.includes(loc.kind as string) &&
+    (loc.kind !== 'box' || isStr(loc.boxId)) &&
+    typeof r.incomplete === 'boolean' &&
+    isNum(r.createdAt) &&
+    isNum(r.updatedAt) &&
+    optNum(r.lastMovedAt)
+  );
 }
 
 /** Validates a parsed JSON value as a backup file; collects human-readable Italian errors. */
@@ -128,21 +182,48 @@ export function validateBackup(raw: unknown): ValidationResult {
       optStr(r.photoType) &&
       isNum(r.updatedAt),
   ) as unknown as BackupBox[];
-  const items = checkList(
-    errors,
-    d,
-    'items',
-    'capi',
-    (r) =>
-      isStr(r.id) &&
-      isStr(r.boxId) &&
-      isStr(r.name) &&
-      isInt(r.quantity) &&
-      (r.quantity as number) >= 0 &&
-      Array.isArray(r.tags) &&
-      r.tags.every(isStr) &&
-      isNum(r.updatedAt),
-  );
+  let garments: Rec[];
+  if (raw.format < 3) {
+    // Old "name ×N" items: converted to single garments, like the v3 migration.
+    const errorsBefore = errors.length;
+    const items = checkList(
+      errors,
+      d,
+      'items',
+      'capi',
+      (r) =>
+        isStr(r.id) &&
+        isStr(r.boxId) &&
+        isStr(r.name) &&
+        isInt(r.quantity) &&
+        (r.quantity as number) >= 0 &&
+        Array.isArray(r.tags) &&
+        r.tags.every(isStr) &&
+        isNum(r.updatedAt),
+    );
+    garments = itemsToGarments(
+      errors.length === errorsBefore ? (items as unknown as Item[]) : [],
+      isNum(raw.exportedAt) ? raw.exportedAt : 0,
+    ) as unknown as Rec[];
+  } else {
+    garments = checkList(errors, d, 'garments', 'capi', isGarmentRecord);
+  }
+  const garmentMoves =
+    raw.format < 3
+      ? []
+      : checkList(
+          errors,
+          d,
+          'garmentMoves',
+          'movimenti dei capi',
+          (r) =>
+            isStr(r.id) &&
+            isStr(r.garmentId) &&
+            GARMENT_ACTIONS.includes(r.action as string) &&
+            optStr(r.fromBoxId) &&
+            optStr(r.toBoxId) &&
+            isNum(r.at),
+        );
   const moveLogs = checkList(
     errors,
     d,
@@ -153,7 +234,13 @@ export function validateBackup(raw: unknown): ValidationResult {
 
   if (errors.length === 0) {
     const boxIds = new Set(boxes.map((b) => b.id));
-    const orphans = items.filter((i) => !boxIds.has(i.boxId as string)).length;
+    const orphans = garments.filter((g) => {
+      const loc = g.location as Rec;
+      return (
+        (loc.kind === 'box' && !boxIds.has(loc.boxId as string)) ||
+        (g.homeBoxId !== null && !boxIds.has(g.homeBoxId as string))
+      );
+    }).length;
     if (orphans > 0) errors.push(`${orphans} capi appartengono a box inesistenti.`);
     const seen = new Set<string>();
     for (const b of boxes) {
@@ -178,9 +265,11 @@ export function validateBackup(raw: unknown): ValidationResult {
       wardrobes: d.wardrobes as Wardrobe[],
       compartments: compartments.map((c) => ({ ...c, slots: c.rows * c.cols })),
       boxes,
-      items: items as unknown as Item[],
+      garments: garments as unknown as BackupGarment[],
+      garmentMoves: garmentMoves as unknown as GarmentMove[],
       moveLogs: moveLogs as unknown as MoveLog[],
       settings: normalizeSettings(d.settings),
+      ...(d.catalogs !== undefined ? { catalogs: d.catalogs } : {}),
     },
   };
   return { ok: true, file, counts: countBackup(file.data) };
@@ -203,9 +292,11 @@ export function countBackup(d: BackupData): BackupCounts {
     wardrobes: d.wardrobes.length,
     compartments: d.compartments.length,
     boxes: d.boxes.length,
-    items: d.items.length,
-    photos: d.boxes.filter((b) => b.photoBase64).length,
+    garments: d.garments.length,
+    photos:
+      d.boxes.filter((b) => b.photoBase64).length + d.garments.filter((g) => g.photoBase64).length,
     moveLogs: d.moveLogs.length,
+    garmentMoves: d.garmentMoves.length,
   };
 }
 

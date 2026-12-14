@@ -19,17 +19,22 @@ export interface BackupStatus {
 }
 
 export async function getBackupStatus(db: ArmadioDB): Promise<BackupStatus> {
-  const [last, seeded, items, boxes, moveLogs] = await Promise.all([
+  const [last, seeded, garments, boxes, moveLogs] = await Promise.all([
     db.meta.get(LAST_BACKUP_KEY),
     db.meta.get(SEEDED_KEY),
-    db.items.toArray(),
+    db.garments.toArray(),
     db.boxes.toArray(),
     db.moveLogs.toArray(),
   ]);
   const lastBackupAt = typeof last?.value === 'number' ? last.value : null;
   const seededAt = typeof seeded?.value === 'number' ? seeded.value : 0;
   const since = Math.max(lastBackupAt ?? 0, seededAt);
-  return { lastBackupAt, since, changes: countChangesSince(since, items, boxes, moveLogs) };
+  // A garment change (added, edited, taken or put back) counts once, with its box.
+  const changed = garments.map((g) => ({
+    updatedAt: g.updatedAt,
+    boxId: g.location.kind === 'box' ? g.location.boxId : (g.homeBoxId ?? ''),
+  }));
+  return { lastBackupAt, since, changes: countChangesSince(since, changed, boxes, moveLogs) };
 }
 
 export function useBackupStatus(): BackupStatus | undefined {

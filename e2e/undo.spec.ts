@@ -14,14 +14,16 @@ test('annulla uno spostamento dalla mappa', async ({ page }) => {
   await expect(first).toContainText('Palestra');
 });
 
-test('annulla le modifiche di quantità', async ({ page }) => {
+test('annulla una raffica di «+» su un gruppo di capi', async ({ page }) => {
   await page.goto('/#/box/CA3M');
   const qty = page.getByTestId('quantity').first();
-  const start = Number(await qty.textContent());
+  await expect(qty).toHaveText(/^×\d+$/);
+  const start = Number((await qty.textContent())!.slice(1));
   const plus = page.getByRole('button', { name: /^Aumenta / }).first();
   await plus.click();
+  await expect(qty).toHaveText(`×${start + 1}`);
   await plus.click();
-  await expect(qty).toHaveText(String(start + 2));
+  await expect(qty).toHaveText(`×${start + 2}`);
   await page.getByTestId('undo-toast').getByRole('button', { name: 'Annulla' }).click();
-  await expect(qty).toHaveText(String(start));
+  await expect(qty).toHaveText(`×${start}`);
 });

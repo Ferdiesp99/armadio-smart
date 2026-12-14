@@ -1,5 +1,16 @@
 import type { EntityTable } from 'dexie';
-import type { Box, Compartment, Item, Meta, MoveLog, StoredBackup, Wardrobe } from './types';
+import type {
+  Box,
+  Compartment,
+  Garment,
+  GarmentMove,
+  Item,
+  Meta,
+  MoveLog,
+  StoredBackup,
+  Wardrobe,
+} from './types';
+import { countMismatches, itemsToGarments } from '../lib/garments';
 import {
   planRealLayout,
   upgradeBox,
@@ -87,4 +98,70 @@ export async function upgradeToV2(t: MigrationTables, now: number): Promise<void
   await t.compartments.bulkPut(comps);
   await t.boxes.bulkPut(bxs);
   await applyRealLayout(t, { wardrobes, compartments: comps, boxes: bxs, items }, now);
+}
+
+/** Id of the automatic backup taken before the v2 → v3 migration (items → garments). */
+export const PRE_GARMENTS_BACKUP_ID = 'pre-v3';
+
+/** Thrown when the garments do not add up: the upgrade transaction is aborted, nothing changes. */
+export class GarmentMigrationError extends Error {
+  constructor(readonly boxIds: string[]) {
+    super(`I capi non corrispondono alle quantità nelle box: ${boxIds.join(', ')}.`);
+    this.name = 'GarmentMigrationError';
+  }
+}
+
+export interface GarmentTables {
+  wardrobes: EntityTable<Wardrobe, 'id'>;
+  compartments: EntityTable<Compartment, 'id'>;
+  boxes: EntityTable<Box, 'id'>;
+  items: EntityTable<Item, 'id'>;
+  garments: EntityTable<Garment, 'id'>;
+  garmentMoves: EntityTable<GarmentMove, 'id'>;
+  moveLogs: EntityTable<MoveLog, 'id'>;
+  meta: EntityTable<Meta, 'key'>;
+  backups: EntityTable<StoredBackup, 'id'>;
+}
+
+/**
+ * Schema v2 → v3, in the upgrade transaction:
+ * 1. full copy of the v2 records (photos included) in `backups`, if not already there;
+ * 2. every item becomes N single garments (N = its quantity), see `itemsToGarments`;
+ * 3. the garments in each box are counted again from the table: if they do not match the sum
+ *    of the quantities, `GarmentMigrationError` aborts the whole upgrade (nothing is changed).
+ * Dexie drops the `items` table only after this function has succeeded. Idempotent: the ids
+ * of the garments are deterministic.
+ */
+export async function upgradeToV3(t: GarmentTables, now: number): Promise<void> {
+  const [wardrobes, compartments, boxes, items, moveLogs, meta] = await Promise.all([
+    t.wardrobes.toArray(),
+    t.compartments.toArray(),
+    t.boxes.toArray(),
+    t.items.toArray(),
+    t.moveLogs.toArray(),
+    t.meta.toArray(),
+  ]);
+  if (wardrobes.length === 0 && boxes.length === 0 && items.length === 0) return;
+
+  if (!(await t.backups.get(PRE_GARMENTS_BACKUP_ID))) {
+    await t.backups.put({
+      id: PRE_GARMENTS_BACKUP_ID,
+      createdAt: now,
+      schemaVersion: 2,
+      data: { wardrobes, compartments, boxes, items, moveLogs, meta },
+    });
+  }
+
+  const fromItems = itemsToGarments(items, now);
+  // Garments already written by an earlier run are kept as they are.
+  const existing = new Set(
+    (await t.garments.bulkGet(fromItems.map((g) => g.id))).map((g) => g?.id),
+  );
+  await t.garments.bulkAdd(fromItems.filter((g) => !existing.has(g.id)));
+  const ids = new Set(fromItems.map((g) => g.id));
+  const written = (await t.garments.toArray()).filter((g) => ids.has(g.id));
+  const mismatches = countMismatches(items, written);
+  if (written.length !== fromItems.length || mismatches.length > 0) {
+    throw new GarmentMigrationError(mismatches.length > 0 ? mismatches : ['?']);
+  }
 }

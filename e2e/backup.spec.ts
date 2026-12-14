@@ -8,10 +8,10 @@ const PNG = Buffer.from(
 );
 
 test('export e poi import in modalità "sostituisci" → dati identici', async ({ page }) => {
-  // Some real changes first: quantity, photo, move (swap).
+  // Some real changes first: one garment more, photo, move (swap).
   await page.goto('/#/box/JE5H');
-  await page.getByRole('button', { name: 'Aumenta jeans' }).click();
-  await expect(page.getByTestId('quantity')).toHaveText('6');
+  await page.getByRole('button', { name: 'Aumenta Jeans' }).click();
+  await expect(page.getByTestId('quantity')).toHaveText('×6');
   await page
     .locator('input[type=file]')
     .setInputFiles({ name: 'f.png', mimeType: 'image/png', buffer: PNG });
@@ -46,7 +46,7 @@ test('export e poi import in modalità "sostituisci" → dati identici', async (
     buffer: Buffer.from(json),
   });
   await expect(page.getByTestId('import-preview')).toContainText(
-    '12 box, 15 capi, 1 foto, 2 spostamenti',
+    '12 box, 97 capi, 1 foto, 2 spostamenti di box, 0 movimenti dei capi',
   );
   await page.getByRole('radio', { name: /Sostituisci/ }).check();
   await page.getByTestId('import-preview').getByRole('button', { name: 'Importa' }).click();
@@ -55,6 +55,6 @@ test('export e poi import in modalità "sostituisci" → dati identici', async (
 
   expect(await dumpDb(page)).toEqual(before);
   await page.goto('/#/box/JE5H');
-  await expect(page.getByTestId('quantity')).toHaveText('6');
+  await expect(page.getByTestId('quantity')).toHaveText('×6');
   await expect(page.getByRole('img', { name: 'Contenuto della box Jeans 1' })).toBeVisible();
 });

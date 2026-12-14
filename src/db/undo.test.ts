@@ -1,15 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ArmadioDB } from './schema';
 import { seedIfNeeded } from './seed';
-import {
-  changeQuantity,
-  deleteBox,
-  deleteItem,
-  moveBox,
-  restoreItem,
-  undoMove,
-  UndoConflictError,
-} from './actions';
+import { deleteBox, moveBox, undoMove, UndoConflictError } from './actions';
+import { deleteGarments, duplicateGarment, restoreGarments } from './garments';
 import { freshDb } from '../test/db';
 
 const OUTSIDE = { compartmentId: null, slot: null };
@@ -57,25 +50,31 @@ describe('undoMove', () => {
   });
 });
 
-describe('restoreItem', () => {
-  it('restores the quantity before a change', async () => {
-    const item = (await db.items.where('boxId').equals('CA3M').first())!;
-    await changeQuantity(db, item.id, 1);
-    await changeQuantity(db, item.id, 1);
-    await restoreItem(db, item);
-    expect(await db.items.get(item.id)).toEqual(item);
+describe('restoreGarments', () => {
+  const firstIn = async (boxId: string) =>
+    (await db.garments.where('location.boxId').equals(boxId).first())!;
+
+  it('removes the garment added by "+"', async () => {
+    const g = await firstIn('CA3M');
+    const before = await db.garments.count();
+    const copy = await duplicateGarment(db, g.id);
+    expect(await db.garments.count()).toBe(before + 1);
+    await restoreGarments(db, [], [copy.id]);
+    expect(await db.garments.count()).toBe(before);
   });
 
-  it('brings back a deleted item', async () => {
-    const item = (await db.items.where('boxId').equals('CA3M').first())!;
-    await deleteItem(db, item.id);
-    await restoreItem(db, item);
-    expect(await db.items.get(item.id)).toEqual(item);
+  it('brings back deleted garments exactly', async () => {
+    const g = await firstIn('CA3M');
+    const removed = await deleteGarments(db, [g.id, 'nope']);
+    expect(removed).toEqual([g]);
+    expect(await db.garments.get(g.id)).toBeUndefined();
+    await restoreGarments(db, removed);
+    expect(await db.garments.get(g.id)).toEqual(g);
   });
 
   it('refuses when the box no longer exists', async () => {
-    const item = (await db.items.where('boxId').equals('CA3M').first())!;
+    const g = await firstIn('CA3M');
     await deleteBox(db, 'CA3M');
-    await expect(restoreItem(db, item)).rejects.toBeInstanceOf(UndoConflictError);
+    await expect(restoreGarments(db, [g])).rejects.toBeInstanceOf(UndoConflictError);
   });
 });

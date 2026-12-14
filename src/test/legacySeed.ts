@@ -1,4 +1,5 @@
-import type { Box, Compartment, Frequency, Item, Season, Wardrobe } from '../db/types';
+import type { Box, Compartment, Frequency, Garment, Item, Season, Wardrobe } from '../db/types';
+import { itemsToGarments } from '../lib/garments';
 import { upgradeBox, upgradeCompartments } from '../lib/migration';
 
 /**
@@ -215,6 +216,8 @@ export function buildLegacyV2Data(now: number): {
   compartments: Compartment[];
   boxes: Box[];
   items: Item[];
+  /** The items as single garments (as after the v3 migration). */
+  garments: Garment[];
 } {
   const d = buildLegacySeedData(now);
   return {
@@ -222,5 +225,6 @@ export function buildLegacyV2Data(now: number): {
     compartments: upgradeCompartments(d.compartments as unknown as Record<string, unknown>[]),
     boxes: d.boxes.map((b) => upgradeBox(b as unknown as Record<string, unknown>)),
     items: d.items,
+    garments: itemsToGarments(d.items, now),
   };
 }

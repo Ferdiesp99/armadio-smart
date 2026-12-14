@@ -54,7 +54,7 @@ describe('planRealLayout', () => {
     expect(
       planRealLayout({ wardrobes: [], compartments: [], boxes: [], items: [] }, opts),
     ).toBeNull();
-    expect(planRealLayout(buildSeedData(0), opts)).toBeNull();
+    expect(planRealLayout({ ...buildSeedData(0), items: [] }, opts)).toBeNull();
   });
 
   it('uses a fresh id for a new box when the preferred one is taken', () => {

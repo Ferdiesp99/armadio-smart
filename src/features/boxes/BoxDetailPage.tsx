@@ -11,7 +11,9 @@ import { positionOf } from '../../lib/positions';
 import { describeAccess } from '../../lib/ergonomics';
 import { FREQUENCY_LABEL, SEASON_LABEL } from '../../lib/labels';
 import { formatRelative, isStale } from '../../lib/time';
-import { ItemRow } from './ItemRow';
+import { GarmentGroupRow } from './GarmentGroupRow';
+import { useCatalogs, useGarmentsInBox } from '../../db/garments';
+import { garmentTitle, groupGarments } from '../../lib/garments';
 import { QrCode } from '../../components/QrCode';
 import { usePublicUrl, useSettings } from '../../db/settings';
 import { boxUrl } from '../../lib/qr';
@@ -23,7 +25,8 @@ export function BoxDetailPage() {
   const { boxId = '' } = useParams();
   const navigate = useNavigate();
   const box = useLiveQuery(() => db.boxes.get(boxId).then((b) => b ?? null), [boxId]);
-  const items = useLiveQuery(() => db.items.where('boxId').equals(boxId).sortBy('name'), [boxId]);
+  const garments = useGarmentsInBox(boxId);
+  const catalogs = useCatalogs();
   const compartments = useDisplayCompartments();
   const settings = useSettings();
   const publicUrl = usePublicUrl();
@@ -31,7 +34,7 @@ export function BoxDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const now = useNow();
 
-  if (box === undefined || !items || !compartments) return <p>Caricamento…</p>;
+  if (box === undefined || !garments || !compartments) return <p>Caricamento…</p>;
   if (box === null) {
     return (
       <section>
@@ -45,7 +48,10 @@ export function BoxDetailPage() {
   }
 
   const stale = isStale(box.updatedAt, now, settings.staleDays);
-  const total = items.reduce((s, i) => s + i.quantity, 0);
+  const total = garments.length;
+  const groups = groupGarments(garments)
+    .map((g) => ({ group: g, title: garmentTitle(g.sample, catalogs) }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'it'));
 
   return (
     <section>
@@ -98,12 +104,12 @@ export function BoxDetailPage() {
       <h2 className="mb-2 text-lg font-semibold">
         Contenuto <span className="text-sm font-normal text-slate-600">({total} capi)</span>
       </h2>
-      {items.length === 0 ? (
+      {groups.length === 0 ? (
         <p className="rounded-xl bg-white p-3 text-slate-600 shadow-sm">La box è vuota.</p>
       ) : (
         <ul className="divide-y divide-slate-200 rounded-xl bg-white shadow-sm">
-          {items.map((i) => (
-            <ItemRow key={i.id} item={i} />
+          {groups.map(({ group }) => (
+            <GarmentGroupRow key={group.key} group={group} />
           ))}
         </ul>
       )}
@@ -166,8 +172,8 @@ export function BoxDetailPage() {
           void deleteBox(db, box.id).then(() => navigate('/box'));
         }}
       >
-        «{box.name}» e tutti i suoi capi verranno eliminati. L’etichetta stampata non funzionerà
-        più.
+        «{box.name}» verrà eliminata e i suoi capi risulteranno “fuori”, senza box di casa.
+        L’etichetta stampata non funzionerà più.
       </ConfirmDialog>
     </section>
   );

@@ -94,7 +94,6 @@ test('accessibilità degli stati interattivi: spostamento, dialogo, moduli', asy
   await check();
   await page.goto('/#/box/JE5H');
   await page.getByRole('button', { name: 'Modifica box' }).click();
-  await page.getByRole('button', { name: 'Modifica jeans' }).click();
   await check();
   await page.goto('/#/vani');
   await page.getByRole('button', { name: 'Aggiungi vano' }).click();

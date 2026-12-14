@@ -18,7 +18,10 @@ export function BoxesPage() {
   const settings = useSettings();
   const counts = useLiveQuery(async () => {
     const map = new Map<string, number>();
-    await db.items.each((i) => map.set(i.boxId, (map.get(i.boxId) ?? 0) + i.quantity));
+    await db.garments.each((g) => {
+      if (g.location.kind === 'box')
+        map.set(g.location.boxId, (map.get(g.location.boxId) ?? 0) + 1);
+    });
     return map;
   }, []);
   const navigate = useNavigate();

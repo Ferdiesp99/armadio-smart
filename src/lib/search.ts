@@ -1,4 +1,6 @@
-import type { Box, Compartment, Item } from '../db/types';
+import type { Box, Compartment, Garment } from '../db/types';
+import { DEFAULT_CATALOGS, type Catalogs } from './catalog';
+import { garmentTitle, groupGarments, typeOf, type GarmentGroup } from './garments';
 import { boxesToMove, positionOf } from './positions';
 import { normalizeText, words, editDistance } from './text';
 import {
@@ -24,8 +26,11 @@ export enum MatchTier {
 }
 
 export interface SearchResult {
-  kind: 'item' | 'box';
-  item?: Item;
+  kind: 'garment' | 'box';
+  /** Identical garments in the same box ("×N"). */
+  group?: GarmentGroup;
+  /** "Felpa nera oversize Nike". */
+  title: string;
   box: Box;
   tier: MatchTier;
   /** Where the match was found. */
@@ -37,8 +42,9 @@ export interface SearchResult {
 
 export interface SearchData {
   boxes: readonly Box[];
-  items: readonly Item[];
+  garments: readonly Garment[];
   compartments: readonly Compartment[];
+  catalogs?: Catalogs;
   /** Height of the user (cm), for the comfort zones. */
   userHeightCm?: number;
 }
@@ -92,14 +98,30 @@ function accessCost(box: Box, compartments: readonly Compartment[], h: number): 
   return [boxesToMove(box.slot), ZONE_COST[compartmentZone(c, h)], comfortDistance(c, h)];
 }
 
+/** Words a garment can be found by: its title, then type and colour synonyms, notes. */
+function garmentWords(g: Garment, catalogs: Catalogs): string {
+  const color = catalogs.colors.find((c) => c.id === g.colorId);
+  return [
+    garmentTitle(g, catalogs),
+    ...typeOf(g, catalogs).synonyms,
+    ...(color ? [color.name, ...color.synonyms] : []),
+    g.size,
+    g.notes,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 /**
- * Full-text search over item names, tags, box names, labels and notes.
+ * Full-text search over garments (type, colour, fit, brand, tags, notes) in the boxes and over
+ * box names, labels and notes. Identical garments in the same box are one result "×N".
  * Case and accent insensitive, tolerant to one typo in words of 5+ letters.
  * Sorted by match quality, then by accessibility (fewest boxes to move).
  */
 export function search(query: string, data: SearchData): SearchResult[] {
   if (words(query).length === 0) return [];
   const h = data.userHeightCm ?? DEFAULT_USER_HEIGHT_CM;
+  const catalogs = data.catalogs ?? DEFAULT_CATALOGS;
   const boxById = new Map(data.boxes.map((b) => [b.id, b]));
   const results: SearchResult[] = [];
   const boxesWithItemHits = new Set<string>();
@@ -108,10 +130,11 @@ export function search(query: string, data: SearchData): SearchResult[] {
     kind: SearchResult['kind'],
     box: Box,
     m: { tier: MatchTier; field: SearchResult['field'] },
-    item?: Item,
+    group?: GarmentGroup,
   ): SearchResult => ({
     kind,
-    ...(item ? { item } : {}),
+    ...(group ? { group } : {}),
+    title: group ? garmentTitle(group.sample, catalogs) : box.name,
     box,
     tier: m.tier,
     field: m.field,
@@ -119,15 +142,19 @@ export function search(query: string, data: SearchData): SearchResult[] {
     boxesToMove: boxesToMove(box.slot),
   });
 
-  for (const item of data.items) {
-    const box = boxById.get(item.boxId);
+  const inBoxes = data.garments.filter((g) => g.location.kind === 'box');
+  const groups = groupGarments(inBoxes, (g) => (g.location.kind === 'box' ? g.location.boxId : ''));
+  for (const group of groups) {
+    const g = group.sample;
+    const box = g.location.kind === 'box' ? boxById.get(g.location.boxId) : undefined;
     if (!box) continue;
     const m = best(query, [
-      ['name', item.name],
-      ...item.tags.map((t): [SearchResult['field'], string] => ['tag', t]),
+      ['name', garmentTitle(g, catalogs)],
+      ['name', garmentWords(g, catalogs)],
+      ...g.tags.map((t): [SearchResult['field'], string] => ['tag', t]),
     ]);
     if (m) {
-      results.push(make('item', box, m, item));
+      results.push(make('garment', box, m, group));
       boxesWithItemHits.add(box.id);
     }
   }
@@ -147,8 +174,6 @@ export function search(query: string, data: SearchData): SearchResult[] {
     const bc = accessCost(b.box, data.compartments, h);
     const diff = ac.map((v, i) => v - (bc[i] ?? 0)).find((d) => d !== 0);
     if (diff !== undefined) return diff;
-    const an = a.item?.name ?? a.box.name;
-    const bn = b.item?.name ?? b.box.name;
-    return an.localeCompare(bn, 'it');
+    return a.title.localeCompare(b.title, 'it');
   });
 }

@@ -14,21 +14,21 @@ const card = 'mb-4 rounded-xl bg-white p-4 shadow-sm';
 export function StatsPage() {
   const now = useNow();
   const data = useLiveQuery(async () => {
-    const [boxes, items, moveLogs, compartments, settings] = await Promise.all([
+    const [boxes, garments, moveLogs, compartments, settings] = await Promise.all([
       db.boxes.toArray(),
-      db.items.toArray(),
+      db.garments.toArray(),
       db.moveLogs.toArray(),
       db.compartments.toArray(),
       getSettings(db),
     ]);
-    return { boxes, items, moveLogs, compartments, settings };
+    return { boxes, garments, moveLogs, compartments, settings };
   }, []);
   const stats = useMemo(
     () =>
       data &&
       computeStats(
         data.boxes,
-        data.items,
+        data.garments,
         data.moveLogs,
         data.compartments,
         data.settings.staleDays,

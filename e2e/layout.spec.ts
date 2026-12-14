@@ -5,6 +5,8 @@ const PAGES: [string, string][] = [
   ['/#/cerca?q=a', 'Cerca'],
   ['/#/scansiona', 'Scansiona'],
   ['/#/box', 'Box'],
+  ['/#/capi', 'Capi'],
+  ['/#/capi/JE5H-1-1', 'Jeans'],
   ['/#/box/UI8W', 'A2·0 · Uscita · maglioni'],
   ['/#/impostazioni', 'Impostazioni'],
   ['/#/stampa', 'Stampa etichette'],
@@ -30,7 +32,9 @@ async function overflow(page: Page): Promise<string[]> {
       if (
         el.closest('.label-preview') ||
         el.closest('.sr-only') ||
-        el.closest('[data-testid="front-view-scroll"] > *')
+        el.closest('[data-testid="front-view-scroll"] > *') ||
+        // Chip rows scroll sideways on purpose.
+        el.closest('[data-scroll-x] > *')
       )
         continue;
       const r = el.getBoundingClientRect();

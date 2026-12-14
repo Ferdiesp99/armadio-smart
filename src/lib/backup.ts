@@ -91,7 +91,14 @@ function checkList(
   return list.filter(isRec);
 }
 
-const GARMENT_ACTIONS: readonly string[] = ['withdraw', 'deposit', 'laundry', 'hang', 'relocate'];
+const GARMENT_ACTIONS: readonly string[] = [
+  'withdraw',
+  'deposit',
+  'laundry',
+  'washed',
+  'hang',
+  'relocate',
+];
 const LOCATION_KINDS: readonly string[] = ['box', 'out', 'laundry', 'ready', 'hanging'];
 const FIT_IDS: readonly string[] = ['oversize', 'regular', 'slim'];
 

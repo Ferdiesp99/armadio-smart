@@ -5,7 +5,7 @@ test('primo avvio: seed e mappa con 12 box', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Mappa' })).toBeVisible();
   await expect(page.getByTestId('box-tile')).toHaveCount(12);
   const nav = page.getByRole('navigation', { name: 'Navigazione principale' });
-  for (const label of ['Mappa', 'Cerca', 'Scansiona', 'Box', 'Impostazioni']) {
+  for (const label of ['Armadio', 'Capi', 'Cerca', 'Scansiona', 'Impostazioni']) {
     await expect(nav.getByRole('link', { name: label })).toBeVisible();
   }
   // Reload must not duplicate the seed.

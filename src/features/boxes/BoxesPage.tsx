@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PageHeader } from '../../components/PageHeader';
+import { WardrobeTabs } from '../../components/WardrobeTabs';
 import { useBoxes } from '../../db/hooks';
 import { useSettings } from '../../db/settings';
 import { db } from '../../db/schema';
@@ -41,6 +42,7 @@ export function BoxesPage() {
 
   return (
     <section>
+      <WardrobeTabs current="list" />
       <PageHeader title="Box">
         <Link
           to="/stampa"

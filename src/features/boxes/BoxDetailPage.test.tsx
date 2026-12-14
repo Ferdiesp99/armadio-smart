@@ -34,6 +34,7 @@ describe('BoxDetailPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Aumenta Jeans' }));
     await waitFor(async () => expect(await count()).toBe(6));
     await user.click(screen.getByRole('button', { name: 'Diminuisci Jeans' }));
+    await waitFor(async () => expect(await count()).toBe(5));
     await user.click(screen.getByRole('button', { name: 'Diminuisci Jeans' }));
     await waitFor(async () => expect(await count()).toBe(4));
     expect(screen.getByTestId('quantity')).toHaveTextContent('×4');

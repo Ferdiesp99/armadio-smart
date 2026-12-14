@@ -167,6 +167,59 @@ export async function restoreGarments(
   });
 }
 
+/** Attributes editable from the garment card. */
+export type GarmentPatch = Partial<
+  Pick<
+    Garment,
+    'typeId' | 'colorId' | 'color2Id' | 'fit' | 'brand' | 'size' | 'tags' | 'notes' | 'incomplete'
+  >
+>;
+
+/**
+ * Edits garments. Empty texts and `null` second colour / fit remove the attribute.
+ * A garment "to complete" stops being so once it has a colour (or when told explicitly).
+ */
+export async function updateGarments(
+  db: ArmadioDB,
+  ids: readonly string[],
+  patch: GarmentPatch,
+  now = Date.now(),
+): Promise<void> {
+  await db.transaction('rw', db.garments, async () => {
+    const found = (await db.garments.bulkGet([...ids])).filter((g): g is Garment => !!g);
+    await db.garments.bulkPut(
+      found.map((g) => {
+        const next: Garment = { ...g, ...patch, updatedAt: now };
+        for (const k of ['color2Id', 'fit', 'brand', 'size', 'notes'] as const) {
+          const v = next[k];
+          if (v === undefined || v === null || (typeof v === 'string' && !v.trim())) delete next[k];
+          else if (typeof v === 'string') (next as unknown as Record<string, string>)[k] = v.trim();
+        }
+        if (patch.tags)
+          next.tags = [...new Set(patch.tags.map((t) => t.trim().toLowerCase()))].filter(Boolean);
+        if (patch.incomplete === undefined && next.incomplete && next.colorId)
+          next.incomplete = false;
+        return next;
+      }),
+    );
+  });
+}
+
+/** Photo of a garment (only that one: identical garments may look different). */
+export async function setGarmentPhoto(
+  db: ArmadioDB,
+  id: string,
+  photo: Blob | null,
+  now = Date.now(),
+): Promise<void> {
+  const g = await db.garments.get(id);
+  if (!g) return;
+  const next: Garment = { ...g, updatedAt: now };
+  if (photo) next.photoBlob = photo;
+  else delete next.photoBlob;
+  await db.garments.put(next);
+}
+
 /**
  * Undo for a burst of "+" and "−" on a group of a box: puts back exactly the garments the
  * group had (`before`) and removes the ones added since.

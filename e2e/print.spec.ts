@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('pagina stampa → 12 QR', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('navigation').getByRole('link', { name: 'Box' }).click();
+  await page.getByRole('link', { name: 'Elenco box' }).click();
   await page.getByRole('link', { name: 'Stampa etichette' }).click();
   await expect(page.getByTestId('label-qr')).toHaveCount(12);
   await expect(page.getByTestId('label-sheet')).toHaveCount(2);

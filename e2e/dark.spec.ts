@@ -8,6 +8,8 @@ const PAGES: [string, string][] = [
   ['/#/cerca?q=maglie', 'Cerca'],
   ['/#/scansiona', 'Scansiona'],
   ['/#/box', 'Box'],
+  ['/#/capi', 'Capi'],
+  ['/#/capi/JE5H-1-1', 'Jeans'],
   ['/#/box/JE5H', 'D1·1 · Jeans 1'],
   ['/#/impostazioni', 'Impostazioni'],
   ['/#/stampa', 'Stampa etichette'],

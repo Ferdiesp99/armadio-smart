@@ -123,7 +123,11 @@ export interface Garment {
   lastMovedAt?: number;
 }
 
-export type GarmentAction = 'withdraw' | 'deposit' | 'laundry' | 'hang' | 'relocate';
+/**
+ * withdraw → out; deposit → in a box; laundry → to wash; washed → ready to put away;
+ * hang → hanging; relocate → new home box (from/to are the old and new home).
+ */
+export type GarmentAction = 'withdraw' | 'deposit' | 'laundry' | 'washed' | 'hang' | 'relocate';
 
 export interface GarmentMove {
   id: string;

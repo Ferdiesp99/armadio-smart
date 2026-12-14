@@ -2,6 +2,8 @@ import { Navigate, type RouteObject } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { MapPage } from './features/map/MapPage';
 import { SearchPage } from './features/search/SearchPage';
+import { InventoryPage } from './features/inventory/InventoryPage';
+import { GarmentPage } from './features/inventory/GarmentPage';
 import { ScanPage } from './features/scan/ScanPage';
 import { BoxesPage } from './features/boxes/BoxesPage';
 import { BoxDetailPage } from './features/boxes/BoxDetailPage';
@@ -30,6 +32,8 @@ export const routes: RouteObject[] = [
         ),
       },
       { path: 'aggiornamento', element: <LayoutUpdatePage /> },
+      { path: 'capi', element: <InventoryPage /> },
+      { path: 'capi/:garmentId', element: <GarmentPage /> },
       { path: 'cerca', element: <SearchPage /> },
       // English aliases used by the home-screen shortcuts and old links.
       { path: 'search', element: <Navigate to="/cerca" replace /> },

@@ -8,7 +8,7 @@ describe('Layout', () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/impostazioni'] });
     render(<RouterProvider router={router} />);
     const nav = screen.getByRole('navigation', { name: 'Navigazione principale' });
-    for (const label of ['Mappa', 'Cerca', 'Scansiona', 'Box', 'Impostazioni']) {
+    for (const label of ['Armadio', 'Capi', 'Cerca', 'Scansiona', 'Impostazioni']) {
       expect(nav).toHaveTextContent(label);
     }
     expect(await screen.findByRole('heading', { name: 'Impostazioni' })).toBeInTheDocument();

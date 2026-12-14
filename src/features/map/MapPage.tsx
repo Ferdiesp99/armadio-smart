@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
+import { WardrobeTabs } from '../../components/WardrobeTabs';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useBoxes, useCompartments } from '../../db/hooks';
 import { setActiveWardrobe, useActiveWardrobe } from '../../db/wardrobes';
@@ -128,6 +129,7 @@ export function MapPage() {
 
   return (
     <section data-no-pull-refresh>
+      <WardrobeTabs current="map" />
       <PageHeader title="Mappa">
         <Link
           to="/borsa"

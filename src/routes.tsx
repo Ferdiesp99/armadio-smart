@@ -7,6 +7,8 @@ import { GarmentPage } from './features/inventory/GarmentPage';
 import { AddGarmentPage } from './features/inventory/AddGarmentPage';
 import { CompletePage } from './features/inventory/CompletePage';
 import { ImportCsvPage } from './features/inventory/ImportCsvPage';
+import { WithdrawPage } from './features/moves/WithdrawPage';
+import { DepositPage } from './features/moves/DepositPage';
 import { ScanPage } from './features/scan/ScanPage';
 import { BoxesPage } from './features/boxes/BoxesPage';
 import { BoxDetailPage } from './features/boxes/BoxDetailPage';
@@ -48,6 +50,8 @@ export const routes: RouteObject[] = [
       { path: 'box', element: <BoxesPage /> },
       // The QR code encodes `#/box/<boxId>`: this path must stay stable.
       { path: 'box/:boxId', element: <BoxDetailPage /> },
+      { path: 'box/:boxId/preleva', element: <WithdrawPage /> },
+      { path: 'box/:boxId/deposita', element: <DepositPage /> },
       { path: 'impostazioni', element: <SettingsPage /> },
       { path: 'stampa', element: <PrintPage /> },
       { path: 'vani', element: <CompartmentsPage /> },

@@ -7,6 +7,8 @@ interface Props {
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
+  /** A second choice besides "confirm" (buttons are then stacked, full width). */
+  secondary?: { label: string; onClick: () => void };
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -19,6 +21,7 @@ export function ConfirmDialog({
   confirmLabel = 'Conferma',
   cancelLabel = 'Annulla',
   danger = false,
+  secondary,
   onConfirm,
   onCancel,
 }: Props) {
@@ -48,7 +51,7 @@ export function ConfirmDialog({
           {title}
         </h2>
         {children && <div className="mb-4 text-slate-700">{children}</div>}
-        <div className="flex justify-end gap-2">
+        <div className={secondary ? 'flex flex-col-reverse gap-2' : 'flex justify-end gap-2'}>
           <button
             type="button"
             onClick={onCancel}
@@ -56,6 +59,15 @@ export function ConfirmDialog({
           >
             {cancelLabel}
           </button>
+          {secondary && (
+            <button
+              type="button"
+              onClick={secondary.onClick}
+              className="min-h-12 rounded-lg border border-brand-600 px-4 font-medium text-link"
+            >
+              {secondary.label}
+            </button>
+          )}
           <button
             ref={confirmRef}
             type="button"

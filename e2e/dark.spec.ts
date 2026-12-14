@@ -13,6 +13,8 @@ const PAGES: [string, string][] = [
   ['/#/capi/nuovo', 'Aggiungi capi'],
   ['/#/capi/completa', 'Da completare'],
   ['/#/capi/importa', 'Importa CSV'],
+  ['/#/box/JE5H/preleva', 'Preleva da D1·1'],
+  ['/#/box/JE5H/deposita', 'Deposita in D1·1'],
   ['/#/box/JE5H', 'D1·1 · Jeans 1'],
   ['/#/impostazioni', 'Impostazioni'],
   ['/#/stampa', 'Stampa etichette'],

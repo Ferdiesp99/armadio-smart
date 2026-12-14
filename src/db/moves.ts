@@ -150,3 +150,64 @@ export function useGarmentHistory(garmentId: string): GarmentMove[] | undefined 
     [garmentId],
   );
 }
+
+/**
+ * Deposits in `boxId`. Garments without a home box get this one; with `makeHome` ("Rendila la
+ * sua box") so do the garments that usually live elsewhere. Returns every step, for "Annulla".
+ */
+export async function depositHere(
+  db: ArmadioDB,
+  ids: readonly string[],
+  boxId: string,
+  makeHome = false,
+  now = Date.now(),
+): Promise<MoveResult[]> {
+  return db.transaction('rw', tables(db), async () => {
+    const found = (await db.garments.bulkGet([...ids])).filter((g): g is Garment => !!g);
+    const adopt = found.filter((g) => g.homeBoxId === null || (makeHome && g.homeBoxId !== boxId));
+    const home = await setHomeBox(
+      db,
+      adopt.map((g) => g.id),
+      boxId,
+      now,
+    );
+    const moved = await depositGarments(db, ids, boxId, now);
+    return [home, moved];
+  });
+}
+
+export interface PutBackResult {
+  results: MoveResult[];
+  /** Garments put back, per box, in the order of the boxes' labels. */
+  perBox: { boxId: string; count: number }[];
+}
+
+/**
+ * "Rimetti a posto": every garment out or ready to put away goes back to its home box.
+ * Garments to wash, hung up or without a home box stay where they are.
+ */
+export async function putBackAll(db: ArmadioDB, now = Date.now()): Promise<PutBackResult> {
+  return db.transaction('rw', tables(db), async () => {
+    const boxes = await db.boxes.toArray();
+    const exists = new Set(boxes.map((b) => b.id));
+    const waiting = (
+      await db.garments.where('location.kind').anyOf('out', 'ready').toArray()
+    ).filter((g) => g.homeBoxId && exists.has(g.homeBoxId));
+    const byBox = new Map<string, string[]>();
+    for (const g of waiting) {
+      const id = g.homeBoxId as string;
+      byBox.set(id, [...(byBox.get(id) ?? []), g.id]);
+    }
+    const label = (id: string) => boxes.find((b) => b.id === id)?.label ?? id;
+    const order = [...byBox.keys()].sort((a, b) =>
+      label(a).localeCompare(label(b), 'it', { numeric: true }),
+    );
+    const results: MoveResult[] = [];
+    for (const boxId of order)
+      results.push(await depositGarments(db, byBox.get(boxId) ?? [], boxId, now));
+    return {
+      results,
+      perBox: order.map((boxId) => ({ boxId, count: byBox.get(boxId)?.length ?? 0 })),
+    };
+  });
+}

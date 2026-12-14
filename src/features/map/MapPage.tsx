@@ -16,6 +16,7 @@ import { WardrobeMap } from './WardrobeMap';
 import { FrontView } from './FrontView';
 import { AssignDialog } from './AssignDialog';
 import { RotationBanner } from './RotationBanner';
+import { OutNowCard } from '../moves/OutNowCard';
 import { useNow } from '../../components/useNow';
 import { useSettings } from '../../db/settings';
 import { seasonForMonth } from '../../lib/rotation';
@@ -165,6 +166,7 @@ export function MapPage() {
           {error}
         </p>
       )}
+      {!moving && <OutNowCard />}
       {!moving && (
         <RotationBanner
           boxes={boxes}

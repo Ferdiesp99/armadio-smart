@@ -61,6 +61,20 @@ export function BoxDetailPage() {
         aria-hidden="true"
       />
       <PageHeader title={`${box.label} · ${box.name}`} />
+      <div className="mb-3 flex gap-2">
+        <Link
+          to={`/box/${box.id}/preleva`}
+          className="flex min-h-16 flex-1 items-center justify-center rounded-xl text-xl font-semibold bg-brand-600 text-on-accent"
+        >
+          Preleva
+        </Link>
+        <Link
+          to={`/box/${box.id}/deposita`}
+          className="flex min-h-16 flex-1 items-center justify-center rounded-xl text-xl font-semibold border-2 border-brand-600 bg-white text-link"
+        >
+          Deposita
+        </Link>
+      </div>
       <p className="mb-1 text-lg font-medium text-slate-800" data-testid="box-position">
         {describeAccess(positionOf(box), compartments, settings.userHeightCm)}
       </p>

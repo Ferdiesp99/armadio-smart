@@ -4,6 +4,10 @@ import { buildSeedData } from '../db/seedData';
 import {
   NO_FILTERS,
   boxPlace,
+  depositCandidates,
+  homeConflicts,
+  movedMessage,
+  putBackSummary,
   describeLocation,
   describeMove,
   facetCounts,
@@ -171,5 +175,55 @@ describe('sezioni per tipo', () => {
     ]);
     // Same T-shirt in two boxes: two rows.
     expect(sections[0]!.groups).toHaveLength(2);
+  });
+});
+
+describe('prelievi e depositi', () => {
+  it('movedMessage agrees with the number', () => {
+    expect(movedMessage(1, 'prelevato', 'prelevati')).toBe('1 capo prelevato');
+    expect(movedMessage(3, 'prelevato', 'prelevati')).toBe('3 capi prelevati');
+  });
+
+  it('depositCandidates: home box first, ready before out, nothing already in a box', () => {
+    const items = [
+      g('a', { location: { kind: 'out' } }),
+      g('b', { location: { kind: 'laundry' } }),
+      g('c', { location: { kind: 'ready' } }),
+      g('d', { location: { kind: 'out' }, homeBoxId: 'JE5H' }),
+      g('e', { location: { kind: 'ready' }, homeBoxId: null }),
+      g('f'),
+    ];
+    const r = depositCandidates(items, 'CA3M');
+    expect(ids(r.home)).toEqual(['c', 'a', 'b']);
+    expect(ids(r.others)).toEqual(['e', 'd']);
+  });
+
+  it('homeConflicts groups the garments that live in another box', () => {
+    const items = [
+      g('a'),
+      g('b', { homeBoxId: 'JE5H' }),
+      g('c', { homeBoxId: null }),
+      g('d', { homeBoxId: 'JE5H' }),
+    ];
+    expect([...homeConflicts(items, 'CA3M')].map(([k, v]) => [k, ids(v)])).toEqual([
+      ['JE5H', ['b', 'd']],
+    ]);
+  });
+
+  it('putBackSummary uses the box labels', () => {
+    const boxes = [
+      { id: 'JE5H', label: 'D1·1' },
+      { id: 'CA3M', label: 'A3·0' },
+    ];
+    expect(
+      putBackSummary(
+        [
+          { boxId: 'JE5H', count: 2 },
+          { boxId: 'CA3M', count: 1 },
+          { boxId: 'GONE', count: 1 },
+        ],
+        boxes,
+      ),
+    ).toBe('D1·1: 2 capi, A3·0: 1 capo, GONE: 1 capo');
   });
 });

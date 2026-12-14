@@ -4,6 +4,8 @@ import { seedIfNeeded } from './seed';
 import { UndoConflictError, deleteBox } from './actions';
 import {
   depositGarments,
+  depositHere,
+  putBackAll,
   hangGarments,
   laundryDone,
   sendToLaundry,
@@ -119,5 +121,50 @@ describe('modifica dei capi', () => {
     await setGarmentPhoto(db, 'JE5H-1-1', null);
     expect(await db.garments.get('JE5H-1-1')).not.toHaveProperty('photoBlob');
     await setGarmentPhoto(db, 'nope', blob);
+  });
+});
+
+describe('depositHere e putBackAll', () => {
+  it('deposits; homeless garments adopt the box; «Rendila la sua box» moves the home', async () => {
+    await withdrawGarments(db, ['CA3M-1-1', 'CA3M-1-2', 'JE5H-1-1'], 1);
+    await setHomeBox(db, ['CA3M-1-2'], null, 1);
+    const here = await depositHere(db, ['CA3M-1-1', 'CA3M-1-2'], 'JE5H', false, 2);
+    expect(await db.garments.get('CA3M-1-1')).toMatchObject({
+      homeBoxId: 'CA3M',
+      location: { kind: 'box', boxId: 'JE5H' },
+    });
+    expect((await db.garments.get('CA3M-1-2'))?.homeBoxId).toBe('JE5H');
+    await undoMoves(db, here);
+    expect(await db.garments.get('CA3M-1-2')).toMatchObject({
+      homeBoxId: null,
+      location: { kind: 'out' },
+    });
+
+    const adopt = await depositHere(db, ['CA3M-1-1'], 'JE5H', true, 3);
+    expect((await db.garments.get('CA3M-1-1'))?.homeBoxId).toBe('JE5H');
+    await undoMoves(db, adopt);
+    expect(await db.garments.get('CA3M-1-1')).toMatchObject({
+      homeBoxId: 'CA3M',
+      location: { kind: 'out' },
+    });
+  });
+
+  it('puts every clean garment back in its home box, per box; undo restores all', async () => {
+    await withdrawGarments(db, ['CA3M-1-1', 'CA3M-1-2', 'JE5H-1-1', 'JE5H-1-2'], 1);
+    await sendToLaundry(db, ['JE5H-1-2'], 1);
+    await withdrawGarments(db, ['PA7K-1-1'], 1);
+    await setHomeBox(db, ['PA7K-1-1'], null, 1);
+    const res = await putBackAll(db, 2);
+    const boxes = await db.boxes.bulkGet(res.perBox.map((b) => b.boxId));
+    expect(res.perBox.map((b, i) => [boxes[i]?.label, b.count])).toEqual([
+      ['A3·1', 2],
+      ['D1·1', 1],
+    ]);
+    expect(await count('CA3M')).toBe(20);
+    expect((await db.garments.get('JE5H-1-2'))?.location.kind).toBe('laundry');
+    expect((await db.garments.get('PA7K-1-1'))?.location.kind).toBe('out');
+    await undoMoves(db, res.results);
+    expect(await count('CA3M')).toBe(18);
+    expect((await db.garments.get('JE5H-1-1'))?.location.kind).toBe('out');
   });
 });

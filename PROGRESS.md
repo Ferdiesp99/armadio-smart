@@ -63,6 +63,8 @@
 
 - [x] **M3 – Inserimento veloce**: «Aggiungi capi» (anche dalla pagina della box, «Aggiungi con le icone») con griglia di icone per il tipo, campioni di colore, 3 chip di vestibilità, marca con suggerimenti, «Quanti uguali?» 1–20 e box di casa preselezionata; «Salva e aggiungi un altro simile» tiene tipo, marca e box. «Completa (N)» apre il completamento guidato a schermo intero: avanzamento «12 di 87», «Questi N sono uguali», «Avanti» o scorrimento a sinistra. «Importa CSV»: modello scaricabile (`tipo, colore, colore2, vestibilita, marca, taglia, tag, box, quantita, note`), file o testo incollato, anteprima riga per riga, errori chiari sulla riga giusta («Riga 3: colore «verdone» sconosciuto»), conferma e «Annulla». Confronto senza maiuscole e accenti, con sinonimi. Test unitari del CSV, test di componente delle tre pagine, e2e dei tre flussi.
 
+- [x] **M4 – Preleva e deposita**: pulsanti grandi «Preleva» e «Deposita» nella pagina della box. Preleva: selezione multipla (un tocco = un capo in più, pressione lunga o «Tutti» = tutto il gruppo), «Conferma» → fuori, toast «2 capi prelevati · Annulla». Deposita: prima i capi di questa box che sono fuori (pronti da riporre in testa), poi gli altri, con ricerca; avviso «Di solito sta in Calcio (A3 · centro)» con «Deposita qui comunque» e «Rendila la sua box». Bucato: «Da lavare» con un tocco, «Ho fatto il bucato» → pronti da riporre. Card «Fuori adesso» nella pagina iniziale con «Rimetti a posto» e riepilogo per box («D1·1: 2 capi, A3·1: 1 capo»). Ogni azione scrive un movimento, «Annulla» ripristina lo stato esatto, breve vibrazione. e2e dalla scansione reale del QR.
+
 ## Checklist finale
 
 - [x] M1–M10 completate, più i 5 miglioramenti extra

@@ -304,3 +304,53 @@ export function describeMove(
       return m.toBoxId ? `Nuova box di casa: ${name(m.toBoxId)}` : 'Senza box di casa';
   }
 }
+
+/** "1 capo prelevato", "3 capi prelevati". */
+export function movedMessage(count: number, singular: string, plural: string): string {
+  return count === 1 ? `1 capo ${singular}` : `${count} capi ${plural}`;
+}
+
+/** Order of the garments offered by "Deposita": clean ones first. */
+const DEPOSIT_ORDER: readonly LocationKind[] = ['ready', 'out', 'laundry', 'hanging'];
+
+/**
+ * Garments that "Deposita" offers for a box: first those whose home is this box, then the
+ * others not in a box. In both lists the ones ready to put away come first.
+ */
+export function depositCandidates<G extends Pick<Garment, 'location' | 'homeBoxId'>>(
+  garments: readonly G[],
+  boxId: string,
+): { home: G[]; others: G[] } {
+  const rank = (g: G) => DEPOSIT_ORDER.indexOf(g.location.kind);
+  const loose = garments.filter((g) => g.location.kind !== 'box').sort((a, b) => rank(a) - rank(b));
+  return {
+    home: loose.filter((g) => g.homeBoxId === boxId),
+    others: loose.filter((g) => g.homeBoxId !== boxId),
+  };
+}
+
+/** Garments that usually live in another box, by home box: the "Di solito sta in…" notice. */
+export function homeConflicts<G extends Pick<Garment, 'homeBoxId'>>(
+  garments: readonly G[],
+  boxId: string,
+): Map<string, G[]> {
+  const out = new Map<string, G[]>();
+  for (const g of garments) {
+    if (g.homeBoxId && g.homeBoxId !== boxId)
+      out.set(g.homeBoxId, [...(out.get(g.homeBoxId) ?? []), g]);
+  }
+  return out;
+}
+
+/** "Rimetti a posto" summary: "D1·1: 2 capi, A3·0: 1 capo". */
+export function putBackSummary(
+  perBox: readonly { boxId: string; count: number }[],
+  boxes: readonly Pick<Box, 'id' | 'label'>[],
+): string {
+  return perBox
+    .map(({ boxId, count }) => {
+      const label = boxes.find((b) => b.id === boxId)?.label ?? boxId;
+      return `${label}: ${count === 1 ? '1 capo' : `${count} capi`}`;
+    })
+    .join(', ');
+}
